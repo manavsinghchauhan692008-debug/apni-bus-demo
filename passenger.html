@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#075e54" />
+  <title>WhatsApp Yatri Bot — Apni Bus Uttarakhand</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* =========================================================
+       AUTHENTIC WHATSAPP BUSINESS CHATBOT THEME (DARK MODE)
+       Scoped cleanly to passenger.html inside .phone-frame
+       ========================================================= */
+    .wa-phone {
+      background: #0b141a !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .wa-phone .status-bar {
+      background: #202c33;
+      color: #e9edef;
+    }
+
+    .wa-phone .home-indicator {
+      background: #0b141a;
+    }
+
+    /* WhatsApp Chat Top Bar */
+    .wa-header {
+      background: #202c33;
+      padding: 8px 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(134, 150, 160, 0.16);
+      flex-shrink: 0;
+    }
+
+    .wa-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .wa-back-btn {
+      background: none;
+      border: none;
+      color: #aebac1;
+      display: flex;
+      align-items: center;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    .wa-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00a884, #007a5e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .wa-online-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #25d366;
+      border: 2px solid #202c33;
+    }
+
+    .wa-title-wrap {
+      min-width: 0;
+    }
+
+    .wa-name {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #e9edef;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-verified {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .wa-sub {
+      font-size: 0.68rem;
+      color: #8696a0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-sub.typing {
+      color: #25d366;
+      font-weight: 600;
+    }
+
+    .wa-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .wa-icon-btn {
+      background: none;
+      border: none;
+      color: #aebac1;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .wa-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e9edef;
+    }
+
+    /* Pinned Live Alert Strip */
+    .wa-pinned-alert {
+      background: #7f1d1d;
+      color: #fecaca;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.4);
+      flex-shrink: 0;
+    }
+
+    .wa-pinned-alert.amber {
+      background: #78350f;
+      color: #fde68a;
+      border-bottom-color: rgba(245, 158, 11, 0.4);
+    }
+
+    /* Chat Canvas with Subtle WhatsApp Transit Doodle SVG Wallpaper */
+    .wa-chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px 14px;
+      background-color: #0b141a;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%238696a0' stroke-opacity='0.08' stroke-width='1.3'%3E%3Crect x='10' y='12' width='18' height='12' rx='3'/%3E%3Ccircle cx='14' cy='26' r='2'/%3E%3Ccircle cx='24' cy='26' r='2'/%3E%3Cpath d='M52 14c3 0 6 2 6 6s-6 10-6 10-6-6-6-10 3-6 6-6z'/%3E%3Crect x='46' y='48' width='14' height='14' rx='2'/%3E%3Cpath d='M16 50l6 4-6 4v-8z'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 80px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: #2a3942 transparent;
+    }
+
+    .wa-chat-body::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .wa-chat-body::-webkit-scrollbar-thumb {
+      background: #2a3942;
+      border-radius: 4px;
+    }
+
+    .wa-sys-pill {
+      align-self: center;
+      background: #182229;
+      color: #8696a0;
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-align: center;
+      max-width: 90%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .wa-sys-pill.encrypt {
+      color: #ffd279;
+      background: rgba(24, 34, 41, 0.92);
+      font-size: 0.63rem;
+      line-height: 1.35;
+    }
+
+    /* Chat Bubbles */
+    .wa-msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 90%;
+      animation: waPop 0.18s ease-out;
+    }
+
+    .wa-msg-row.in {
+      align-self: flex-start;
+    }
+
+    .wa-msg-row.out {
+      align-self: flex-end;
+    }
+
+    @keyframes waPop {
+      from { opacity: 0.92; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .wa-bubble {
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #e9edef;
+    }
+
+    .wa-msg-row.in .wa-bubble {
+      background: #202c33;
+      border-top-left-radius: 2px;
+      position: relative;
+    }
+
+    .wa-msg-row.out .wa-bubble {
+      background: #005c4b;
+      border-top-right-radius: 2px;
+      position: relative;
+    }
+
+    .wa-msg-row.in {
+      padding-left: 6px;
+      position: relative;
+    }
+    .wa-msg-row.in::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 8px;
+      height: 11px;
+      background: #202c33;
+      clip-path: polygon(100% 0, 0 0, 100% 100%);
+    }
+
+    .wa-msg-row.out {
+      padding-right: 6px;
+      position: relative;
+    }
+    .wa-msg-row.out::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 8px;
+      height: 11px;
+      background: #005c4b;
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    .wa-pass-route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(0, 168, 132, 0.12);
+      border: 1px solid rgba(37, 211, 102, 0.28);
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin: 6px 0;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+    .wa-pass-line {
+      flex: 1;
+      border-top: 1.5px dashed rgba(37, 211, 102, 0.5);
+      position: relative;
+      text-align: center;
+      font-size: 0.65rem;
+      color: #34d399;
+    }
+
+    .wa-mic-btn {
+      background: none;
+      border: none;
+      color: #aebac1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      transition: color 0.15s;
+    }
+    .wa-mic-btn:hover { color: #25d366; }
+
+    .wa-bubble-pad {
+      padding: 7px 10px 6px;
+    }
+
+    .wa-bubble-head {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: #25d366;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .wa-bubble-head.alert-head {
+      color: #fca5a5;
+    }
+
+    .wa-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      font-size: 0.6rem;
+      color: rgba(233, 237, 239, 0.6);
+      margin-top: 3px;
+    }
+
+    .wa-ticks {
+      color: #53bdeb;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    /* WhatsApp Interactive Reply Buttons inside Bubble */
+    .wa-actions {
+      border-top: 1px solid rgba(134, 150, 160, 0.16);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wa-act-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(134, 150, 160, 0.14);
+      color: #53bdeb;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.12s;
+    }
+
+    .wa-act-btn:last-child {
+      border-bottom: none;
+    }
+
+    .wa-act-btn:hover {
+      background: rgba(83, 189, 235, 0.09);
+    }
+
+    .wa-act-btn:active {
+      background: rgba(83, 189, 235, 0.18);
+    }
+
+    /* Rich Cards inside WhatsApp Bubbles */
+    .wa-ticket-box {
+      background: #111b21;
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      border-radius: 9px;
+      padding: 8px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wa-qr-mini {
+      background: #ffffff;
+      padding: 5px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+
+    .wa-eta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .wa-eta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: #111b21;
+      border-left: 3px solid #475569;
+      font-size: 0.72rem;
+    }
+
+    .wa-eta-row.passed { border-left-color: #25d366; opacity: 0.65; }
+    .wa-eta-row.current { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.13); }
+    .wa-eta-row.halt { border-left-color: #ec4899; background: rgba(236, 72, 153, 0.13); }
+
+    .wa-prod-card {
+      background: #111b21;
+      border: 1px solid rgba(134, 150, 160, 0.18);
+      border-radius: 8px;
+      padding: 7px 8px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+    }
+
+    .wa-typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 2px;
+    }
+
+    .wa-typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #8696a0;
+      animation: waBounce 1.1s infinite ease-in-out;
+    }
+
+    .wa-typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .wa-typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes waBounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Quick Shortcut Chips above Composer */
+    .wa-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 4px;
+      background: #0b141a;
+      overflow-x: auto;
+      flex-shrink: 0;
+      border-top: 1px solid rgba(134, 150, 160, 0.12);
+      scrollbar-width: none;
+    }
+
+    .wa-chips::-webkit-scrollbar { display: none; }
+
+    .wa-chip {
+      background: #202c33;
+      border: 1px solid rgba(134, 150, 160, 0.22);
+      color: #e9edef;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.12s;
+      flex-shrink: 0;
+    }
+
+    .wa-chip:hover {
+      background: #2a3942;
+      border-color: #00a884;
+      color: #25d366;
+    }
+
+    /* WhatsApp Input Composer */
+    .wa-composer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px 7px;
+      background: #0b141a;
+      flex-shrink: 0;
+    }
+
+    .wa-input-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #202c33;
+      border-radius: 999px;
+      padding: 6px 12px;
+      border: 1px solid rgba(134, 150, 160, 0.15);
+    }
+
+    .wa-input-pill input {
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      color: #e9edef;
+      font-size: 0.8rem;
+    }
+
+    .wa-input-pill input::placeholder {
+      color: #8696a0;
+    }
+
+    .wa-send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #00a884;
+      color: #0b141a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .wa-send-btn:active { transform: scale(0.94); }
+    .wa-send-btn:hover { background: #25d366; }
+
+    /* =========================================================
+       WHATSAPP FLOWS BOTTOM SHEET (Native In-WhatsApp Drawer)
+       ========================================================= */
+    .wa-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(2px);
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      z-index: 90;
+    }
+
+    .wa-sheet-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.15s ease;
+    }
+
+    .wa-sheet {
+      background: #111b21;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border-top: 1px solid rgba(134, 150, 160, 0.25);
+      max-height: 86%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.65);
+    }
+
+    .wa-sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #3b4a54;
+      margin: 8px auto 2px;
+      flex-shrink: 0;
+    }
+
+    .wa-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px 10px;
+      border-bottom: 1px solid rgba(134, 150, 160, 0.16);
+      flex-shrink: 0;
+    }
+
+    .wa-sheet-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #e9edef;
+    }
+
+    .wa-sheet-close {
+      background: #202c33;
+      border: none;
+      color: #aebac1;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .wa-sheet-body {
+      padding: 12px 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .wa-sheet-body input,
+    .wa-sheet-body select {
+      background: #202c33;
+      border-color: rgba(134, 150, 160, 0.22);
+      color: #e9edef;
+    }
+
+    .wa-sheet-body .seat {
+      background: #202c33;
+      border-color: rgba(134, 150, 160, 0.25);
+    }
+
+    .wa-sheet-body .seat.pink {
+      background: rgba(236, 72, 153, 0.2);
+      border-color: #ec4899;
+    }
+
+    .wa-sheet-body .seat.held {
+      background: rgba(0, 168, 132, 0.3);
+      border-color: #25d366;
+      color: #d1fae5;
+    }
+
+    .wa-sheet-body .seat.booked {
+      background: #0b141a;
+      color: #475569;
+    }
+
+    .wa-sheet-foot {
+      padding: 10px 14px 12px;
+      background: #182229;
+      border-top: 1px solid rgba(134, 150, 160, 0.16);
+      flex-shrink: 0;
+    }
+
+    .wa-cta-btn {
+      width: 100%;
+      background: #00a884;
+      color: #0b141a;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .wa-cta-btn:hover { background: #25d366; }
+
+    /* WhatsApp Classic Daylight Theme */
+    body.theme-light .wa-phone { background: #efeae2 !important; }
+    body.theme-light .wa-phone .status-bar,
+    body.theme-light .wa-header { background: #008069; color: #fff; border-bottom-color: rgba(0, 0, 0, 0.08); }
+    body.theme-light .wa-phone .status-icons { color: #d9fdd3; }
+    body.theme-light .wa-back-btn,
+    body.theme-light .wa-icon-btn { color: #fff; }
+    body.theme-light .wa-sub { color: #d1fae5; }
+    body.theme-light .wa-chat-body { background-color: #efeae2; }
+    body.theme-light .wa-sys-pill { background: rgba(255, 255, 255, 0.88); color: #54656f; }
+    body.theme-light .wa-sys-pill.encrypt { background: #ffeecd; color: #54656f; }
+    body.theme-light .wa-msg-row.in .wa-bubble { background: #ffffff; color: #111b21; border: 1px solid rgba(0, 0, 0, 0.08); }
+    body.theme-light .wa-msg-row.in::before { background: #ffffff; }
+    body.theme-light .wa-msg-row.out .wa-bubble { background: #d9fdd3; color: #111b21; border: 1px solid rgba(0, 0, 0, 0.06); }
+    body.theme-light .wa-msg-row.out::before { background: #d9fdd3; }
+    body.theme-light .wa-bubble-head { color: #008069; }
+    body.theme-light .wa-meta { color: #667781; }
+    body.theme-light .wa-act-btn { color: #027eb5; border-bottom-color: rgba(0, 0, 0, 0.08); }
+    body.theme-light .wa-ticket-box,
+    body.theme-light .wa-eta-row,
+    body.theme-light .wa-prod-card { background: #f0f2f5; color: #111b21; }
+    body.theme-light .wa-chips,
+    body.theme-light .wa-composer,
+    body.theme-light .wa-phone .home-indicator { background: #f0f2f5; }
+    body.theme-light .wa-chip { background: #ffffff; color: #111b21; border-color: rgba(0, 0, 0, 0.14); }
+    body.theme-light .wa-input-pill { background: #ffffff; }
+    body.theme-light .wa-input-pill input { color: #111b21; }
+    body.theme-light .wa-sheet { background: #ffffff; color: #111b21; }
+    body.theme-light .wa-sheet-title { color: #111b21; }
+    body.theme-light .wa-sheet-close { background: #f0f2f5; color: #54656f; }
+    body.theme-light .wa-sheet-foot { background: #f8fafc; }
+    body.theme-light .wa-sheet-body input,
+    body.theme-light .wa-sheet-body select { background: #f0f2f5; color: #111b21; }
+    body.theme-light .wa-sheet-body .seat { background: #f8fafc; color: #0f172a; }
+    body.theme-light .wa-sheet-body .seat.pink { background: #fce7f3; color: #831843; }
+    body.theme-light .wa-sheet-body .seat.booked { background: #e2e8f0; color: #94a3b8; }
+    body.theme-light .wa-sheet-body .seat.held { background: #d1fae5; color: #065f46; }
+  </style>
+</head>
+<body>
+  <header class="stage-bar">
+    <div class="stage-brand">
+      <span class="pill pill-green">WHATSAPP CHATBOT</span>
+      <span>Apni Bus Uttarakhand — Zero-App Passenger Bot</span>
+    </div>
+    <nav class="stage-nav">
+      <a class="stage-pill" href="index.html">Live Showcase</a>
+      <a class="stage-pill active" href="passenger.html">WhatsApp Bot</a>
+      <a class="stage-pill" href="driver.html">Driver</a>
+      <a class="stage-pill" href="conductor.html">Conductor</a>
+      <a class="stage-pill" href="depot.html">Bus Depot</a>
+      <button id="btnNavCloud" class="stage-pill" type="button" onclick="ApniBus.toggleCloudPill()">&#9729; Local</button>
+    </nav>
+  </header>
+
+  <main class="phone-stage">
+    <div class="phone-frame wa-phone">
+      <!-- Status Bar + Dynamic Island -->
+      <div class="status-bar">
+        <span id="clockTxt">08:12</span>
+        <div id="island" class="dynamic-island live"><span>&#9679;</span> LIVE GPS</div>
+        <div class="status-icons"><span>5G</span><span>94%</span></div>
+      </div>
+
+      <!-- WhatsApp Business Chat Header -->
+      <div class="wa-header">
+        <div class="wa-header-left">
+          <button class="wa-back-btn" title="Back" onclick="showMainMenu()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="wa-avatar">
+            AB
+            <span class="wa-online-dot"></span>
+          </div>
+          <div class="wa-title-wrap">
+            <div class="wa-name">
+              <span>Apni Bus Pilot Bot</span>
+              <!-- Official WhatsApp Business Verified Badge -->
+              <svg class="wa-verified" viewBox="0 0 24 24" fill="#25d366">
+                <path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.5-1.1 3 1.1 3-2.8 1.5-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.5 1.1-3-1.1-3 2.8-1.5.9-3.1 3.2.3L12 2zm-1.2 13.4l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/>
+              </svg>
+            </div>
+            <div id="waSubtitle" class="wa-sub">Pilot Prototype Bot &bull; UK-08-PA-1234</div>
+          </div>
+        </div>
+        <div class="wa-header-actions">
+          <button id="langToggleBtn" class="wa-chip" style="padding:3px 8px;font-size:0.64rem;border-color:#00a884;color:#25d366;" onclick="toggleBotLang()">हिंदी</button>
+          <button class="wa-icon-btn" title="Main Menu" onclick="showMainMenu()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pinned Live Depot / SDMA Alert Strip -->
+      <div id="pinnedAlerts"></div>
+
+      <!-- Scrollable WhatsApp Conversation -->
+      <div id="chatBody" class="wa-chat-body">
+        <div class="wa-sys-pill">TODAY</div>
+        <div class="wa-sys-pill encrypt">&#128274; Independent Pilot Prototype Bot (Demo Data). Zero app install — book QR tickets &amp; track live ETA in WhatsApp. Regular Cash ETM &amp; keypad SMS fallback stay active.</div>
+      </div>
+
+      <!-- Quick-Tap Shortcut Chips -->
+      <div class="wa-chips">
+        <button class="wa-chip" onclick="triggerFlowBook()">&#127915; Book Seat</button>
+        <button class="wa-chip" onclick="triggerLiveETA()">&#128205; Live ETA</button>
+        <button class="wa-chip" onclick="triggerMyTickets()">&#127903; My QR Tickets</button>
+        <button class="wa-chip" onclick="triggerHoldDoor()">&#9201; Hold Bus 2m</button>
+        <button class="wa-chip" onclick="triggerQueueToken()">&#129485; Queue Token</button>
+        <button class="wa-chip" onclick="triggerRoofBag()">&#127890; Roof Bag Tag</button>
+        <button class="wa-chip" onclick="triggerMyData()">&#128100; My Data</button>
+        <button id="nextStopChip" class="wa-chip" onclick="toggleAutoStopInfo()">&#128277; Next-Stop: OFF</button>
+        <button class="wa-chip" onclick="triggerUnderratedPlaces()">&#128506; Explore Places</button>
+        <button class="wa-chip phase2-only" onclick="triggerPahadiHaat()">&#128717; Pahadi Haat</button>
+        <button class="wa-chip phase2-only" onclick="triggerFlowHalt()">&#128721; Gaon Halt</button>
+        <button class="wa-chip" style="border-color:#ef4444;color:#fca5a5;" onclick="triggerPassengerSOS()">&#128680; Silent SOS</button>
+      </div>
+
+      <!-- WhatsApp Message Composer -->
+      <form class="wa-composer" onsubmit="handleUserSubmit(event)">
+        <div class="wa-input-pill">
+          <input id="chatInput" type="text" autocomplete="off" placeholder='Type "Book", "ETA", "Hold", "Menu"...' />
+          <button type="button" class="wa-mic-btn" title="1-Tap Hindi Voice Booking Demo" onclick="triggerVoiceBooking()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+        </div>
+        <button class="wa-send-btn" type="submit" title="Send">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </form>
+
+      <div class="home-indicator"><span></span></div>
+
+      <!-- WHATSAPP FLOW 1: SEAT BOOKING & UPI QR SHEET -->
+      <div id="sheetBook" class="wa-sheet-backdrop" onclick="if(event.target===this) closeSheets()">
+        <div class="wa-sheet">
+          <div class="wa-sheet-handle"></div>
+          <div class="wa-sheet-head">
+            <div>
+              <div class="wa-sheet-title">Book Seat &amp; UPI QR</div>
+              <div class="muted" style="font-size:0.65rem;">WhatsApp Flow &bull; UK-08-PA-1234 &bull; 1–4 Pink Lock</div>
+            </div>
+            <button class="wa-sheet-close" onclick="closeSheets()">&#10005;</button>
+          </div>
+          <div class="wa-sheet-body">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
+              <span class="muted" style="font-size:0.65rem;">Quick Fill:</span>
+              <button type="button" class="wa-chip" style="padding:3px 8px;font-size:0.63rem;" onclick="quickFillDemo('Anjali Rawat','Female')">Anjali (Mahila)</button>
+              <button type="button" class="wa-chip" style="padding:3px 8px;font-size:0.63rem;" onclick="quickFillDemo('Rohan Bisht','Male')">Rohan (Male)</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Yatri Name</label>
+                <input id="pName" type="text" value="" placeholder="e.g. Anjali / Manav" />
+              </div>
+              <div class="field">
+                <label>Category</label>
+                <select id="pGender" onchange="renderSeatGrid()">
+                  <option value="Female">Mahila (Pink OK)</option>
+                  <option value="Divyang">Divyang (Pink OK)</option>
+                  <option value="Male">Male (1–4 Locked)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>From Stop</label>
+                <select id="pFrom" onchange="updateFarePreview()"></select>
+              </div>
+              <div class="field">
+                <label>To Stop</label>
+                <select id="pTo" onchange="updateFarePreview()"></select>
+              </div>
+            </div>
+
+            <div class="field phase2-only">
+              <label>Char Dham Yatra Reg. No. (Auto e-Pass)</label>
+              <input id="pYatraReg" type="text" value="" placeholder="Optional: UK-CD-2026-xxxx" />
+            </div>
+
+            <div class="row-between mb-1">
+              <span class="muted">Tap seat (5-min Hold):</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;font-size:0.6rem;font-weight:700;">
+                <span class="pill pill-pink">1–4 Pink</span>
+                <span id="holdTimerPill" class="pill pill-green" style="display:none;">Hold: 05:00</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 10px;margin-bottom:6px;border-radius:8px;background:#182229;border:1px solid rgba(134,150,160,0.2);font-size:0.65rem;color:#94a3b8;font-weight:700;">
+              <span>&#128682; ENTRY DOOR</span>
+              <span>CABIN AISLE</span>
+              <span>&#128663; DRIVER</span>
+            </div>
+            <div id="seatGrid" class="seat-grid cabin-2x2"></div>
+            <div id="seatMsg" class="muted mt-1" style="font-weight:700;min-height:16px;"></div>
+          </div>
+          <div class="wa-sheet-foot">
+            <button class="wa-cta-btn" onclick="confirmBookingFromFlow()">
+              Pay <span id="farePreview">₹50</span> via WhatsApp UPI &amp; Get QR
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHATSAPP FLOW 2: SARPANCH 1-TAP VILLAGE HALT SHEET -->
+      <div id="sheetHalt" class="wa-sheet-backdrop" onclick="if(event.target===this) closeSheets()">
+        <div class="wa-sheet">
+          <div class="wa-sheet-handle"></div>
+          <div class="wa-sheet-head">
+            <div>
+              <div class="wa-sheet-title">Sarpanch 1-Tap Village Halt</div>
+              <div class="muted" style="font-size:0.65rem;">WhatsApp Flow &bull; Gaon-Gaon Connect</div>
+            </div>
+            <button class="wa-sheet-close" onclick="closeSheets()">&#10005;</button>
+          </div>
+          <div class="wa-sheet-body">
+            <div class="field">
+              <label>Gram Panchayat / Village</label>
+              <input id="hVillage" type="text" value="" placeholder="e.g. Byasi Gram Panchayat" />
+            </div>
+            <div class="field">
+              <label>Pradhan / Sarpanch Name</label>
+              <input id="hSarpanch" type="text" value="" placeholder="e.g. Pradhan Mohan Singh" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Waiting Yatri</label>
+                <input id="hCount" type="number" min="1" max="40" value="" placeholder="e.g. 9" />
+              </div>
+              <div class="field">
+                <label>Nearest Stop</label>
+                <select id="hStop"></select>
+              </div>
+            </div>
+          </div>
+          <div class="wa-sheet-foot">
+            <button class="wa-cta-btn" onclick="submitHaltFromFlow()">Send Compulsory Halt to Driver HUD</button>
+          </div>
+        </div>
+      </div>
+      <!-- WHATSAPP FLOW 3: MY DATA & EDIT PASSENGER DETAILS SHEET -->
+      <div id="sheetProfile" class="wa-sheet-backdrop" onclick="if(event.target===this) closeSheets()">
+        <div class="wa-sheet">
+          <div class="wa-sheet-handle"></div>
+          <div class="wa-sheet-head">
+            <div>
+              <div class="wa-sheet-title">My Data &amp; Edit Details</div>
+              <div class="muted" style="font-size:0.65rem;">DPDP 2023 Control &bull; Edit or Clear Anytime</div>
+            </div>
+            <button class="wa-sheet-close" onclick="closeSheets()">&#10005;</button>
+          </div>
+          <div class="wa-sheet-body">
+            <div class="field">
+              <label>Yatri Full Name</label>
+              <input id="profName" type="text" value="" placeholder="Enter your full name (e.g. Manav)" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Category</label>
+                <select id="profGender">
+                  <option value="Female">Mahila (Pink OK)</option>
+                  <option value="Divyang">Divyang (Pink OK)</option>
+                  <option value="Male">Male (1–4 Locked)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Mobile (Masked DPDP)</label>
+                <input id="profPhone" type="text" value="" placeholder="Optional: 98XXXXXX12" />
+              </div>
+            </div>
+            <div class="field phase2-only">
+              <label>Char Dham Yatra Reg. No. (Optional)</label>
+              <input id="profYatra" type="text" value="" placeholder="Optional: UK-CD-2026-xxxx" />
+            </div>
+            <div class="muted" style="font-size:0.68rem;">Galat detail ho toh yahin se turant edit ya delete karein — yahi details booking ke waqt use hongi.</div>
+          </div>
+          <div class="wa-sheet-foot" style="display:flex;gap:8px;">
+            <button class="btn btn-red btn-sm" style="border-radius:999px;padding:10px 12px;" onclick="clearMyProfileData()">Delete Data</button>
+            <button class="wa-cta-btn" style="flex:1;" onclick="saveMyProfileData()">Save Details</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="engine.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embedded");
+
+    let selectedSeat = null;
+    let botLang = "en"; // "en" (Hinglish) | "hi" (Pure Hindi)
+    let autoStopInfoEnabled = false; // Strictly optional: ON only when passenger enables it
+    let lastNotifiedStopIdx = null;
+    const seenAlertIds = new Set();
+
+    const chatBody = document.getElementById("chatBody");
+    const waSubtitle = document.getElementById("waSubtitle");
+
+    function scrollBottom() {
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function appendUserMsg(text) {
+      const row = document.createElement("div");
+      row.className = "wa-msg-row out";
+      row.innerHTML = `
+        <div class="wa-bubble">
+          <div class="wa-bubble-pad">
+            <div>${escapeHtml(text)}</div>
+            <div class="wa-meta"><span>${ApniBus.nowTime()}</span><span class="wa-ticks">&#10003;&#10003;</span></div>
+          </div>
+        </div>
+      `;
+      chatBody.appendChild(row);
+      scrollBottom();
+    }
+
+    function appendBotMsg({ head = "", headClass = "", html = "", buttons = [] }) {
+      const row = document.createElement("div");
+      row.className = "wa-msg-row in";
+      const btnHtml = buttons.length
+        ? `<div class="wa-actions">${buttons.map(b => `<button class="wa-act-btn" onclick="${b.onclick}">${b.label}</button>`).join("")}</div>`
+        : "";
+      row.innerHTML = `
+        <div class="wa-bubble">
+          <div class="wa-bubble-pad">
+            ${head ? `<div class="wa-bubble-head ${headClass}">${head}</div>` : ""}
+            <div>${html}</div>
+            <div class="wa-meta"><span>${ApniBus.nowTime()}</span></div>
+          </div>
+          ${btnHtml}
+        </div>
+      `;
+      chatBody.appendChild(row);
+      scrollBottom();
+    }
+
+    function botReplyWithTyping(renderFn, delay = 260) {
+      waSubtitle.textContent = "typing...";
+      waSubtitle.classList.add("typing");
+      const typingRow = document.createElement("div");
+      typingRow.className = "wa-msg-row in";
+      typingRow.innerHTML = `
+        <div class="wa-bubble">
+          <div class="wa-bubble-pad">
+            <div class="wa-typing-dots"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      `;
+      chatBody.appendChild(typingRow);
+      scrollBottom();
+
+      setTimeout(() => {
+        typingRow.remove();
+        waSubtitle.classList.remove("typing");
+        syncHeaderAndStatus();
+        renderFn();
+      }, delay);
+    }
+
+    function toggleBotLang() {
+      botLang = botLang === "en" ? "hi" : "en";
+      document.getElementById("langToggleBtn").textContent = botLang === "hi" ? "EN" : "हिंदी";
+      document.getElementById("chatInput").placeholder = botLang === "hi"
+        ? "लिखें: टिकट, ETA, हाट, SOS..."
+        : "Type \"Book\", \"ETA\", \"Haat\", \"SOS\"...";
+      appendUserMsg(botLang === "hi" ? "भाषा: हिंदी" : "Language: Hinglish / EN");
+      botReplyWithTyping(() => showMainMenu(true), 200);
+    }
+
+    
+    function triggerHoldDoor() {
+      const name = ApniBus.clean((document.getElementById("pName") && document.getElementById("pName").value.trim()) || "Yatri (Paid Ticket)", 60);
+      ApniBus.requestHoldDoor(name);
+      appendUserMsg("⏱️ Hold last bus for 2 minutes");
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#9201; 2-Min Hold Door Sent</span><span class="pill pill-amber">120 SEC</span>`,
+          html: `Driver <strong>Rajendra Negi</strong> &amp; Conductor notified to hold doors for <strong>120 seconds</strong> at your stop for <strong>${escapeHtml(name)}</strong>.`,
+          buttons: [
+            { label: "&#128205; Track Live Bus ETA", onclick: "triggerLiveETA()" }
+          ]
+        });
+      }, 220);
+    }
+
+    function triggerQueueToken() {
+      const cnt = ApniBus.joinEveningQueue("HDW");
+      appendUserMsg("🧍 I am in the evening queue at Haridwar");
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#129485; Queue Token Logged</span><span class="pill pill-green">${cnt} Riders</span>`,
+          html: `Haridwar ISBT live evening queue is now <strong>${cnt} riders</strong>. Depot Command sees this live for relief bus dispatch.`,
+          buttons: [
+            { label: "&#127915; Book Seat on Next Bus", onclick: "triggerFlowBook()" }
+          ]
+        });
+      }, 220);
+    }
+
+    function triggerRoofBag() {
+      const bag = ApniBus.registerRoofBag("Roof Suitcase");
+      appendUserMsg("🎒 Tag my roof bag");
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#127890; Digital Roof-Bag Tag</span><span class="pill pill-blue">${bag.id}</span>`,
+          html: `Digital roof-rack tag <strong>${bag.id}</strong> issued &amp; synced to Conductor Mahesh Joshi's ETM. Show this tag when unloading at Rishikesh.`
+        });
+      }, 220);
+    }
+
+    function triggerPassengerSOS() {
+      const state = ApniBus.loadState();
+      const bus = ApniBus.getActiveBus(state);
+      ApniBus.playTone("alert");
+      const stop = ApniBus.ROUTE_STOPS[bus.currentStopIndex] || ApniBus.ROUTE_STOPS[0];
+      const name = ApniBus.clean((document.getElementById("pName") && document.getElementById("pName").value.trim()) || "Yatri", 60);
+      const sosId = "SOS-" + Math.floor(1000 + Math.random() * 9000);
+      state.sdrfAlerts.unshift({
+        id: sosId,
+        busNo: bus.busNo,
+        time: ApniBus.nowTime(),
+        reason: `Passenger Silent SOS (${name}) near ${stop.name}`,
+        smsPayload: `PASSENGER SILENT SOS | Bus ${bus.busNo} (${bus.currentKm} km, near ${stop.name}) | Yatri: ${name} | Verify & Escalate to 112`,
+        dispatchedTo: "Haridwar Depot Control Room (Verify → 112)",
+        resolved: false
+      });
+      ApniBus.saveState(state, "passenger_sos");
+      appendUserMsg(botLang === "hi" ? "🚨 आपातकाल मदद (Silent SOS)" : "🚨 Silent SOS Emergency");
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#128680; ${botLang === "hi" ? "डिपो कंट्रोल को अलर्ट भेज दिया गया" : "Silent SOS Sent to Depot Control"}</span><span class="pill pill-red">${sosId}</span>`,
+          headClass: "alert-head",
+          html: botLang === "hi"
+            ? `बस <strong>${bus.busNo}</strong> (${stop.name}, ${bus.currentKm} km) की लाइव लोकेशन <strong>Haridwar Depot Control Room</strong> को भेज दी गई है।<br/><br/>तुरंत पुलिस सहायता के लिए <strong>112</strong> पर कॉल करें।`
+            : `Live GPS of <strong>${bus.busNo}</strong> (near <strong>${stop.name}</strong>, ${bus.currentKm} km) has been alerted to <strong>Haridwar Depot Control Room</strong>.<br/><br/>For immediate police help, dial <strong>112</strong>.`,
+          buttons: [
+            { label: botLang === "hi" ? "&#128205; लाइव बस लोकेशन देखें" : "&#128205; View Live Bus Location", onclick: "triggerLiveETA()" }
+          ]
+        });
+      }, 220);
+    }
+
+    function showMainMenu(isInit = false) {
+      const state = ApniBus.loadState();
+      const bus = ApniBus.getActiveBus(state);
+      const openSeats = state.seats.filter(s => s.status === "available").length;
+      if (!isInit) appendUserMsg(botLang === "hi" ? "मेनू" : "Menu");
+      if (botLang === "hi") {
+        appendBotMsg({
+          head: `<span>नमस्ते यात्री! &#128591;</span><span class="pill pill-green">${openSeats} सीटें खाली</span>`,
+          html: `<strong>अपनी बस उत्तराखंड</strong> पायलट WhatsApp बॉट (डेमो) में स्वागत है।<br/><br/>
+            &#128652; बस संख्या: <strong>${bus.busNo}</strong><br/>
+            &#128739; मार्ग: <strong>${bus.route}</strong><br/>
+            <span class="muted">नीचे बटन दबाएं या संदेश लिखें (बिना कोई ऐप डाउनलोड किए):</span>`,
+          buttons: [
+            { label: "&#128100; मेरा डेटा देखें / सुधारें (Edit Details)", onclick: "triggerMyData()" },
+            { label: "&#127915; सीट बुक करें व UPI QR पाएं", onclick: "triggerFlowBook()" },
+            { label: "&#128205; लाइव बस लोकेशन व ETA", onclick: "triggerLiveETA()" },
+            { label: "&#128506; रास्ते के अनदेखे घूमने के स्थान", onclick: "triggerUnderratedPlaces()" },
+            ...(state.phase2Mode ? [
+              { label: "&#128717; पहाड़ी हाट (सीट पर डिलीवरी)", onclick: "triggerPahadiHaat()" },
+              { label: "&#128721; सरपंच 1-टैप गाँव स्टॉप", onclick: "triggerFlowHalt()" }
+            ] : [])
+          ]
+        });
+      } else {
+        appendBotMsg({
+          head: `<span>Namaste Yatri! &#128591;</span><span class="pill pill-green">${openSeats} Seats Open</span>`,
+          html: `<strong>Apni Bus Uttarakhand</strong> Pilot WhatsApp Bot (Demo) me swagat hai.<br/><br/>
+            &#128652; Active Bus: <strong>${bus.busNo}</strong><br/>
+            &#128739; Route: <strong>${bus.route}</strong><br/>
+            <span class="muted">Neeche button tap karo ya seedha message likho:</span>`,
+          buttons: [
+            { label: "&#128100; My Data / Edit Passenger Details", onclick: "triggerMyData()" },
+            { label: "&#127915; Book Seat &amp; UPI QR (Flow)", onclick: "triggerFlowBook()" },
+            { label: "&#128205; Live Hill-Gradient ETA", onclick: "triggerLiveETA()" },
+            { label: "&#128506; Underrated Places on Route", onclick: "triggerUnderratedPlaces()" },
+            ...(state.phase2Mode ? [
+              { label: "&#128717; Pahadi Haat (Seat Delivery)", onclick: "triggerPahadiHaat()" },
+              { label: "&#128721; Sarpanch 1-Tap Gaon Halt", onclick: "triggerFlowHalt()" }
+            ] : [])
+          ]
+        });
+      }
+    }
+
+    /* =========================================================
+       FLOW 1: SEAT BOOKING & WHATSAPP UPI QR TICKET
+       ========================================================= */
+    function populateStops() {
+      const fromEl = document.getElementById("pFrom");
+      const toEl = document.getElementById("pTo");
+      const hStop = document.getElementById("hStop");
+      ApniBus.ROUTE_STOPS.forEach((s, idx) => {
+        fromEl.innerHTML += `<option value="${s.id}" ${idx === 0 ? "selected" : ""}>${s.name}</option>`;
+        toEl.innerHTML += `<option value="${s.id}" ${idx === 4 ? "selected" : ""}>${s.name}</option>`;
+        hStop.innerHTML += `<option value="${s.id}" ${idx === 3 ? "selected" : ""}>${s.name}</option>`;
+      });
+      toEl.innerHTML += `<option value="INT_VARANASI">Varanasi / Banaras (UP · Interstate)</option>`;
+      toEl.innerHTML += `<option value="INT_DELHI">Delhi ISBT (DL · Interstate)</option>`;
+      updateFarePreview();
+    }
+
+    function updateFarePreview() {
+      const toVal = document.getElementById("pTo").value;
+      const msgEl = document.getElementById("seatMsg");
+      if (toVal.startsWith("INT_")) {
+        document.getElementById("farePreview").textContent = "Interstate";
+        if (msgEl) {
+          msgEl.style.color = "#fde68a";
+          msgEl.textContent = "Interstate destination detected (UP/DL). Tap Pay/Continue to view Honest Handoff & UTC Interstate Bay.";
+        }
+        return;
+      }
+      const fare = ApniBus.calculateFare(document.getElementById("pFrom").value, toVal);
+      document.getElementById("farePreview").textContent = "₹" + fare;
+    }
+
+    let passengerProfile = { name: "", gender: "Female", phone: "", yatraReg: "" };
+
+    function openEditProfileFlow() {
+      document.getElementById("profName").value = document.getElementById("pName").value || passengerProfile.name || "";
+      document.getElementById("profGender").value = document.getElementById("pGender").value || passengerProfile.gender || "Female";
+      document.getElementById("profPhone").value = passengerProfile.phone || "";
+      document.getElementById("profYatra").value = document.getElementById("pYatraReg").value || passengerProfile.yatraReg || "";
+      document.getElementById("sheetProfile").classList.add("open");
+    }
+
+    function triggerMyData() {
+      const curName = document.getElementById("pName").value.trim() || passengerProfile.name;
+      const curGender = document.getElementById("pGender").value || passengerProfile.gender;
+      const curYatra = document.getElementById("pYatraReg").value.trim() || passengerProfile.yatraReg;
+      const curPhone = passengerProfile.phone;
+      appendUserMsg(botLang === "hi" ? "मेरा डेटा दिखाओ (My Data)" : "Show My Data / Profile");
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#128100; ${botLang === "hi" ? "मेरा यात्री डेटा (DPDP 2023)" : "My Passenger Data (DPDP 2023)"}</span><span class="pill pill-blue">Editable</span>`,
+          html: curName
+            ? `<div class="wa-prod-card" style="display:block;">
+                <strong>Name:</strong> ${escapeHtml(curName)}<br/>
+                <strong>Category:</strong> ${escapeHtml(curGender)}<br/>
+                <strong>Mobile:</strong> ${curPhone ? escapeHtml(curPhone) : '<span class="muted">Not set</span>'}<br/>
+                <strong>Yatra Reg:</strong> ${curYatra ? escapeHtml(curYatra) : '<span class="muted">Optional / Not set</span>'}
+              </div>
+              <div class="muted mt-1">Agar koi detail galat hai toh neeche <strong>Edit Details</strong> dabakar turant sahi karein:</div>`
+            : `${botLang === "hi" ? "अभी आपकी यात्री जानकारी सेव नहीं है। नीचे बटन दबाकर अपना नाम व श्रेणी भरें:" : "No passenger details saved yet. Tap below to add or edit your details before booking:"}`,
+          buttons: [
+            { label: botLang === "hi" ? "&#9998; विवरण बदलें / जोड़ें (Edit Details)" : "&#9998; Edit / Update My Details", onclick: "openEditProfileFlow()" },
+            { label: "&#127915; Book Seat with These Details", onclick: "triggerFlowBook()" }
+          ]
+        });
+      }, 200);
+    }
+
+    function saveMyProfileData() {
+      const name = document.getElementById("profName").value.trim();
+      const gender = document.getElementById("profGender").value;
+      const phone = document.getElementById("profPhone").value.trim();
+      const yatraReg = document.getElementById("profYatra").value.trim();
+      passengerProfile = { name, gender, phone, yatraReg };
+      document.getElementById("pName").value = name;
+      document.getElementById("pGender").value = gender;
+      document.getElementById("pYatraReg").value = yatraReg;
+      closeSheets();
+      appendUserMsg(botLang === "hi" ? `विवरण अपडेट किया: ${name || "खाता"}` : `Updated details: ${name || "Profile"} (${gender})`);
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#9989; ${botLang === "hi" ? "यात्री विवरण सेव हो गया" : "Passenger Details Updated"}</span><span class="pill pill-green">Synced</span>`,
+          html: `<strong>Name:</strong> ${escapeHtml(name || "Not set")}<br/>
+            <strong>Category:</strong> ${escapeHtml(gender)}<br/>
+            ${phone ? `<strong>Mobile:</strong> ${escapeHtml(phone)}<br/>` : ""}
+            ${yatraReg ? `<strong>Yatra Reg:</strong> ${escapeHtml(yatraReg)}<br/>` : ""}
+            <span class="muted">Ab seat booking me yahi updated details auto-fill hongi.</span>`,
+          buttons: [
+            { label: "&#9998; Edit Again", onclick: "openEditProfileFlow()" },
+            { label: "&#127915; Book Seat Now", onclick: "triggerFlowBook()" }
+          ]
+        });
+      }, 200);
+    }
+
+    function clearMyProfileData() {
+      passengerProfile = { name: "", gender: "Female", phone: "", yatraReg: "" };
+      document.getElementById("pName").value = "";
+      document.getElementById("pYatraReg").value = "";
+      closeSheets();
+      appendUserMsg("DELETE MY DATA");
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#128465; Personal Data Cleared</span><span class="pill pill-amber">DPDP 2023</span>`,
+          html: `Aapki saari saved personal details (Name, Mobile, Yatra Reg) delete kar di gayi hain.`,
+          buttons: [
+            { label: "&#9998; Add Fresh Details", onclick: "openEditProfileFlow()" }
+          ]
+        });
+      }, 200);
+    }
+
+    function triggerFlowBook() {
+      renderSeatGrid();
+      document.getElementById("sheetBook").classList.add("open");
+    }
+
+    function closeSheets() {
+      document.getElementById("sheetBook").classList.remove("open");
+      document.getElementById("sheetHalt").classList.remove("open");
+      const sp = document.getElementById("sheetProfile");
+      if (sp) sp.classList.remove("open");
+    }
+
+    function renderSeatGrid() {
+      const state = ApniBus.loadState();
+      const grid = document.getElementById("seatGrid");
+      grid.innerHTML = "";
+      state.seats.forEach((s, idx) => {
+        if (idx % 4 === 2) {
+          const aisle = document.createElement("div");
+          aisle.className = "seat-aisle";
+          aisle.textContent = "·";
+          grid.appendChild(aisle);
+        }
+        const div = document.createElement("div");
+        div.className = "seat" +
+          (s.isPink ? " pink" : "") +
+          (s.status === "booked" ? " booked" : (s.num === selectedSeat || s.status === "held") ? " held" : "") +
+          (s.violation ? " violation" : "");
+        div.innerHTML = `#${s.num}<div style="font-size:0.54rem;">${s.isPink ? "PINK" : s.status === "booked" ? "FULL" : (s.num === selectedSeat || s.status === "held") ? "HELD" : "OPEN"}</div>`;
+        if (s.status !== "booked") div.onclick = () => onSeatClick(s.num);
+        grid.appendChild(div);
+      });
+      const heldSeat = state.seats.find(s => s.status === "held" && s.holdUntil && s.holdUntil > Date.now());
+      const hp = document.getElementById("holdTimerPill");
+      if (hp) {
+        if (heldSeat) {
+          const sec = Math.max(0, Math.ceil((heldSeat.holdUntil - Date.now()) / 1000));
+          const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+          const ss = String(sec % 60).padStart(2, "0");
+          hp.style.display = "inline-flex";
+          hp.textContent = `Seat #${heldSeat.num} · ${mm}:${ss}`;
+        } else {
+          hp.style.display = "none";
+        }
+      }
+    }
+
+    function quickFillDemo(name, gender) {
+      document.getElementById("pName").value = name;
+      document.getElementById("pGender").value = gender;
+      renderSeatGrid();
+    }
+
+    function onSeatClick(num) {
+      const gender = document.getElementById("pGender").value;
+      const res = ApniBus.holdSeat(num, gender);
+      const msgEl = document.getElementById("seatMsg");
+      msgEl.style.color = res.ok ? "#25d366" : "#f87171";
+      msgEl.textContent = res.msg;
+      if (res.ok) {
+        selectedSeat = num;
+        if (ApniBus.syncSeatHoldRemote) {
+          ApniBus.syncSeatHoldRemote(num, gender).then((remote) => {
+            if (remote && remote.mode === "cloud" && remote.ok === false) {
+              if (ApniBus.releaseLocalSeatHold) ApniBus.releaseLocalSeatHold(num);
+              if (selectedSeat === num) selectedSeat = null;
+              msgEl.style.color = "#f87171";
+              msgEl.textContent = remote.msg || "Seat hold rejected by server.";
+              renderSeatGrid();
+            }
+          }).catch(() => {});
+        }
+      }
+      renderSeatGrid();
+    }
+
+    function triggerVoiceBooking() {
+      appendUserMsg("🎙️ Voice Note (0:03): \"Haridwar se Rishikesh 1 seat book karo\"");
+      ApniBus.speakHindi("हरिद्वार से ऋषिकेश की सीट चुनने के लिए मैप खोल दिया है।");
+      botReplyWithTyping(() => {
+        document.getElementById("pFrom").value = "HDW";
+        document.getElementById("pTo").value = "RSK";
+        updateFarePreview();
+        appendBotMsg({
+          head: `<span>&#127897; Voice Intent Matched</span><span class="pill pill-green">HDW &rarr; RSK</span>`,
+          html: `Aapki voice samajh li gayi: <strong>Haridwar ISBT &rarr; Rishikesh</strong> (₹${ApniBus.calculateFare("HDW", "RSK")}). Neeche button tap karke seat select karein:`,
+          buttons: [
+            { label: "&#127915; Choose Seat &amp; Pay UPI", onclick: "triggerFlowBook()" }
+          ]
+        });
+      }, 240);
+    }
+
+    function confirmBookingFromFlow() {
+      const toVal = document.getElementById("pTo").value;
+      if (toVal.startsWith("INT_")) {
+        const key = toVal === "INT_DELHI" ? "delhi" : "varanasi";
+        closeSheets();
+        triggerInterstateHandoff(key, `Haridwar to ${key === "delhi" ? "Delhi ISBT" : "Banaras (Varanasi)"}`);
+        return;
+      }
+      if (!selectedSeat) {
+        const msgEl = document.getElementById("seatMsg");
+        msgEl.style.color = "#fde68a";
+        msgEl.textContent = "Pehle ek available seat tap karein (5-min Seat Hold).";
+        return;
+      }
+      const nameEl = document.getElementById("pName");
+      const name = nameEl.value.trim();
+      if (!name) {
+        const msgEl = document.getElementById("seatMsg");
+        msgEl.style.color = "#fde68a";
+        msgEl.textContent = "Kripya upar apna naam likhein (Enter Yatri Name).";
+        nameEl.focus();
+        return;
+      }
+      const gender = document.getElementById("pGender").value;
+      const from = document.getElementById("pFrom").value;
+      const to = document.getElementById("pTo").value;
+      const yatraReg = document.getElementById("pYatraReg").value;
+
+      const res = ApniBus.bookPassengerTicket({
+        passenger: name,
+        gender,
+        seatNum: selectedSeat,
+        from,
+        to,
+        yatraReg,
+        mode: "UPI"
+      });
+      if (!res.ok) {
+        document.getElementById("seatMsg").style.color = "#f87171";
+        document.getElementById("seatMsg").textContent = res.msg;
+        return;
+      }
+
+      // Mark the auto-pushed whatsappAlert from this booking as already handled so we don't duplicate
+      const latestState = ApniBus.loadState();
+      if (latestState.whatsappAlerts[0]) seenAlertIds.add(latestState.whatsappAlerts[0].id);
+
+      selectedSeat = null;
+      document.getElementById("seatMsg").textContent = "";
+      closeSheets();
+      ApniBus.playTone("chime");
+
+      const t = res.ticket;
+      appendUserMsg(`Booked Seat #${t.seat} (${t.from} → ${t.to}) via UPI ₹${t.fare}`);
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#9989; WhatsApp QR Boarding Pass</span><span class="pill pill-green" data-ticket-status="${t.id}">QR Ready</span>`,
+          html: `
+            <strong>${t.passenger}</strong> (${t.gender}) &bull; Bus <strong>${t.busNo}</strong>
+            <div class="wa-pass-route">
+              <span>${t.from}</span>
+              <span class="wa-pass-line">&#128652; Seat #${t.seat}</span>
+              <span>${t.to}</span>
+            </div>
+            Paid <strong>₹${t.fare} (${t.mode})</strong> &middot; Direct to UTC
+            <div class="wa-ticket-box">
+              <div>
+                <div style="font-weight:800;color:#25d366;font-size:0.78rem;">${t.id} &bull; PIN: ${t.backupPin || "4821"}</div>
+                <div class="muted" style="font-size:0.64rem;">Conductor QR scan ya 4-digit PIN dikhayein</div>
+                ${t.yatraVerified ? `<div class="mt-1"><span class="pill pill-green">&#10004; Char Dham e-Pass</span></div>` : ""}
+              </div>
+              <div class="wa-qr-mini">
+                ${ApniBus.renderQRSVG(`${t.id}|${t.busNo}|S${t.seat}`, 74)}
+              </div>
+            </div>
+          `,
+          buttons: [
+            { label: "&#128106; Share Live Trip with Family", onclick: `shareFamilyTrip('${t.id}', ${t.seat})` },
+            { label: `<span data-autostop-lbl="1">${autoStopInfoEnabled ? "&#128276; Next-Stop Updates: ON (Tap to Mute)" : "&#128277; Next-Stop Updates: OFF (Optional)"}</span>`, onclick: "toggleAutoStopInfo()" },
+            { label: "&#128205; Track Live Bus ETA", onclick: "triggerLiveETA()" },
+            { label: "&#128717; Order Pahadi Haat to Seat #" + t.seat, onclick: "triggerPahadiHaat(" + t.seat + ")" }
+          ]
+        });
+      });
+    }
+
+    /* =========================================================
+       FLOW 2: LIVE HILL-GRADIENT ETA IN WHATSAPP
+       ========================================================= */
+    function buildLiveETAHtml() {
+      const state = ApniBus.loadState();
+      const bus = ApniBus.getActiveBus(state);
+      const rows = ApniBus.ROUTE_STOPS.map((st, idx) => {
+        const eta = ApniBus.calculateDynamicETA(bus.currentKm, st.km, bus.speedKmh, st.slowZone || st.elevation > 400);
+        const hasHalt = state.haltRequests.some(h => h.stopId === st.id && h.status === "ACTIVE");
+        const cls = "wa-eta-row" + (st.km < bus.currentKm ? " passed" : idx === bus.currentStopIndex ? " current" : hasHalt ? " halt" : "");
+        return `
+          <div class="${cls}">
+            <div>
+              <strong>${st.name}</strong>
+              ${!st.network ? '<span class="pill pill-red">No-Net</span>' : ""}
+              ${hasHalt ? '<span class="pill pill-pink">Halt</span>' : ""}
+              <div class="muted" style="font-size:0.62rem;">${st.km} km &bull; ${st.elevation}m</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <strong>${st.km <= bus.currentKm ? "Passed" : eta.etaMin + "m"}</strong>
+              <button class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:0.6rem;border-color:rgba(83,189,235,0.4);color:#53bdeb;" onclick="tellMoreStop('${st.id}')">Tell more</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const crowd = state.crowdLevel || "HALF";
+      const crowdBadge = crowd === "EMPTY" ? "pill-green" : crowd === "PACKED" ? "pill-red" : "pill-amber";
+      return `
+        <div class="row-between">
+          <div>Bus <strong>${bus.busNo}</strong> &bull; <strong>${bus.speedKmh} km/h</strong></div>
+          <span class="pill ${crowdBadge}">Crowd: ${crowd}</span>
+        </div>
+        <div class="wa-eta-list">${rows}</div>
+      `;
+    }
+
+    function triggerInterstateHandoff(destKey, userRawText) {
+      const info = ApniBus.INTERSTATE_DESTINATIONS[destKey] || ApniBus.INTERSTATE_DESTINATIONS.varanasi;
+      appendUserMsg(userRawText || `Haridwar to ${info.city}`);
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#128739; Interstate Route Detected (${info.state})</span><span class="pill pill-amber">Honest Handoff</span>`,
+          html: botLang === "hi"
+            ? `<strong>${info.city}</strong> उत्तराखंड के बाहर (<strong>${info.state}</strong>) है। अभी <strong>Apni Bus Pilot</strong> केवल उत्तराखंड राज्य (Haridwar–Rishikesh) के अंदर लाइव है।<br/><br/>
+              <div class="wa-prod-card" style="display:block;">
+                <strong style="color:#fde68a;">सही विकल्प (Zero Dead-End):</strong>
+                <div class="muted" style="color:#cbd5e1;margin-top:3px;">
+                  1. <strong>सीधी अंतरराज्यीय बस:</strong> ${info.bay} (UTC आधिकारिक पोर्टल / काउंटर)<br/>
+                  2. <strong>2-लेग कनेक्शन:</strong> ${info.hub} के माध्यम से (Phase-2 ONDC / UPSRTC सिंक)
+                </div>
+              </div>`
+            : `<strong>${info.city}</strong> is outside Uttarakhand (<strong>${info.state}</strong>). Right now, the <strong>8-Week Apni Bus Pilot</strong> covers Uttarakhand intrastate routes only (Reciprocal State Permit &amp; state-wise tariff rules apply for interstate travel).<br/><br/>
+              <div class="wa-prod-card" style="display:block;">
+                <strong style="color:#fde68a;">Smart Resolution (Zero Dead-End):</strong>
+                <div class="muted" style="color:#cbd5e1;margin-top:3px;">
+                  &#128652; <strong>Boarding Point:</strong> ${info.bay}<br/>
+                  &#128256; <strong>Route Plan:</strong> ${info.note}
+                </div>
+              </div>`,
+          buttons: [
+            { label: "&#127915; Book Uttarakhand Intrastate Bus", onclick: "triggerFlowBook()" },
+            { label: "&#128205; Check Live Haridwar Corridor ETA", onclick: "triggerLiveETA()" }
+          ]
+        });
+      }, 240);
+    }
+
+    function shareFamilyTrip(tId, seatNum) {
+      const state = ApniBus.loadState();
+      const bus = state.fleet[0];
+      const stop = ApniBus.ROUTE_STOPS[bus.currentStopIndex] || ApniBus.ROUTE_STOPS[0];
+      appendUserMsg(botLang === "hi" ? "परिवार के साथ लाइव बस लोकेशन शेयर करें" : "Share live trip link with family");
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#128106; Family Live-Trip Link Ready</span><span class="pill pill-green">Auto-Expires</span>`,
+          html: `Forward this safe link to your family on WhatsApp:<br/><br/>
+            <div class="wa-prod-card" style="display:block;">
+              <strong style="color:#53bdeb;">apnibus.uk/live/${bus.busNo.replace(/-/g,"")}/${tId}</strong>
+              <div class="muted" style="color:#cbd5e1;margin-top:3px;">Bus <strong>${bus.busNo}</strong> &bull; Seat #${seatNum} &bull; Near <strong>${stop.name}</strong> (${bus.speedKmh} km/h).<br/>Link auto-expires upon arrival (DPDP 2023 masked).</div>
+            </div>`,
+          buttons: [
+            { label: "&#128680; Trigger Silent SOS", onclick: "triggerPassengerSOS()" }
+          ]
+        });
+      }, 200);
+    }
+
+    function tellMoreStop(stopId) {
+      const st = ApniBus.ROUTE_STOPS.find(s => s.id === stopId);
+      const info = ApniBus.STOP_GUIDE[stopId];
+      if (!st || !info) return;
+      appendUserMsg(botLang === "hi" ? `${st.name} के बारे में और बताएं` : `Tell me more about ${st.name}`);
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#127963; ${info.title}</span><span class="pill pill-blue">${st.elevation}m</span>`,
+          html: `
+            <div style="margin-bottom:6px;"><strong>${botLang === "hi" ? "इतिहास और महत्व:" : "History &amp; Importance:"}</strong><br/>${botLang === "hi" ? info.historyHi : info.history}</div>
+            <div class="wa-prod-card" style="display:block;">
+              <strong style="color:#25d366;">&#128161; ${botLang === "hi" ? "यात्री टिप:" : "Local Tip:"}</strong>
+              <div class="muted" style="color:#cbd5e1;margin-top:2px;">${info.tip}</div>
+            </div>
+          `,
+          buttons: [
+            { label: "&#128506; Underrated Places Nearby", onclick: "triggerUnderratedPlaces()" },
+            { label: "&#128205; Back to Live Bus ETA", onclick: "triggerLiveETA()" }
+          ]
+        });
+      }, 220);
+    }
+
+    function syncNextStopToggleUI() {
+      const chip = document.getElementById("nextStopChip");
+      if (chip) {
+        chip.innerHTML = autoStopInfoEnabled ? "&#128276; Next-Stop: ON" : "&#128277; Next-Stop: OFF";
+        chip.style.borderColor = autoStopInfoEnabled ? "#25d366" : "";
+        chip.style.color = autoStopInfoEnabled ? "#25d366" : "";
+      }
+      document.querySelectorAll(`[data-autostop-lbl="1"]`).forEach(el => {
+        el.innerHTML = autoStopInfoEnabled
+          ? "&#128276; Next-Stop Updates: ON (Tap to Mute)"
+          : "&#128277; Next-Stop Updates: OFF (Optional)";
+      });
+    }
+
+    function sendNextStopUpdateCard(state, isInitialOptIn = false) {
+      const bus = state.fleet[0];
+      const nextIdx = Math.min(bus.currentStopIndex + 1, ApniBus.ROUTE_STOPS.length - 1);
+      const nextSt = ApniBus.ROUTE_STOPS[nextIdx];
+      const info = ApniBus.STOP_GUIDE[nextSt.id];
+      if (!nextSt || !info) return;
+      const eta = ApniBus.calculateDynamicETA(bus.currentKm, nextSt.km, bus.speedKmh, nextSt.slowZone || nextSt.elevation > 400);
+      const intro = isInitialOptIn
+        ? (botLang === "hi"
+            ? "वैकल्पिक (Optional) अगले स्टॉप के अपडेट चालू हो गए हैं। अब हर स्टॉप से पहले आपको जानकारी मिलेगी:<br/><br/>"
+            : "Optional Next-Stop Updates are now <strong>ON</strong>. You will get live info before each upcoming stop:<br/><br/>")
+        : "";
+      appendBotMsg({
+        head: `<span>&#128276; ${botLang === "hi" ? "अगला स्टॉप:" : "Next Stop:"} ${nextSt.name}</span><span class="pill pill-green">${eta.etaMin} min &bull; ${eta.remKm} km</span>`,
+        html: `${intro}<strong>${info.title}</strong> (${nextSt.elevation}m)<br/>
+          ${botLang === "hi" ? info.historyHi : info.history}
+          <div class="wa-prod-card" style="display:block;margin-top:6px;">
+            <strong style="color:#25d366;">&#128161; ${botLang === "hi" ? "यात्री टिप:" : "Stop Tip:"}</strong>
+            <div class="muted" style="color:#cbd5e1;margin-top:2px;">${info.tip}</div>
+          </div>`,
+        buttons: [
+          { label: `&#8505; ${botLang === "hi" ? "पूरी जानकारी:" : "Tell More:"} ${nextSt.name}`, onclick: `tellMoreStop('${nextSt.id}')` },
+          { label: "&#128506; Underrated Places Nearby", onclick: "triggerUnderratedPlaces()" },
+          { label: "&#128277; Turn Off Next-Stop Updates", onclick: "toggleAutoStopInfo()" }
+        ]
+      });
+    }
+
+    function toggleAutoStopInfo() {
+      autoStopInfoEnabled = !autoStopInfoEnabled;
+      const state = ApniBus.loadState();
+      lastNotifiedStopIdx = state.fleet[0].currentStopIndex;
+      syncNextStopToggleUI();
+      appendUserMsg(autoStopInfoEnabled
+        ? (botLang === "hi" ? "अगले स्टॉप के अपडेट: चालू करें" : "Next-Stop Updates: Turn ON")
+        : (botLang === "hi" ? "अगले स्टॉप के अपडेट: बंद करें" : "Next-Stop Updates: Turn OFF"));
+      botReplyWithTyping(() => {
+        if (autoStopInfoEnabled) {
+          sendNextStopUpdateCard(state, true);
+        } else {
+          appendBotMsg({
+            head: `<span>&#128277; ${botLang === "hi" ? "अगले स्टॉप अपडेट बंद" : "Next-Stop Updates Muted"}</span><span class="pill pill-amber">OPTIONAL · OFF</span>`,
+            html: botLang === "hi"
+              ? "ठीक है! अब अपने-आप स्टॉप अपडेट नहीं आएंगे। आप कभी भी ऊपर <strong>Next-Stop</strong> बटन या <strong>Tell more</strong> से जानकारी देख सकते हैं।"
+              : "Got it! Automatic next-stop updates are OFF. You can re-enable anytime via <strong>Next-Stop</strong> or tap <strong>Tell more</strong> in Live ETA."
+          });
+        }
+      }, 200);
+    }
+
+    function triggerUnderratedPlaces() {
+      appendUserMsg(botLang === "hi" ? "इस रूट पर घूमने की अनदेखी जगहें बताओ" : "Underrated places to visit on this route");
+      botReplyWithTyping(() => {
+        const cards = ApniBus.UNDERRATED_PLACES.map(pl => `
+          <div class="wa-prod-card" style="display:block;">
+            <div class="row-between">
+              <strong style="color:#fde68a;">${pl.name}</strong>
+              <span class="pill pill-green">${pl.dist}</span>
+            </div>
+            <div class="muted" style="font-size:0.64rem;margin-top:2px;">&#128652; Nearest Stop: <strong>${pl.nearStop}</strong></div>
+            <div style="font-size:0.7rem;color:#cbd5e1;margin-top:3px;">${pl.vibe}</div>
+          </div>
+        `).join("");
+        appendBotMsg({
+          head: `<span>&#128506; Underrated Gems (Haridwar &rarr; Rishikesh)</span><span class="pill pill-amber">Local Guide</span>`,
+          html: `Bheed se door Uttarakhand ke ye hidden spots aap isi bus route se explore kar sakte hain:${cards}`,
+          buttons: [
+            { label: "&#127915; Book Seat on This Route", onclick: "triggerFlowBook()" },
+            { label: "&#128205; Check Live Bus ETA", onclick: "triggerLiveETA()" }
+          ]
+        });
+      }, 240);
+    }
+
+    function triggerLiveETA() {
+      appendUserMsg("Live bus ETA & route status");
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#128205; Live Hill-Gradient ETA</span><span class="pill pill-blue">Live Hill GPS</span>`,
+          html: `<div data-live-eta-card="1">${buildLiveETAHtml()}</div>`,
+          buttons: [
+            { label: `<span data-autostop-lbl="1">${autoStopInfoEnabled ? "&#128276; Auto Next-Stop Guide: ON (Tap to Mute)" : "&#128277; Auto Next-Stop Guide: OFF (Tap to Enable)"}</span>`, onclick: "toggleAutoStopInfo()" },
+            { label: "&#128506; Underrated Places to Visit on Route", onclick: "triggerUnderratedPlaces()" },
+            { label: "&#127915; Book Seat on This Bus", onclick: "triggerFlowBook()" }
+          ]
+        });
+      });
+    }
+
+    /* =========================================================
+       FLOW 3: VOCAL FOR LOCAL PAHADI HAAT IN WHATSAPP
+       ========================================================= */
+    function triggerPahadiHaat(seatOverride) {
+      const seatForOrder = seatOverride || 5;
+      appendUserMsg("Pahadi Haat menu dikhao");
+      botReplyWithTyping(() => {
+        const itemsHtml = ApniBus.PAHADI_PRODUCTS.map(p => `
+          <div class="wa-prod-card">
+            <div>
+              <strong>${p.name}</strong>
+              <div class="muted" style="font-size:0.63rem;">${p.shg} &bull; ${p.stopName}</div>
+            </div>
+            <button class="btn btn-emerald btn-sm" onclick="orderHaatItem('${p.id}', ${seatForOrder})">₹${p.price}</button>
+          </div>
+        `).join("");
+
+        appendBotMsg({
+          head: `<span>&#128717; Pahadi Utpaad Geo-Store</span><span class="pill pill-amber">Seat Delivery</span>`,
+          html: `Route ke <strong>Mahila Mangal Dal (SHGs)</strong> se 1-tap order karo — bus Pahadi Haat rukte hi seedha aapki seat par milega:${itemsHtml}`,
+          buttons: [
+            { label: "&#128230; View My Seat Orders", onclick: "triggerMyOrders()" }
+          ]
+        });
+      });
+    }
+
+    function orderHaatItem(pid, seatNum) {
+      const name = ApniBus.clean((document.getElementById("pName") && document.getElementById("pName").value.trim()) || "Yatri", 60);
+      const res = ApniBus.orderPahadiProduct(pid, name, seatNum);
+      if (!res.ok) return;
+      const o = res.order;
+      appendUserMsg(`Order: ${o.item} (Seat #${o.seat})`);
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#9989; Seat Delivery Confirmed</span><span class="pill pill-amber">${o.id}</span>`,
+          html: `<strong>${o.item}</strong> (₹${o.price}) order ho gaya hai!<br/>
+            &#128205; Pickup SHG: <strong>${o.shg}</strong><br/>
+            &#128652; Bus <strong>${o.stopName}</strong> par rukte hi <strong>Seat #${o.seat}</strong> par delivery hogi.`,
+          buttons: [
+            { label: "&#128205; Check Live ETA to Haat", onclick: "triggerLiveETA()" }
+          ]
+        });
+      });
+    }
+
+    function triggerMyOrders() {
+      const state = ApniBus.loadState();
+      appendUserMsg("Mere Pahadi Haat orders");
+      botReplyWithTyping(() => {
+        const html = state.pahadiOrders.length
+          ? state.pahadiOrders.map(o => `
+              <div class="wa-prod-card">
+                <div><strong>${o.item}</strong> (Seat #${o.seat})<div class="muted" style="font-size:0.63rem;">${o.stopName} &bull; ₹${o.price}</div></div>
+                <span class="pill ${o.status === "DELIVERED" ? "pill-green" : "pill-amber"}">${o.status}</span>
+              </div>
+            `).join("")
+          : "Abhi koi order nahi hai.";
+        appendBotMsg({
+          head: `<span>&#128230; My Seat Orders</span>`,
+          html
+        });
+      });
+    }
+
+    /* =========================================================
+       FLOW 4: SARPANCH 1-TAP VILLAGE HALT
+       ========================================================= */
+    function triggerFlowHalt() {
+      document.getElementById("sheetHalt").classList.add("open");
+    }
+
+    function submitHaltFromFlow() {
+      const village = document.getElementById("hVillage").value.trim() || "Byasi Gram Panchayat";
+      const sarpanch = document.getElementById("hSarpanch").value.trim() || "Pradhan";
+      const count = document.getElementById("hCount").value || 5;
+      const stopId = document.getElementById("hStop").value;
+      const stopObj = ApniBus.ROUTE_STOPS.find(s => s.id === stopId);
+
+      ApniBus.addGramPanchayatHalt(village, sarpanch, count, stopId);
+      closeSheets();
+
+      appendUserMsg(`Village Halt: ${village} (${count} yatri at ${stopObj ? stopObj.name : stopId})`);
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#128721; Compulsory Halt Sent to Driver</span><span class="pill pill-pink">ACTIVE</span>`,
+          html: `<strong>${village}</strong> se <strong>${count} yatriyo</strong> ka halt alert <strong>UK-08-PA-1234</strong> ke Driver GPS HUD par bhej diya gaya hai.<br/>
+            Verified by: <strong>${sarpanch}</strong>`,
+          buttons: [
+            { label: "&#128205; Track Bus Arrival ETA", onclick: "triggerLiveETA()" }
+          ]
+        });
+      });
+    }
+
+    /* =========================================================
+       FLOW 5: MY ACTIVE QR TICKETS
+       ========================================================= */
+    function cancelTicketChat(tId) {
+      const res = ApniBus.cancelPassengerTicket(tId);
+      if (!res.ok) return;
+      appendUserMsg(`Cancel Ticket ${tId}`);
+      botReplyWithTyping(() => {
+        appendBotMsg({
+          head: `<span>&#9989; Ticket Cancelled &amp; Auto-Refund</span><span class="pill pill-green">${res.refundId}</span>`,
+          html: `Seat <strong>#${res.ticket.seat}</strong> release ho gayi hai.<br/>Refund <strong>₹${res.ticket.fare}</strong> initiated to UPI.<br/><span class="mono muted">Bank UTR: ${res.utr}</span>`
+        });
+      }, 220);
+    }
+
+    function triggerMyTickets() {
+      const state = ApniBus.loadState();
+      appendUserMsg("Mere active QR tickets dikhao");
+      botReplyWithTyping(() => {
+        const active = (state.tickets || []).filter(t => !t.voided).slice(0, 4);
+        const html = active.map(t => `
+          <div class="wa-prod-card">
+            <div>
+              <strong>${t.id}</strong> &bull; ${t.passenger} (S${t.seat})
+              <div class="muted" style="font-size:0.63rem;">${t.from}&rarr;${t.to} &bull; ₹${t.fare} ${t.yatraVerified ? "&bull; Yatra OK" : ""}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <span class="pill ${t.verifiedByConductor ? "pill-green" : "pill-amber"}" data-ticket-status="${t.id}">
+                ${t.verifiedByConductor ? "Boarded" : "PIN " + (t.backupPin || "4821")}
+              </span>
+              ${!t.verifiedByConductor ? `<button class="btn btn-red btn-sm" style="padding:3px 7px;font-size:0.62rem;" onclick="cancelTicketChat('${t.id}')">Cancel</button>` : ""}
+            </div>
+          </div>
+        `).join("");
+        appendBotMsg({
+          head: `<span>&#127903; Active QR Tickets</span><span class="pill pill-blue">Live Synced</span>`,
+          html: html || "Koi active ticket nahi hai.",
+          buttons: [
+            { label: "&#9201; Hold Bus Door (2 Min)", onclick: "triggerHoldDoor()" },
+            { label: "&#127890; Tag Roof Bag", onclick: "triggerRoofBag()" },
+            { label: "&#127915; Book New Ticket", onclick: "triggerFlowBook()" }
+          ]
+        });
+      });
+    }
+
+    /* =========================================================
+       NATURAL TEXT CHAT HANDLER (HINGLISH + ENGLISH)
+       ========================================================= */
+    function handleUserSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const raw = input.value.trim();
+      if (!raw) return;
+      input.value = "";
+      const txt = raw.toLowerCase();
+
+      const intMatch = Object.keys(ApniBus.INTERSTATE_DESTINATIONS).find(k => txt.includes(k))
+        || ((txt.includes("बनारस") || txt.includes("वाराणसी")) ? "varanasi" : txt.includes("दिल्ली") ? "delhi" : txt.includes("interstate") ? "varanasi" : null);
+      if (intMatch) {
+        triggerInterstateHandoff(intMatch, raw);
+      } else if (txt.includes("my data") || txt === "data" || txt.includes("profile") || txt.includes("edit") || txt.includes("मेरा डेटा")) {
+        triggerMyData();
+      } else if (txt.includes("book") || txt.includes("seat") || txt.includes("upi")) {
+        appendUserMsg(raw);
+        botReplyWithTyping(() => {
+          appendBotMsg({
+            head: `<span>&#127915; Smart Seat Booking</span>`,
+            html: `Seat choose karne ke liye neeche <strong>WhatsApp Flow</strong> kholein (Seats 1–4 Pink-Seat Auto-Lock aur 5-min seat hold ke saath):`,
+            buttons: [{ label: "&#127915; Open Seat Map Flow", onclick: "triggerFlowBook()" }]
+          });
+        });
+      } else if (txt.includes("next stop") || txt.includes("next-stop") || txt.includes("stop update") || txt.includes("agla stop")) {
+        toggleAutoStopInfo();
+      } else if (txt.includes("eta") || txt.includes("live") || txt.includes("kahan") || txt.includes("track") || txt.includes("location")) {
+        triggerLiveETA();
+      } else if (txt.includes("explore") || txt.includes("underrated") || txt.includes("ghum") || txt.includes("visit") || txt.includes("place") || txt.includes("history")) {
+        triggerUnderratedPlaces();
+      } else if (txt.includes("haat") || txt.includes("rajma") || txt.includes("juice") || txt.includes("order") || txt.includes("shop")) {
+        triggerPahadiHaat();
+      } else if (txt.includes("halt") || txt.includes("gaon") || txt.includes("sarpanch") || txt.includes("village")) {
+        appendUserMsg(raw);
+        botReplyWithTyping(() => {
+          appendBotMsg({
+            head: `<span>&#128721; Sarpanch 1-Tap Village Halt</span>`,
+            html: `Driver ko compulsory village halt alert bhejne ke liye flow kholein:`,
+            buttons: [{ label: "&#128721; Open Village Halt Flow", onclick: "triggerFlowHalt()" }]
+          });
+        });
+      } else if (txt.includes("hold") || txt.includes("door") || txt.includes("ruko")) {
+        triggerHoldDoor();
+      } else if (txt.includes("queue") || txt.includes("line") || txt.includes("rush")) {
+        triggerQueueToken();
+      } else if (txt.includes("bag") || txt.includes("roof") || txt.includes("luggage")) {
+        triggerRoofBag();
+      } else if (txt.includes("sos") || txt.includes("help") || txt.includes("bachao") || txt.includes("emergency")) {
+        triggerPassengerSOS();
+      } else if (txt.includes("hindi") || txt.includes("हिंदी")) {
+        if (botLang !== "hi") toggleBotLang(); else showMainMenu();
+      } else if (txt.includes("ticket") || txt.includes("qr") || txt.includes("टिकट")) {
+        triggerMyTickets();
+      } else if (/^(my name is|mera naam|i am|naam)\s+/i.test(raw)) {
+        const cleanName = raw.replace(/^(my name is|mera naam|i am|naam)\s+/i, "").trim();
+        if (cleanName) {
+          document.getElementById("pName").value = cleanName;
+          appendUserMsg(raw);
+          botReplyWithTyping(() => {
+            appendBotMsg({
+              head: `<span>Namaste ${escapeHtml(cleanName)}! &#128591;</span><span class="pill pill-green">Profile Saved</span>`,
+              html: `Aapka naam <strong>${escapeHtml(cleanName)}</strong> save ho gaya hai. Ab aap 1 tap me seat book kar sakte hain:`,
+              buttons: [
+                { label: "&#9998; Edit My Details", onclick: "openEditProfileFlow()" },
+                { label: "&#127915; Book Seat &amp; UPI QR", onclick: "triggerFlowBook()" }
+              ]
+            });
+          }, 200);
+        }
+      } else {
+        appendUserMsg(raw);
+        botReplyWithTyping(() => {
+          showMainMenu(true);
+        });
+      }
+    }
+
+    /* =========================================================
+       REAL-TIME ENGINE SYNC (DRIVER + CONDUCTOR + DEPOT)
+       ========================================================= */
+    function syncHeaderAndStatus() {
+      const state = ApniBus.loadState();
+      document.body.classList.toggle("theme-light", state.theme === "light");
+      document.body.classList.toggle("phase2-on", Boolean(state.phase2Mode));
+      const bus = ApniBus.getActiveBus(state);
+      document.getElementById("clockTxt").textContent = ApniBus.nowTime();
+
+      if (!waSubtitle.classList.contains("typing")) {
+        waSubtitle.textContent = `${bus.busNo} • ${bus.status} • ${bus.speedKmh} km/h`;
+      }
+
+      const island = document.getElementById("island");
+      if (state.disasterMode.active) {
+        island.className = "dynamic-island alert";
+        island.innerHTML = "SDMA RESCUE ALERT";
+      } else if (state.electionMode.active) {
+        island.className = "dynamic-island alert";
+        island.innerHTML = "ELECTION DUTY";
+      } else {
+        island.className = "dynamic-island live";
+        island.innerHTML = `<span>&#9679;</span> ${bus.speedKmh} km/h`;
+      }
+
+      let pinned = "";
+      if (state.disasterMode.active) {
+        pinned += `<div class="wa-pinned-alert"><span>&#9888; SDMA DISASTER MODE: Buses diverted for Rescue Duty.</span></div>`;
+      }
+      if (state.electionMode.active) {
+        pinned += `<div class="wa-pinned-alert amber"><span>&#9888; DM/SSP ALERT: ${state.electionMode.busesRequisitioned} buses on Election/Kumbh Duty.</span></div>`;
+      }
+      document.getElementById("pinnedAlerts").innerHTML = pinned;
+
+      // Push any NEW WhatsApp alerts from Depot/System straight into the live chat
+      const newAlerts = state.whatsappAlerts.filter(w => !seenAlertIds.has(w.id)).reverse();
+      newAlerts.forEach(w => {
+        seenAlertIds.add(w.id);
+        const isEmergency = w.text.includes("SDMA") || w.text.includes("DM/SSP");
+        appendBotMsg({
+          head: `<span>${isEmergency ? "&#128680; Official Govt Broadcast" : "&#128652; Live Trip Update"}</span><span class="pill ${isEmergency ? "pill-red" : "pill-green"}">${w.time}</span>`,
+          headClass: isEmergency ? "alert-head" : "",
+          html: escapeHtml(w.text)
+        });
+      });
+
+      // Live-update any rendered QR Ticket boarding badges when Conductor scans
+      state.tickets.forEach(t => {
+        document.querySelectorAll(`[data-ticket-status="${t.id}"]`).forEach(el => {
+          el.textContent = t.verifiedByConductor ? "Boarded ✓" : "QR Ready";
+          el.className = "pill " + (t.verifiedByConductor ? "pill-green" : "pill-amber");
+        });
+      });
+
+      // Live-update any rendered Live ETA cards when Driver moves the bus
+      document.querySelectorAll(`[data-live-eta-card="1"]`).forEach(el => {
+        el.innerHTML = buildLiveETAHtml();
+      });
+
+      // Optional Auto Next-Stop Updates (fires ONLY if passenger explicitly opted ON)
+      if (autoStopInfoEnabled && lastNotifiedStopIdx !== null && bus.currentStopIndex !== lastNotifiedStopIdx) {
+        lastNotifiedStopIdx = bus.currentStopIndex;
+        sendNextStopUpdateCard(state, false);
+      }
+
+      // Keep seat grid fresh if booking flow sheet is open
+      if (document.getElementById("sheetBook").classList.contains("open")) {
+        renderSeatGrid();
+      }
+    }
+
+    // Initialize
+    populateStops();
+    // Seed existing alerts as seen first, show welcome + latest live update
+    const initState = ApniBus.loadState();
+    initState.whatsappAlerts.forEach(w => seenAlertIds.add(w.id));
+    showMainMenu(true);
+    if (initState.whatsappAlerts[0]) {
+      const latest = initState.whatsappAlerts[0];
+      appendBotMsg({
+        head: `<span>&#128652; Live Trip Update</span><span class="pill pill-green">${latest.time}</span>`,
+        html: escapeHtml(latest.text)
+      });
+    }
+    ApniBus.registerPWA();
+    syncHeaderAndStatus();
+    const initFlow = new URLSearchParams(location.search).get("flow");
+    if (initFlow === "book") triggerFlowBook();
+    else if (initFlow === "eta") triggerLiveETA();
+    else if (initFlow === "tickets") triggerMyTickets();
+    setInterval(() => {
+      if (document.getElementById("sheetBook").classList.contains("open")) renderSeatGrid();
+    }, 1000);
+    window.addEventListener("apnibus:update", syncHeaderAndStatus);
+  </script>
+</body>
+</html>

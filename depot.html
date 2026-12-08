@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09101d" />
+  <title>Haridwar Bus Depot Control Room — Apni Bus Uttarakhand</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" onerror="window.__leafletFailed=true" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onerror="window.__leafletFailed=true"></script>
+  <style>
+    /* =========================================================
+       INSTITUTIONAL GOVERNMENT COMMAND CENTER THEME (DEPOT)
+       Clean, high-contrast, scannable Smart-City / UTC standard
+       ========================================================= */
+    .depot-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #09101d;
+    }
+
+    .depot-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: linear-gradient(90deg, #0b2d26 0%, #0f1d33 65%, #111827 100%);
+      border-bottom: 2px solid #00a884;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .depot-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .depot-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00a884, #0f5d4e);
+      border: 1.5px solid #e6a817;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .depot-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.2px;
+    }
+
+    .depot-sub {
+      font-size: 0.71rem;
+      color: #94a3b8;
+    }
+
+    .depot-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Segmented Command Tabs */
+    .depot-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      background: #0d1526;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .depot-tabs::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 560px) {
+      .depot-tabs { flex-wrap: wrap; padding: 6px 10px; gap: 4px; }
+      .dtab { padding: 5px 9px; font-size: 0.7rem; }
+      .depot-topbar { padding: 10px 12px; }
+      .exec-kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .dtab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+
+    .dtab:hover {
+      background: rgba(148, 163, 184, 0.1);
+      color: #f8fafc;
+    }
+
+    .dtab.active {
+      background: rgba(0, 168, 132, 0.18);
+      border-color: #00a884;
+      color: #6ee7b7;
+    }
+
+    .dtab-badge {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .dtab-badge.show { display: inline-block; }
+
+    .depot-pane { display: none; }
+    .depot-pane.active { display: block; animation: fadeIn 0.15s ease; }
+
+    /* Executive KPI Cards */
+    .exec-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .exec-kpi {
+      background: linear-gradient(180deg, #152036, #111a2b);
+      border: 1px solid var(--border);
+      border-top: 3px solid #334155;
+      border-radius: 13px;
+      padding: 11px 13px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .exec-kpi.green { border-top-color: #10b981; }
+    .exec-kpi.blue { border-top-color: #3b82f6; }
+    .exec-kpi.amber { border-top-color: #f59e0b; }
+    .exec-kpi.red { border-top-color: #ef4444; }
+
+    .exec-kpi .k-lbl {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .exec-kpi .k-val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #f8fafc;
+      margin-top: 3px;
+    }
+
+    .exec-kpi .k-sub {
+      font-size: 0.67rem;
+      color: #6ee7b7;
+      margin-top: 2px;
+    }
+
+    /* Visual Live Corridor Route Track */
+    .corridor-track {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 10px 6px 4px;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .c-node {
+      flex: 1;
+      min-width: 82px;
+      text-align: center;
+      position: relative;
+    }
+
+    .c-node::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: -50%;
+      width: 100%;
+      height: 3px;
+      background: #334155;
+      z-index: 0;
+    }
+
+    .c-node:first-child::before { display: none; }
+    .c-node.passed::before, .c-node.current::before { background: #10b981; }
+
+    .c-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2.5px solid #475569;
+      margin: 0 auto 5px;
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      font-size: 0.6rem;
+      font-weight: 900;
+      color: #94a3b8;
+    }
+
+    .c-node.passed .c-dot {
+      background: #064e3b;
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .c-node.current .c-dot {
+      background: #f59e0b;
+      border-color: #fef08a;
+      color: #111827;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+    }
+
+    .c-name {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.2;
+    }
+
+    .c-km {
+      font-size: 0.6rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    /* Quick Broadcast Row */
+    .bcast-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .bcast-row input { flex: 1; }
+
+    /* Standard Institutional Table */
+    .std-table th {
+      background: rgba(15, 23, 42, 0.7);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .std-table tr:hover td {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .dot-green { background: #10b981; }
+    .dot-amber { background: #f59e0b; }
+    .dot-red { background: #ef4444; }
+    .dot-blue { background: #3b82f6; }
+
+    .split-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .split-upi { background: linear-gradient(90deg, #10b981, #34d399); transition: width 0.3s ease; }
+    .split-cash { background: linear-gradient(90deg, #f59e0b, #fbbf24); transition: width 0.3s ease; }
+
+    /* Depot Daylight Mode */
+    body.theme-light .depot-shell { background: #f1f5f9; }
+    body.theme-light .depot-topbar { background: linear-gradient(90deg, #0b4137 0%, #0f5d4e 100%); }
+    body.theme-light .depot-tabs { background: #ffffff; }
+    body.theme-light .dtab { color: #475569; }
+    body.theme-light .dtab:hover { background: #f1f5f9; color: #0f172a; }
+    body.theme-light .dtab.active { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    body.theme-light .exec-kpi { background: #ffffff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); }
+    body.theme-light .exec-kpi .k-val { color: #0f172a; }
+    body.theme-light .exec-kpi .k-sub { color: #047857; }
+    body.theme-light .c-name { color: #0f172a; }
+    body.theme-light .c-dot { background: #e2e8f0; border-color: #94a3b8; color: #334155; }
+    body.theme-light .c-node.passed .c-dot { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    body.theme-light .std-table th { background: #f1f5f9; }
+    body.theme-light .split-bar { background: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <header class="stage-bar">
+    <div class="stage-brand">
+      <span class="pill pill-green">BUS DEPOT COMMAND</span>
+      <span>Haridwar Depot Pilot Tablet (Demo)</span>
+    </div>
+    <nav class="stage-nav">
+      <a class="stage-pill" href="index.html">Live Showcase</a>
+      <a class="stage-pill" href="passenger.html">WhatsApp Bot</a>
+      <a class="stage-pill" href="driver.html">Driver</a>
+      <a class="stage-pill" href="conductor.html">Conductor</a>
+      <a class="stage-pill active" href="depot.html">Bus Depot</a>
+    </nav>
+  </header>
+
+  <main class="tablet-stage">
+    <div class="tablet-frame depot-shell">
+      <!-- Executive Depot Header -->
+      <div class="depot-topbar">
+        <div class="depot-brand">
+          <div class="depot-emblem">HDW</div>
+          <div>
+            <div class="depot-title">Haridwar Depot Control Room</div>
+            <div class="depot-sub">UTC Corridor Operations &bull; Direct T+1 Reconciliation &bull; <span id="clockTxt">08:12</span></div>
+          </div>
+        </div>
+        <div class="depot-right-controls">
+          <span id="modePill" class="pill pill-green">PHASE-1 PILOT CORE</span>
+          <button id="btnDepotCloud" class="btn btn-ghost btn-sm" onclick="toggleDepotCloud()" title="Toggle Multi-Device Cloud Sync">&#9729; Local</button>
+          <span id="liveStatusPill" class="pill pill-blue"><span class="status-dot dot-green"></span>SYSTEM ONLINE</span>
+          <button id="btnDisaster" class="btn btn-red btn-sm phase2-only" onclick="toggleDisaster()">SDMA Disaster (Ph-2)</button>
+        </div>
+      </div>
+
+      <!-- Structured 4-Tab Navigation -->
+      <nav class="depot-tabs">
+        <button class="dtab active" onclick="openDepotTab('ops', this)">
+          <span>&#128652; Live Fleet &amp; Corridor</span>
+        </button>
+        <button class="dtab" onclick="openDepotTab('hisaab', this)">
+          <span>&#128179; Hisaab &amp; Cashier Desk</span>
+          <span id="badgeCash" class="dtab-badge">1</span>
+        </button>
+        <button class="dtab" onclick="openDepotTab('suraksha', this)">
+          <span>&#128737; Suraksha, SOS &amp; Crew</span>
+          <span id="badgeSos" class="dtab-badge">0</span>
+        </button>
+        <button class="dtab phase2-only" onclick="openDepotTab('phase2', this)">
+          <span>&#9889; Phase-2 State Modules (MoU)</span>
+        </button>
+      </nav>
+
+      <!-- Scrollable Command Viewport -->
+      <div class="app-body" style="padding:14px 18px 20px;">
+        <div id="depotBanners"></div>
+
+        <!-- TAB 1: LIVE FLEET & CORRIDOR OPERATIONS -->
+        <section id="pane-ops" class="depot-pane active">
+          <div class="exec-kpis">
+            <div class="exec-kpi blue">
+              <div class="k-lbl">Active Pilot Fleet</div>
+              <div id="kpiFleet" class="k-val">5 Buses</div>
+              <div class="k-sub">Haridwar Division &middot; Live Sync</div>
+            </div>
+            <div class="exec-kpi green">
+              <div class="k-lbl">Direct UTC UPI + Cash &middot; EPKM</div>
+              <div id="kpiRevenue" class="k-val">₹8,550</div>
+              <div id="kpiRevSub" class="k-sub">UPI T+1 Direct &middot; ETMs Active</div>
+            </div>
+            <div class="exec-kpi amber">
+              <div class="k-lbl">Open SOS / Alerts</div>
+              <div id="kpiAlerts" class="k-val">0</div>
+              <div class="k-sub">Verify &rarr; 112 Protocol</div>
+            </div>
+            <div class="exec-kpi green">
+              <div class="k-lbl">Digital Ticket Share (KPI #1)</div>
+              <div id="kpiDigitalShare" class="k-val">50%</div>
+              <div id="kpiBoardedSub" class="k-sub">Live UPI vs. Cash Ratio</div>
+            </div>
+            <div class="exec-kpi green phase2-only">
+              <div class="k-lbl">Est. CO<sub>2</sub> Saved Today</div>
+              <div id="kpiCO2" class="k-val">7,953 kg</div>
+              <div id="kpiCredits" class="k-sub">Est. Bus vs. Car Savings</div>
+            </div>
+          </div>
+
+          <!-- Visual Corridor Live Bus Position (OpenStreetMap + Offline Corridor Track) -->
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">Live Fleet Map &amp; Telemetry &mdash; Haridwar &rarr; Rishikesh (24 km)</div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <button id="btnMapToggle" class="btn btn-ghost btn-sm" style="padding:3px 9px;font-size:0.65rem;" onclick="toggleCorridorMapView()">&#128506; Live OSM Map</button>
+                <span id="corridorLiveTag" class="pill pill-green">44 km/h &bull; ONLINE</span>
+              </div>
+            </div>
+            <div id="corridorOsmWrap" style="display:none;margin-bottom:8px;">
+              <div id="corridorOsmMap" style="height:210px;border-radius:12px;border:1px solid rgba(148,163,184,0.2);background:#0b1220;overflow:hidden;"></div>
+              <div id="corridorOsmStatus" class="muted" style="font-size:0.64rem;margin-top:4px;">OpenStreetMap live corridor (Haridwar ISBT &rarr; Rishikesh, zero Maps API cost)</div>
+            </div>
+            <div id="corridorSvgWrap" style="margin-bottom:8px;"></div>
+            <div id="corridorTrack" class="corridor-track"></div>
+          </div>
+
+          <div class="grid-desktop-2">
+            <!-- Fleet Status Table -->
+            <div class="m-card">
+              <div class="m-card-head">
+                <div class="m-card-title">Division Fleet &amp; AI Safai Status</div>
+                <span class="pill pill-blue">Real-Time Sync</span>
+              </div>
+              <div class="table-wrap">
+                <table class="std-table">
+                  <thead><tr><th>Bus No.</th><th>Route &amp; Crew</th><th>Safai</th><th>Status</th></tr></thead>
+                  <tbody id="fleetTable"></tbody>
+                </table>
+              </div>
+              <div id="pinkViolationBanner" class="mt-2"></div>
+            </div>
+
+            <!-- Right Stack: WhatsApp Broadcast + Evening Queue -->
+            <div>
+              <div class="m-card">
+                <div class="m-card-head">
+                  <div class="m-card-title">1-Click Passenger WhatsApp Advisory</div>
+                  <span class="pill pill-green">Phase-1 Core</span>
+                </div>
+                <p class="muted mb-2">Send an official delay, Snan Parv diversion, or bay update directly into Passenger WhatsApp chats:</p>
+                <div class="bcast-row mb-2">
+                  <input id="bcastMsg" type="text" value="Snan Parv Advisory: UK-08-PA-1234 departing from Haridwar ISBT Bay 4 on schedule." />
+                  <button class="btn btn-emerald btn-sm" onclick="sendDepotAdvisory()">Broadcast</button>
+                </div>
+                <div class="m-card-head mt-2" style="margin-bottom:6px;"><div class="m-card-title">Recent Depot Advisories</div></div>
+                <div id="advisoryLog" class="list-stack"></div>
+              </div>
+
+              <!-- Evening Rush Queue & 5 PM Spare Bus Card (High Contrast Dark Amber) -->
+              <div class="m-card surface-amber">
+                <div class="m-card-head">
+                  <div class="m-card-title">&#129485; Evening Rush Queue &amp; Spare Bus Signal</div>
+                  <button class="btn btn-amber btn-sm" style="padding:3px 9px;font-size:0.65rem;" onclick="simEveningRush()">+4 Rush Riders</button>
+                </div>
+                <div id="depotQueueTxt" style="font-size:0.78rem;color:var(--text-soft);line-height:1.45;">Haridwar ISBT: 14 &middot; Bhupatwala: 8 (Spare bus suggestion triggers at 25+ tokens)</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: HISAAB & CASHIER DESK -->
+        <section id="pane-hisaab" class="depot-pane">
+          <div id="reconCard" class="m-card surface-emerald">
+            <div class="m-card-head">
+              <div class="m-card-title">&#129518; 9 PM Daily Reconciliation (App + ETM + Bank)</div>
+              <button class="btn btn-sm btn-emerald" onclick="downloadDailyCSV()">&#128202; Download Daily CSV</button>
+            </div>
+            <div id="reconSummary" style="font-size:0.79rem;line-height:1.55;color:var(--text-soft);">Loading live App + ETM + Bank reconciliation...</div>
+            <div class="split-bar">
+              <div id="splitUpiBar" class="split-upi" style="width:36%;"></div>
+              <div id="splitCashBar" class="split-cash" style="width:64%;"></div>
+            </div>
+            <div class="row-between mt-1" style="font-size:0.67rem;color:var(--muted);">
+              <span id="splitUpiLbl">&#9632; Direct UPI T+1</span>
+              <span id="splitCashLbl">&#9632; Cash Waybill</span>
+            </div>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(148,163,184,0.2);">
+              <div class="row-between" style="font-size:0.68rem;margin-bottom:4px;">
+                <span class="muted">EPKM Benchmark (Target: ₹35.0/km)</span>
+                <strong id="epkmBenchLbl" style="color:#34d399;">₹42.8/km (+22%)</strong>
+              </div>
+              <div class="progress-track"><div id="epkmBenchBar" class="progress-fill" style="width:86%;"></div></div>
+            </div>
+          </div>
+
+          <div class="exec-kpis">
+            <div class="exec-kpi green">
+              <div class="k-lbl">Direct-to-UTC UPI (T+1)</div>
+              <div id="hisaabUpi" class="k-val">₹3,120</div>
+              <div class="k-sub">100% Bank Direct Settlement</div>
+            </div>
+            <div class="exec-kpi amber">
+              <div class="k-lbl">Conductor Cash Handover</div>
+              <div id="hisaabCash" class="k-val">₹5,430</div>
+              <div id="hisaabCashSub" class="k-sub">Awaiting QR Handover</div>
+            </div>
+            <div class="exec-kpi blue">
+              <div class="k-lbl">Existing ETM Workflow</div>
+              <div class="k-val">ACTIVE</div>
+              <div class="k-sub">Zero Disruption Nightly Match</div>
+            </div>
+            <div class="exec-kpi green phase2-only">
+              <div class="k-lbl">Zero-Paper DBT Settled</div>
+              <div id="kpiDBT" class="k-val">₹450</div>
+              <div class="k-sub">Health &amp; Education (Ph-2)</div>
+            </div>
+          </div>
+
+          <div class="grid-desktop-2">
+            <div>
+              <div class="m-card">
+                <div class="m-card-head">
+                  <div class="m-card-title">1-Click Cash Settlement Cashier Desk</div>
+                  <span class="pill pill-purple">Digital Audit-Ready</span>
+                </div>
+                <div id="cashierDesk"></div>
+              </div>
+
+              <div class="m-card">
+                <div class="m-card-head">
+                  <div class="m-card-title">&#129534; Ticket Correction / Void Audit Trail</div>
+                  <span class="pill pill-blue">Immutable Log</span>
+                </div>
+                <div id="depotVoidLog" class="muted" style="font-size:0.75rem;">No voided tickets today.</div>
+              </div>
+            </div>
+
+            <div class="m-card">
+              <div class="m-card-head">
+                <div id="depotLedgerTitle" class="m-card-title">Live Ticket &amp; Audit Ledger (UK-08-PA-1234)</div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  <button id="lf-ALL" class="btn btn-sm btn-emerald" style="padding:3px 7px;font-size:0.63rem;" onclick="setLedgerFilter('ALL')">All</button>
+                  <button id="lf-UPI" class="btn btn-sm btn-ghost" style="padding:3px 7px;font-size:0.63rem;" onclick="setLedgerFilter('UPI')">UPI</button>
+                  <button id="lf-CASH" class="btn btn-sm btn-ghost" style="padding:3px 7px;font-size:0.63rem;" onclick="setLedgerFilter('CASH')">Cash</button>
+                  <button id="lf-VOID" class="btn btn-sm btn-ghost" style="padding:3px 7px;font-size:0.63rem;" onclick="setLedgerFilter('VOID')">Voided</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="std-table">
+                  <thead><tr><th>Ticket ID</th><th>Passenger</th><th>Route</th><th>Fare / Mode</th><th>Boarded</th></tr></thead>
+                  <tbody id="ticketLedger"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SURAKSHA, SOS & CREW -->
+        <section id="pane-suraksha" class="depot-pane">
+          <div class="m-card surface-blue">
+            <div class="m-card-head">
+              <div class="m-card-title">&#128274; DPDP Act 2023 Privacy Dashboard</div>
+              <span class="pill pill-green">Zero-Signup</span>
+            </div>
+            <div id="depotDpdpTxt" style="font-size:0.77rem;line-height:1.5;color:var(--text-soft);">Retention: 90 Days Auto-Delete &middot; Masked Last-4-Digit for Crew &middot; STOP Opt-outs: 1 &middot; Deletion Requests: 0</div>
+          </div>
+
+          <div class="grid-desktop-2">
+            <div class="m-card">
+              <div class="m-card-head">
+                <div class="m-card-title">Unified Emergency &amp; Silent SOS Console</div>
+                <span class="pill pill-red">Verify &rarr; 112 SOP</span>
+              </div>
+              <div id="depotSdrfFeed" class="list-stack"></div>
+            </div>
+
+            <div class="m-card">
+              <div class="m-card-head">
+                <div class="m-card-title">Crew Leave &amp; Duty Roster Approvals</div>
+                <span class="pill pill-blue">8 PM Roster Sync</span>
+              </div>
+              <div id="depotLeaveFeed" class="list-stack mb-2"></div>
+              <div class="m-card-head mt-2"><div class="m-card-title">Active Shift Roster</div></div>
+              <div id="rosterFeed" class="list-stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PHASE-2 STATE MODULES (ONLY VISIBLE WHEN PHASE-2 VISION IS ON) -->
+        <section id="pane-phase2" class="depot-pane phase2-only">
+          <div class="grid-desktop-2">
+            <div>
+              <div class="m-card">
+                <div class="m-card-head">
+                  <div class="m-card-title">Chunav / Kumbh Adhigrahan (DM / SSP)</div>
+                  <span class="pill pill-amber">Phase-2 MoU &bull; UK-DM-2029</span>
+                </div>
+                <div class="grid-2 mb-1">
+                  <input id="dmCode" type="text" value="UK-DM-2029" placeholder="Master Code" />
+                  <input id="dmCount" type="number" min="1" max="5" value="2" />
+                </div>
+                <button class="btn btn-amber btn-block" onclick="runRequisition()">Deploy Buses to Police Line</button>
+              </div>
+
+              <div class="m-card">
+                <div class="m-card-head">
+                  <div class="m-card-title">Zero-Paper DBT Subsidy &amp; RTO Summary</div>
+                  <span id="kpiRTO" class="pill pill-green">0 RTO Reports</span>
+                </div>
+                <div id="depotDbtFeed" class="list-stack"></div>
+              </div>
+            </div>
+
+            <div class="m-card">
+              <div class="m-card-head">
+                <div class="m-card-title">Amber Alert (Kumbh Khoya-Paya Radar)</div>
+                <span class="pill pill-red">Phase-2 MoU &bull; Radar</span>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Name</label><input id="abName" type="text" value="Aarav (Child)" /></div>
+                <div class="field"><label>Age</label><input id="abAge" type="number" value="7" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Last Seen</label><input id="abLoc" type="text" value="Har Ki Pauri Gate 2" /></div>
+                <div class="field"><label>Details</label><input id="abDesc" type="text" value="Yellow kurta, blue bag" /></div>
+              </div>
+              <button class="btn btn-red btn-block" onclick="sendAmber()">Broadcast Amber Alert to All Conductors</button>
+              <div id="amberFeed" class="list-stack mt-2"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="toastBar" class="toast-bar" style="position:fixed;bottom:20px;left:auto;right:20px;max-width:360px;"></div>
+    </div>
+  </main>
+
+  <script src="engine.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1") {
+      document.body.classList.add("embedded");
+      document.querySelector(".tablet-stage").style.margin = "0";
+      document.querySelector(".tablet-stage").style.padding = "0";
+      document.querySelector(".tablet-frame").style.borderRadius = "0";
+      document.querySelector(".tablet-frame").style.border = "none";
+      document.querySelector(".tablet-frame").style.height = "100vh";
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = "") {
+      const el = document.getElementById("toastBar");
+      el.textContent = msg;
+      el.className = "toast-bar show " + type;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function openDepotTab(id, btn) {
+      document.querySelectorAll(".depot-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".dtab").forEach(b => b.classList.remove("active"));
+      const target = document.getElementById("pane-" + id);
+      if (target) target.classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function sendDepotAdvisory() {
+      const txt = document.getElementById("bcastMsg").value.trim();
+      if (!txt) return;
+      const state = ApniBus.loadState();
+      state.whatsappAlerts.unshift({
+        id: "WA-DEPOT-" + Date.now(),
+        time: ApniBus.nowTime(),
+        text: `Haridwar Depot Notice: ${ApniBus.clean(txt, 300)}`
+      });
+      ApniBus.saveState(state, "depot_advisory");
+      showToast("Advisory broadcasted to Passenger WhatsApp!");
+      renderAll();
+    }
+
+    function toggleDisaster() {
+      const state = ApniBus.loadState();
+      ApniBus.toggleDisasterMasterSwitch(!state.disasterMode.active, "Haridwar–Rishikesh Ganga corridor (flood alert)");
+      showToast(state.disasterMode.active ? "SDMA Disaster Mode deactivated." : "SDMA Disaster Mode ACTIVATED!", "amber");
+      renderAll();
+    }
+
+    function runRequisition() {
+      const res = ApniBus.triggerElectionRequisition(document.getElementById("dmCode").value, Number(document.getElementById("dmCount").value) || 2, "Haridwar Police Line");
+      if (!res.ok) { showToast(res.msg, "error"); return; }
+      showToast(`${res.assigned} buses deployed to Police Line!`, "amber");
+      renderAll();
+    }
+
+    function sendAmber() {
+      ApniBus.broadcastAmberAlert(
+        document.getElementById("abName").value.trim(),
+        document.getElementById("abAge").value,
+        document.getElementById("abLoc").value.trim(),
+        document.getElementById("abDesc").value.trim()
+      );
+      showToast("Amber Alert flashed to all Conductors!", "amber");
+      renderAll();
+    }
+
+    function verifyCashReceipt() {
+      const ch = ApniBus.settleCashAtDepot();
+      ApniBus.playTone("chime");
+      showToast(`Settled ₹${(ch.cashCollected || 0).toLocaleString("en-IN")} (${ch.receiptId})`);
+      renderAll();
+    }
+
+    function downloadCashReceipt() {
+      const state = ApniBus.loadState();
+      const ch = state.cashHandover || {};
+      const lines = [
+        "APNI BUS HARIDWAR DEPOT - DIGITAL CASH SETTLEMENT RECEIPT",
+        "==========================================================",
+        `Receipt ID: ${ch.receiptId || "PENDING"}`,
+        `Bus No:     ${ch.busNo} | Conductor: ${ch.conductor}`,
+        `Cash Paid:  INR ${ch.cashCollected || 0}`,
+        `UPI T+1:    INR ${ch.upiCollected || 0}`,
+        `Settled At: ${ch.settledAt || ApniBus.nowTime()}`,
+        "Status:     VERIFIED BY DEPOT CASHIER (DIGITAL AUDIT READY)"
+      ].join("\n");
+      const blob = new Blob([lines], { type: "text/plain;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${ch.receiptId || "Depot-Receipt"}.txt`;
+      a.click();
+      showToast("Settlement Receipt downloaded!");
+    }
+
+    function resolveAlert(id) {
+      const state = ApniBus.loadState();
+      const a = state.sdrfAlerts.find(x => x.id === id);
+      if (a) {
+        a.resolved = true;
+        ApniBus.saveState(state, "alert_resolved");
+        showToast(`Alert ${id} verified & logged for 112/closure.`);
+        renderAll();
+      }
+    }
+
+    function approveLeave(id) {
+      const state = ApniBus.loadState();
+      const lv = state.leaveRequests.find(x => x.id === id);
+      if (lv) {
+        lv.status = "APPROVED";
+        ApniBus.saveState(state, "leave_approved");
+        showToast(`Leave ${id} approved & synced to Crew App.`);
+        renderAll();
+      }
+    }
+
+    function simEveningRush() {
+      const state = ApniBus.loadState();
+      state.eveningQueue = state.eveningQueue || { HDW: 14, BHP: 8 };
+      state.eveningQueue.HDW = (state.eveningQueue.HDW || 0) + 4;
+      ApniBus.saveState(state, "rush_sim");
+      const tot = (state.eveningQueue.HDW || 0) + (state.eveningQueue.BHP || 0);
+      showToast(tot >= 25 ? `Queue ${tot}: Spare Bus Dispatch Recommended!` : `Evening queue updated: ${tot} riders`, tot >= 25 ? "amber" : "");
+      renderAll();
+    }
+
+    let ledgerFilter = "ALL";
+    function setLedgerFilter(f) {
+      ledgerFilter = f;
+      ["ALL", "UPI", "CASH", "VOID"].forEach(k => {
+        const b = document.getElementById("lf-" + k);
+        if (b) b.className = "btn btn-sm " + (k === f ? "btn-emerald" : "btn-ghost");
+      });
+      renderAll();
+    }
+
+    function inspectBus(busNo) {
+      const b = ApniBus.setActiveBus(busNo);
+      if (!b) return;
+      ApniBus.playTone("beep");
+      showToast(`Switched Active Bus: ${b.busNo} (${b.driver}) · ${b.currentKm} km · ${b.networkOnline ? "5G Online" : "Offline Mesh"}`);
+      renderAll();
+    }
+
+    function downloadDailyCSV() {
+      const state = ApniBus.loadState();
+      const csv = ApniBus.buildDailyReportCSV(state);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Apni-Bus-Haridwar-Daily-Report.csv";
+      a.click();
+      showToast("Daily CSV Report downloaded!");
+    }
+
+    function renderAll() {
+      const state = ApniBus.loadState();
+      document.body.classList.toggle("theme-light", state.theme === "light");
+      const p2 = Boolean(state.phase2Mode);
+      document.body.classList.toggle("phase2-on", p2);
+
+      if (!p2 && document.getElementById("pane-phase2").classList.contains("active")) {
+        openDepotTab("ops", document.querySelector(".dtab"));
+      }
+
+      const bus = ApniBus.getActiveBus(state);
+      const ch = state.cashHandover || { cashCollected: 0, upiCollected: 0, dbtSubsidyTotal: 0 };
+      const cashVal = ch.cashCollected || 0;
+      const upiVal = ch.upiCollected || 0;
+      const totCashUpi = Math.max(1, cashVal + upiVal);
+      const upiPct = Math.round((upiVal / totCashUpi) * 100);
+      const cashPct = 100 - upiPct;
+
+      const carbon = ApniBus.computeCarbonMetrics(state.totalPassengerKm);
+      const openAlerts = state.sdrfAlerts.filter(a => !a.resolved);
+      const epNow = ApniBus.computeEPKM(state);
+
+      const recEl = document.getElementById("reconSummary");
+      if (recEl) {
+        recEl.innerHTML =
+          `<strong>Direct UPI (Bank T+1):</strong> <span style="color:#34d399;font-weight:800;">₹${upiVal.toLocaleString("en-IN")}</span> &middot; ` +
+          `<strong>Cash Waybill (ETM + App):</strong> <span style="color:#fde68a;font-weight:800;">₹${cashVal.toLocaleString("en-IN")}</span> &middot; ` +
+          `<strong>Live EPKM:</strong> <span style="color:#93c5fd;font-weight:800;">₹${epNow.epkm}/km</span><br>` +
+          `<strong>Physical Passes:</strong> ${(state.physicalPasses || []).length} &middot; ` +
+          `<strong>Luggage Tags:</strong> ${(state.luggageTickets || []).length} &middot; ` +
+          `<strong>Crowd (B1):</strong> ${state.crowdLevel || "HALF"}`;
+      }
+
+      document.getElementById("splitUpiBar").style.width = upiPct + "%";
+      document.getElementById("splitCashBar").style.width = cashPct + "%";
+      document.getElementById("splitUpiLbl").innerHTML = `<span style="color:#34d399;">&#9632;</span> Direct UPI T+1 (${upiPct}%)`;
+      document.getElementById("splitCashLbl").innerHTML = `<span style="color:#fbbf24;">&#9632;</span> Cash Waybill (${cashPct}%)`;
+
+      const epNum = parseFloat(epNow.epkm) || 0;
+      const diffPct = Math.round(((epNum - 35) / 35) * 100);
+      const ebLbl = document.getElementById("epkmBenchLbl");
+      const ebBar = document.getElementById("epkmBenchBar");
+      if (ebLbl) {
+        ebLbl.textContent = `₹${epNow.epkm}/km (${diffPct >= 0 ? "+" : ""}${diffPct}% vs target)`;
+        ebLbl.style.color = epNum >= 35 ? "#34d399" : "#fbbf24";
+      }
+      if (ebBar) {
+        ebBar.style.width = Math.min(100, Math.max(10, Math.round((epNum / 50) * 100))) + "%";
+      }
+
+      const vEl = document.getElementById("depotVoidLog");
+      if (vEl) {
+        const vs = state.voidAudit || [];
+        vEl.innerHTML = vs.length
+          ? vs.slice(0, 6).map(v => `<div class="list-item" style="margin-bottom:5px;"><strong>${v.ticketId}</strong> (${v.mode} ₹${v.fare}) &mdash; ${v.reason} &middot; <span class="muted">${v.time}</span></div>`).join("")
+          : "No voided tickets today.";
+      }
+
+      const qEl = document.getElementById("depotQueueTxt");
+      if (qEl) {
+        const eq = state.eveningQueue || { HDW: 14, BHP: 8 };
+        const totQ = (eq.HDW || 0) + (eq.BHP || 0);
+        qEl.innerHTML =
+          `<strong>Haridwar ISBT:</strong> ${eq.HDW || 0} &middot; <strong>Bhupatwala:</strong> ${eq.BHP || 0} &middot; ` +
+          `<strong>Total Queue:</strong> ${totQ}` +
+          (totQ >= 25
+            ? ` &mdash; <strong style="color:#34d399;">Spare Bus Recommended (Est. Rev ₹1,400 vs Diesel ₹380)</strong>`
+            : ` (Spare bus trigger at 25+ tokens)`);
+      }
+
+      const dp = state.dpdpStats || { retentionDays: 90, optouts: 1, deleteReqs: 0 };
+      const dpEl = document.getElementById("depotDpdpTxt");
+      if (dpEl) {
+        dpEl.innerHTML = `<strong>Retention:</strong> ${dp.retentionDays} Days Auto-Delete &middot; <strong>Crew Masking:</strong> Last-4-Digit Only &middot; <strong>STOP Opt-outs:</strong> ${dp.optouts} &middot; <strong>Deletion Requests:</strong> ${dp.deleteReqs}`;
+      }
+
+      document.getElementById("clockTxt").textContent = ApniBus.nowTime();
+      document.getElementById("modePill").textContent = p2 ? "FULL VISION (PH 1–3)" : "PHASE 1 MVP: ON";
+      document.getElementById("modePill").className = "pill " + (p2 ? "pill-amber" : "pill-green");
+
+      const statusPill = document.getElementById("liveStatusPill");
+      if (state.disasterMode.active) {
+        statusPill.className = "pill pill-red";
+        statusPill.innerHTML = `<span class="status-dot dot-red"></span>SDMA DISASTER`;
+      } else if (openAlerts.length) {
+        statusPill.className = "pill pill-red";
+        statusPill.innerHTML = `<span class="status-dot dot-red"></span>${openAlerts.length} SOS ALERT`;
+      } else {
+        statusPill.className = "pill pill-blue";
+        statusPill.innerHTML = `<span class="status-dot dot-green"></span>SYSTEM ONLINE`;
+      }
+
+      const dBtn = document.getElementById("btnDisaster");
+      dBtn.textContent = state.disasterMode.active ? "Stop Disaster Mode" : "SDMA Disaster (Ph-2)";
+      dBtn.className = "btn btn-sm phase2-only " + (state.disasterMode.active ? "btn-emerald" : "btn-red");
+
+      const bCash = document.getElementById("badgeCash");
+      bCash.classList.toggle("show", ch.qrGenerated && !ch.settled);
+      bCash.textContent = "QR";
+
+      const bSos = document.getElementById("badgeSos");
+      bSos.classList.toggle("show", openAlerts.length > 0);
+      bSos.textContent = openAlerts.length;
+
+      let banners = "";
+      if (state.disasterMode.active) banners += `<div class="banner banner-red"><span>STATE DISASTER MODE ACTIVE (${state.disasterMode.zone}) &mdash; Valley buses in Rescue Mode.</span></div>`;
+      if (state.electionMode.active) banners += `<div class="banner banner-amber"><span>ELECTION DUTY: ${state.electionMode.busesRequisitioned} buses deployed to ${state.electionMode.destination}.</span></div>`;
+      document.getElementById("depotBanners").innerHTML = banners;
+
+      document.getElementById("kpiFleet").textContent = `${state.fleet.length} Buses`;
+      document.getElementById("kpiRevenue").textContent = `₹${(cashVal + upiVal).toLocaleString("en-IN")}`;
+      document.getElementById("kpiRevSub").textContent = `EPKM ₹${epNow.epkm}/km · UPI T+1 Direct · ETMs Active`;
+      document.getElementById("kpiAlerts").textContent = openAlerts.length;
+
+      const activeTickets = (state.tickets || []).filter(t => !t.voided);
+      const totalTkt = activeTickets.length || 1;
+      const upiTkt = activeTickets.filter(t => t.mode === "UPI").length;
+      const boardedTkt = activeTickets.filter(t => t.verifiedByConductor).length;
+      document.getElementById("kpiDigitalShare").textContent = `${Math.round((upiTkt / totalTkt) * 100)}%`;
+      document.getElementById("kpiBoardedSub").textContent = `${upiTkt}/${activeTickets.length} Digital • ${boardedTkt} Boarded`;
+      document.getElementById("kpiCO2").textContent = `${carbon.co2SavedKg.toLocaleString("en-IN")} kg`;
+      document.getElementById("kpiCredits").textContent = p2
+        ? `${carbon.tonnesCO2} tCO2e • ₹${carbon.creditValueINR.toLocaleString("en-IN")} (Ph-2)`
+        : `Est. Bus vs. Car Savings`;
+
+      document.getElementById("corridorLiveTag").textContent = `${bus.speedKmh} km/h • ${bus.networkOnline ? "ONLINE" : "NO-NET ZONE"}`;
+      document.getElementById("corridorLiveTag").className = "pill " + (bus.networkOnline ? "pill-green" : "pill-red");
+
+      updateOsmMap(state, bus);
+
+      // Interactive SVG Corridor Map (24 km + Motichur Dead-Zone + Live Active Fleet Pins)
+      const svgWrap = document.getElementById("corridorSvgWrap");
+      if (svgWrap) {
+        const W = 760, H = 68, padL = 28, padR = 28, usableW = W - padL - padR;
+        const xForKm = km => padL + (Math.min(24, Math.max(0, km)) / 24) * usableW;
+        const dzX1 = xForKm(12), dzX2 = xForKm(16);
+        const busPins = state.fleet.filter(b => b.status !== "DEPOT_IDLE").map(b => {
+          const bx = xForKm(b.currentKm || 0);
+          const isMain = b.busNo === bus.busNo;
+          const color = b.status === "CRASH_ALERT" || b.status === "BREAKDOWN_SHIFT" ? "#ef4444" : isMain ? "#f59e0b" : "#38bdf8";
+          const yOff = isMain ? 24 : 40;
+          return `
+            <g transform="translate(${bx}, ${yOff})">
+              ${isMain ? `<circle r="11" fill="${color}" opacity="0.22"/>` : ""}
+              <circle r="${isMain ? 6.5 : 4.5}" fill="${color}" stroke="#0b1220" stroke-width="1.8"/>
+              <text y="${isMain ? -10 : 14}" text-anchor="middle" fill="${color}" font-size="${isMain ? 9.5 : 8}" font-weight="800">${b.busNo.slice(-4)} (${b.currentKm}km)</text>
+            </g>`;
+        }).join("");
+        svgWrap.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:68px;display:block;background:rgba(11,18,32,0.75);border:1px solid rgba(148,163,184,0.16);border-radius:12px;">
+            <rect x="${dzX1}" y="6" width="${dzX2 - dzX1}" height="${H - 12}" rx="6" fill="rgba(239,68,68,0.12)" stroke="rgba(239,68,68,0.35)" stroke-dasharray="3 3"/>
+            <text x="${(dzX1 + dzX2) / 2}" y="16" text-anchor="middle" fill="#fca5a5" font-size="8" font-weight="700">FOREST NO-NET (12-16 KM)</text>
+            <line x1="${padL}" y1="32" x2="${W - padR}" y2="32" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+            <line x1="${padL}" y1="32" x2="${xForKm(bus.currentKm)}" y2="32" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+            ${ApniBus.ROUTE_STOPS.map(st => `<circle cx="${xForKm(st.km)}" cy="32" r="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>`).join("")}
+            ${busPins}
+          </svg>`;
+      }
+
+      document.getElementById("corridorTrack").innerHTML = ApniBus.ROUTE_STOPS.map((st, idx) => {
+        const cls = idx < bus.currentStopIndex ? "passed" : idx === bus.currentStopIndex ? "current" : "";
+        return `
+          <div class="c-node ${cls}">
+            <div class="c-dot">${idx === bus.currentStopIndex ? "&#128652;" : idx < bus.currentStopIndex ? "&#10003;" : idx + 1}</div>
+            <div class="c-name">${st.name.replace(" Bus Stand", "").replace(" (Hill Zone)", "").replace(" (Forest Zone)", "")}</div>
+            <div class="c-km">${st.km} km${!st.network ? " · No-Net" : ""}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("fleetTable").innerHTML = state.fleet.map(b => {
+        const isSel = b.busNo === bus.busNo;
+        const cls = b.status === "CRASH_ALERT" || b.status === "RESCUE_MODE" || b.status === "BREAKDOWN_SHIFT" ? "pill-red" : b.status === "ELECTION_DUTY" ? "pill-amber" : b.status === "ON_ROUTE" ? "pill-green" : "pill-blue";
+        return `<tr style="cursor:pointer;${isSel ? "background:rgba(16,185,129,0.1);" : ""}" onclick="inspectBus('${b.busNo}')" title="Click to switch active bus across all 4 apps">
+          <td><strong>${b.busNo}</strong> ${isSel ? '<span class="pill pill-green" style="padding:1px 5px;font-size:0.58rem;">LIVE</span>' : ''}<div class="muted" style="font-size:0.62rem;">${b.currentKm} km &bull; ${b.speedKmh} km/h</div></td>
+          <td>${b.route}<div class="muted">${b.driver} &bull; ${b.conductor}</div></td>
+          <td>${b.safaiVerified ? `<span class="pill pill-green">${b.safaiScore}%</span>` : `<span class="pill pill-amber">Pending</span>`}</td>
+          <td><span class="pill ${cls}">${b.status}</span></td>
+        </tr>`;
+      }).join("");
+
+      const violations = state.seats.filter(s => s.violation);
+      document.getElementById("pinkViolationBanner").innerHTML = violations.length
+        ? `<div class="banner banner-red"><span>PINK-SEAT COMPLIANCE ALERT: Seat ${violations.map(v => "#" + v.num).join(", ")} flagged on ${bus.busNo}</span></div>`
+        : `<div class="muted" style="font-size:0.71rem;color:#6ee7b7;">&#10004; Pink-Seat Compliance (Seats 1–4): All clear across active buses.</div>`;
+
+      document.getElementById("advisoryLog").innerHTML = state.whatsappAlerts.slice(0, 3).map(w => `
+        <div class="list-item"><div class="muted">${w.time} &bull; WhatsApp Push</div><div>${w.text}</div></div>
+      `).join("");
+
+      document.getElementById("hisaabUpi").textContent = `₹${upiVal.toLocaleString("en-IN")}`;
+      document.getElementById("hisaabCash").textContent = `₹${cashVal.toLocaleString("en-IN")}`;
+      document.getElementById("hisaabCashSub").textContent = ch.settled ? `Settled (${ch.receiptId})` : ch.qrGenerated ? "Cash QR Ready to Verify" : "Awaiting Conductor Cash QR";
+      document.getElementById("kpiDBT").textContent = `₹${(ch.dbtSubsidyTotal || 0).toLocaleString("en-IN")}`;
+
+      document.getElementById("cashierDesk").innerHTML = ch.settled
+        ? `<div class="banner banner-green"><span>CASH VERIFIED &amp; SETTLED: ₹${cashVal.toLocaleString("en-IN")} &bull; Receipt ${ch.receiptId} (${ch.settledAt})</span><button class="btn btn-emerald btn-sm" onclick="downloadCashReceipt()">&#11015; Receipt</button></div>`
+        : ch.qrGenerated
+          ? `<div class="list-item row-between"><div><strong>${ch.busNo} (${ch.conductor})</strong> &bull; Cash: <strong>₹${cashVal.toLocaleString("en-IN")}</strong><div class="mono muted mt-1">${ch.qrToken}</div></div><button class="btn btn-emerald btn-sm" onclick="verifyCashReceipt()">Verify &amp; Issue Receipt</button></div>`
+          : `<div class="list-item"><div class="muted">Waiting for Conductor (${ch.conductor}) to tap <strong>Generate Dynamic Cash QR</strong> at shift end.</div></div>`;
+
+      const lTitleEl = document.getElementById("depotLedgerTitle");
+      if (lTitleEl) lTitleEl.textContent = `Live Ticket & Audit Ledger (${bus.busNo})`;
+      const filteredTickets = (state.tickets || []).filter(t => {
+        if (ledgerFilter === "UPI") return !t.voided && t.mode === "UPI";
+        if (ledgerFilter === "CASH") return !t.voided && t.mode === "CASH";
+        if (ledgerFilter === "VOID") return Boolean(t.voided);
+        return true;
+      }).slice(0, 7);
+
+      document.getElementById("ticketLedger").innerHTML = filteredTickets.length
+        ? filteredTickets.map(t => `
+            <tr style="${t.voided ? "opacity:0.55;" : ""}">
+              <td class="mono"><strong>${t.id}</strong></td>
+              <td>${t.passenger}</td>
+              <td>${t.from}&rarr;${t.to}</td>
+              <td>₹${t.fare} <span class="muted">(${t.mode})</span></td>
+              <td>${t.voided ? `<span class="pill pill-red">Voided</span>` : `<span class="pill ${t.verifiedByConductor ? "pill-green" : "pill-amber"}">${t.verifiedByConductor ? "Boarded" : "Pending"}</span>`}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" class="muted">No matching tickets for filter: ${ledgerFilter}</td></tr>`;
+
+      document.getElementById("depotSdrfFeed").innerHTML = state.sdrfAlerts.length
+        ? state.sdrfAlerts.slice(0, 5).map(a => `
+            <div class="list-item" style="border-color:${a.resolved ? "var(--emerald)" : "var(--red)"};">
+              <div class="row-between">
+                <strong>${a.id} &bull; ${a.busNo}</strong>
+                ${a.resolved
+                  ? `<span class="pill pill-green">Verified / Closed</span>`
+                  : `<button class="btn btn-emerald btn-sm" onclick="resolveAlert('${a.id}')">Verify &amp; Log 112</button>`}
+              </div>
+              <div class="mt-1">${a.reason || a.message || "Emergency Alert"}</div>
+              <div class="mono muted mt-1">${a.smsPayload || a.dispatchedTo || ""}</div>
+            </div>
+          `).join("")
+        : `<div class="list-item"><span class="muted">&#10004; No active Passenger Silent SOS or hill emergency alerts.</span></div>`;
+
+      document.getElementById("depotLeaveFeed").innerHTML = state.leaveRequests.length
+        ? state.leaveRequests.slice(0, 4).map(l => `
+            <div class="list-item row-between">
+              <div><strong>${l.crew}</strong><div class="muted">${l.type} &bull; ${l.time}</div></div>
+              ${l.status === "APPROVED" ? `<span class="pill pill-green">APPROVED</span>` : `<button class="btn btn-emerald btn-sm" onclick="approveLeave('${l.id}')">Approve</button>`}
+            </div>
+          `).join("")
+        : `<div class="muted">No pending crew leave or duty swap requests.</div>`;
+
+      document.getElementById("rosterFeed").innerHTML = state.dutyRoster.map(r => `
+        <div class="list-item row-between">
+          <div><strong>${r.crew}</strong><div class="muted">${r.tomorrowBus} &bull; ${r.route} (${r.shift})</div></div>
+          <span class="pill pill-blue">${r.status}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("kpiRTO").textContent = `${state.daggamarReports.length} RTO Reports`;
+      document.getElementById("depotDbtFeed").innerHTML = state.dbtLedger.slice(0, 4).map(d => `
+        <div class="list-item row-between"><span><strong>${d.passenger}</strong> (${d.scheme})</span><span class="pill pill-green">₹${d.amount}</span></div>
+      `).join("");
+      document.getElementById("amberFeed").innerHTML = state.amberAlerts.slice(0, 3).map(a => `
+        <div class="list-item row-between">
+          <div><strong>${a.name} (${a.age})</strong> &bull; ${a.lastSeen}<div class="muted">${a.foundBy || "Broadcasted " + a.time}</div></div>
+          <span class="pill ${a.status === "FOUND" ? "pill-green" : "pill-red"}">${a.status}</span>
+        </div>
+      `).join("");
+    }
+
+    let osmMap = null;
+    let osmLayer = null;
+    let osmVisible = false;
+
+    function interpolateLatLng(kmVal) {
+      const stops = ApniBus.ROUTE_STOPS || [];
+      const km = Math.max(0, Math.min(24, Number(kmVal) || 0));
+      let a = stops[0], b = stops[stops.length - 1];
+      for (let i = 0; i < stops.length - 1; i++) {
+        if (km >= stops[i].km && km <= stops[i + 1].km) { a = stops[i]; b = stops[i + 1]; break; }
+      }
+      const span = Math.max(0.01, b.km - a.km);
+      const t = Math.max(0, Math.min(1, (km - a.km) / span));
+      return [a.lat + (b.lat - a.lat) * t, a.lng + (b.lng - a.lng) * t];
+    }
+
+    function toggleCorridorMapView() {
+      osmVisible = !osmVisible;
+      const wrap = document.getElementById("corridorOsmWrap");
+      const btn = document.getElementById("btnMapToggle");
+      if (wrap) wrap.style.display = osmVisible ? "block" : "none";
+      if (btn) btn.textContent = osmVisible ? "📊 Hide OSM Map" : "🗺️ Live OSM Map";
+      if (osmVisible) {
+        updateOsmMap(ApniBus.loadState(), ApniBus.getActiveBus());
+        if (osmMap) setTimeout(() => osmMap.invalidateSize(), 60);
+      }
+    }
+
+    function updateOsmMap(state, activeBus) {
+      if (!osmVisible) return;
+      const statusEl = document.getElementById("corridorOsmStatus");
+      if (typeof L === "undefined" || window.__leafletFailed || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+        if (statusEl) statusEl.textContent = "Offline / Leaflet unavailable — schematic SVG corridor track remains active below.";
+        return;
+      }
+      if (!osmMap) {
+        const el = document.getElementById("corridorOsmMap");
+        if (!el) return;
+        osmMap = L.map(el, { zoomControl: true, attributionControl: true }).setView([30.0174, 78.2284], 12);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(osmMap);
+        const polyCoords = ApniBus.ROUTE_STOPS.map(s => [s.lat, s.lng]);
+        L.polyline(polyCoords, { color: "#10b981", weight: 4, opacity: 0.85 }).addTo(osmMap);
+        const dzStop = ApniBus.ROUTE_STOPS[2];
+        if (dzStop) {
+          L.circle([dzStop.lat, dzStop.lng], {
+            radius: 1800,
+            color: "#ef4444",
+            fillColor: "#ef4444",
+            fillOpacity: 0.14,
+            dashArray: "4 4"
+          }).addTo(osmMap).bindPopup("Motichur Forest No-Net Zone (12–16 km)");
+        }
+        ApniBus.ROUTE_STOPS.forEach(s => {
+          L.circleMarker([s.lat, s.lng], { radius: 5, color: "#94a3b8", fillColor: "#0f172a", fillOpacity: 1, weight: 2 })
+            .addTo(osmMap)
+            .bindPopup(`<strong>${s.name}</strong> (${s.km} km)`);
+        });
+        osmLayer = L.layerGroup().addTo(osmMap);
+      }
+      if (osmLayer) {
+        osmLayer.clearLayers();
+        (state.fleet || []).filter(b => b.status !== "DEPOT_IDLE").forEach(b => {
+          const [lat, lng] = interpolateLatLng(b.currentKm);
+          const isMain = activeBus && b.busNo === activeBus.busNo;
+          const color = b.status === "CRASH_ALERT" || b.status === "BREAKDOWN_SHIFT" ? "#ef4444" : isMain ? "#f59e0b" : "#38bdf8";
+          L.circleMarker([lat, lng], {
+            radius: isMain ? 9 : 6,
+            color: "#0b1220",
+            fillColor: color,
+            fillOpacity: 1,
+            weight: 2
+          }).addTo(osmLayer).bindPopup(`<strong>${b.busNo}</strong><br>${b.driver} · ${b.currentKm} km · ${b.speedKmh} km/h<br>${b.networkOnline ? "Online" : "Offline Mesh"}`);
+        });
+      }
+      if (statusEl) statusEl.textContent = "OpenStreetMap live corridor (Haridwar ISBT → Rishikesh · click any bus pin)";
+    }
+
+    function syncDepotCloudBtn() {
+      const btn = document.getElementById("btnDepotCloud");
+      if (!btn || !ApniBus.getCloudStatus) return;
+      const cs = ApniBus.getCloudStatus();
+      if (cs.enabled) {
+        btn.textContent = cs.storageMode === "cloud_connected" ? "☁ Cloud DB" : "☁ Sync ON";
+        btn.className = "btn btn-sm btn-emerald";
+      } else if (cs.apiReachable) {
+        btn.textContent = `☁ ${cs.region || "bom1"}`;
+        btn.className = "btn btn-sm btn-ghost";
+      } else {
+        btn.textContent = "☁ Local";
+        btn.className = "btn btn-sm btn-ghost";
+      }
+    }
+
+    function toggleDepotCloud() {
+      if (!ApniBus.getCloudStatus || !ApniBus.setCloudSyncEnabled) return;
+      const cs = ApniBus.getCloudStatus();
+      ApniBus.setCloudSyncEnabled(!cs.enabled, { endpoint: "/api" });
+      syncDepotCloudBtn();
+      showToast(!cs.enabled ? "Multi-Device Cloud Sync enabled (/api/state)" : "Switched to local browser sync");
+    }
+
+    ApniBus.registerPWA();
+    renderAll();
+    syncDepotCloudBtn();
+    window.addEventListener("apnibus:cloud", syncDepotCloudBtn);
+    const initDepotTab = new URLSearchParams(location.search).get("tab");
+    if (initDepotTab && document.getElementById("pane-" + initDepotTab)) {
+      const btn = [...document.querySelectorAll(".dtab")].find(b => (b.getAttribute("onclick") || "").includes(`'${initDepotTab}'`));
+      openDepotTab(initDepotTab, btn);
+    }
+    window.addEventListener("apnibus:update", renderAll);
+  </script>
+</body>
+</html>

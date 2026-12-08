@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#075e54" />
+  <title>Conductor Mobile App — Apni Bus Uttarakhand</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="stage-bar">
+    <div class="stage-brand">
+      <span class="pill pill-amber">CONDUCTOR APP</span>
+      <span>Offline-First ETM &amp; Enforcement</span>
+    </div>
+    <nav class="stage-nav">
+      <a class="stage-pill" href="index.html">Live Showcase</a>
+      <a class="stage-pill" href="passenger.html">WhatsApp Bot</a>
+      <a class="stage-pill" href="driver.html">Driver</a>
+      <a class="stage-pill active" href="conductor.html">Conductor</a>
+      <a class="stage-pill" href="depot.html">Bus Depot</a>
+      <button id="btnNavCloud" class="stage-pill" type="button" onclick="ApniBus.toggleCloudPill()">&#9729; Local</button>
+    </nav>
+  </header>
+
+  <main class="phone-stage">
+    <div class="phone-frame">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span id="clockTxt">08:12</span>
+        <div id="island" class="dynamic-island live"><span>&#9679;</span> ETM ONLINE</div>
+        <div class="status-icons"><span id="sigTxt">5G</span><span>91%</span></div>
+      </div>
+
+      <!-- Native App Header -->
+      <div class="app-header">
+        <div class="app-title-group">
+          <div id="condAvatar" class="app-avatar" style="background:linear-gradient(135deg,#f59e0b,#ef4444);">MJ</div>
+          <div>
+            <div id="condTitle" class="app-title">Mahesh Joshi (ETM)</div>
+            <div id="condSub" class="app-subtitle">UK-08-PA-1234 &bull; Offline-First ETM</div>
+          </div>
+        </div>
+        <button id="netToggleBtn" class="btn btn-sm btn-emerald" onclick="toggleNet()">Online</button>
+      </div>
+
+      <!-- Scrollable Mobile Viewport -->
+      <div class="app-body">
+        <!-- SCREEN 1: ETM TICKETING + DBT + OFFLINE QUEUE -->
+        <section id="scr-etm" class="screen active">
+          <!-- Live Shift Totals Bar -->
+          <div id="etmShiftBar" class="m-card" style="padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <div style="font-size:0.71rem;"><span class="muted">Cash:</span> <strong id="etmTopCash" class="tnum" style="color:var(--amber);">₹5,430</strong></div>
+            <div style="font-size:0.71rem;"><span class="muted">UPI:</span> <strong id="etmTopUpi" class="tnum" style="color:var(--emerald);">₹3,120</strong></div>
+            <div style="font-size:0.71rem;"><span class="muted">Active:</span> <strong id="etmTopTkt" class="tnum" style="color:var(--primary);">2 Tkt</strong></div>
+          </div>
+
+          <!-- Hindi Voice Soundbox & 1-Tap Crowd Reporter -->
+          <div id="crowdBar" class="m-card" style="padding:10px 11px;">
+            <div class="m-card-head" style="margin-bottom:7px;">
+              <div class="m-card-title">&#128266; Soundbox &amp; Crowd</div>
+              <button class="btn btn-sm btn-ghost" style="white-space:nowrap;" onclick="ApniBus.speakHindi('यू पी आई भुगतान प्राप्त हुआ, 40 रुपये कन्फर्म।')">&#128266; Test Hindi</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+              <button id="cr-EMPTY" class="btn btn-sm btn-emerald" style="padding:6px 2px;font-size:0.66rem;white-space:nowrap;" onclick="reportCrowd('EMPTY')">&#128994; Empty</button>
+              <button id="cr-HALF" class="btn btn-sm btn-amber" style="padding:6px 2px;font-size:0.66rem;white-space:nowrap;" onclick="reportCrowd('HALF')">&#128993; Half</button>
+              <button id="cr-STANDING" class="btn btn-sm btn-ghost" style="padding:6px 2px;font-size:0.66rem;white-space:nowrap;" onclick="reportCrowd('STANDING')">&#128992; Stand</button>
+              <button id="cr-PACKED" class="btn btn-sm btn-red" style="padding:6px 2px;font-size:0.66rem;white-space:nowrap;" onclick="reportCrowd('PACKED')">&#128308; Full</button>
+            </div>
+            <div id="crowdStatusTxt" class="muted" style="font-size:0.69rem;margin-top:6px;">Current Crowd: HALF (Synced to WhatsApp &amp; Depot)</div>
+          </div>
+
+          <!-- Manual Stop / Stage Override (Phase-1 UTC GPS Drift Fix) -->
+          <div id="stageOverrideBar" class="m-card surface-emerald" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="min-width:0;">
+              <div class="muted" style="font-size:0.66rem;color:var(--emerald);font-weight:800;">GPS Stage (Manual Override)</div>
+              <strong id="activeStopLbl" style="font-size:0.82rem;color:var(--text);">Bhupatwala (6 km)</strong>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button class="btn btn-sm btn-ghost" onclick="nudgeStop(-1)" title="Prev stop">&larr; Prev</button>
+              <button class="btn btn-sm btn-emerald" onclick="nudgeStop(1)" title="Next stop">Next &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Physical Concession Pass & Roof-Bag Luggage (Phase-1 1-Tap) -->
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">&#127903; Physical Pass &amp; Luggage</div>
+              <span class="pill pill-green">Phase 1 MVP</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+              <button class="btn btn-sm btn-ghost" onclick="logPhysPass('Women 50%')">&#128105; Women 50%</button>
+              <button class="btn btn-sm btn-ghost" onclick="logPhysPass('Senior Citizen')">&#128116; Senior</button>
+              <button class="btn btn-sm btn-ghost" onclick="logPhysPass('Student Pass')">&#127891; Student</button>
+              <button class="btn btn-sm btn-ghost" onclick="logPhysPass('Divyang Pass')">&#9855; Divyang</button>
+              <button class="btn btn-sm btn-ghost" onclick="logPhysPass('UTC Staff')">&#129706; Staff</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm btn-amber" style="flex:1;" onclick="logLuggage(20, 'Small Bag')">&#127890; Small Bag ₹20</button>
+              <button class="btn btn-sm btn-amber" style="flex:1;" onclick="logLuggage(50, 'Heavy Parcel')">&#129523; Heavy Bag ₹50</button>
+            </div>
+            <div id="passBagSummary" class="muted" style="font-size:0.71rem;margin-top:7px;">Passes today: 0 &middot; Luggage tags: 0 (₹0)</div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">Instant Walk-in ETM Ticket</div>
+              <span class="pill pill-green phase2-only">Ayushman / KV DBT</span>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+              <button class="btn btn-sm btn-ghost" style="font-size:0.66rem;padding:4px 8px;" onclick="quickETM('HDW','RSK')">HDW&rarr;RSK ₹50</button>
+              <button class="btn btn-sm btn-ghost" style="font-size:0.66rem;padding:4px 8px;" onclick="quickETM('HDW','BHP')">HDW&rarr;BHP ₹25</button>
+              <button class="btn btn-sm btn-ghost" style="font-size:0.66rem;padding:4px 8px;" onclick="quickETM('BHP','RSK')">BHP&rarr;RSK ₹38</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Passenger</label>
+                <input id="cName" type="text" value="" placeholder="Walk-in Yatri" />
+              </div>
+              <div class="field">
+                <label>Payment Mode</label>
+                <select id="cMode" onchange="toggleDBTFields(); updateETMFareBtn();">
+                  <option value="CASH">Cash</option>
+                  <option value="UPI">UPI QR</option>
+                  <option value="DBT" class="phase2-only">DBT Free Pass (Ph-2)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="dbtFields" style="display:none;" class="grid-2">
+              <div class="field">
+                <label>DBT Scheme</label>
+                <select id="cScheme">
+                  <option value="Ayushman Bharat (AIIMS)">Ayushman Bharat</option>
+                  <option value="Kanya Vidya Yojana">Kanya Vidya</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Card ID</label>
+                <input id="cCardId" type="text" value="" placeholder="e.g. AB-PMJAY-9941" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>From</label><select id="cFrom" onchange="updateETMFareBtn()"></select></div>
+              <div class="field"><label>To</label><select id="cTo" onchange="updateETMFareBtn()"></select></div>
+            </div>
+
+            <button id="btnIssueETM" class="btn btn-emerald btn-block" onclick="issueETM()">Issue Ticket &middot; ₹29</button>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">Offline Sync Queue</div>
+              <span id="queueBadge" class="pill pill-blue">0 Pending</span>
+            </div>
+            <div id="offlineQueue" class="list-stack"></div>
+          </div>
+
+          <div class="m-card phase2-only">
+            <div class="m-card-head"><div class="m-card-title">Pahadi Haat Seat Deliveries</div></div>
+            <div id="haatChecklist" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: QR SCAN + CHAR DHAM E-PASS + PINK SEAT VIOLATION -->
+        <section id="scr-scan" class="screen">
+          <!-- TI / Flying Squad 10-Sec Audit Card (Phase-1 UTC Ground Feature) -->
+          <div class="m-card surface-blue">
+            <div class="m-card-head">
+              <div class="m-card-title">&#129706; TI / Flying Squad Check (10-Sec)</div>
+              <span class="pill pill-blue">ETM Active</span>
+            </div>
+            <div id="tiAuditBody" style="font-size:0.74rem;line-height:1.5;color:var(--text-soft);">Loading live waybill snapshot...</div>
+          </div>
+
+          <!-- 4-Digit PIN & Dead-Phone Last-4-Digit Lookup (DPDP Masked) -->
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">&#128290; 4-Digit PIN / Dead-Phone Check</div>
+              <span class="pill pill-green">Offline Ready</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input id="pinLookupInput" type="text" placeholder="Enter PIN (e.g. 4821) or TKT-ID" style="flex:1;" />
+              <button class="btn btn-sm btn-emerald" onclick="checkPinOrPhone()">Verify</button>
+            </div>
+            <div id="pinLookupRes" class="muted" style="font-size:0.71rem;margin-top:6px;">DPDP Safe: Never exposes full mobile number &mdash; only stop &amp; fare.</div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">QR &amp; Yatra e-Pass Scanner</div>
+              <button class="btn btn-red btn-sm" style="padding:4px 8px;font-size:0.64rem;" onclick="testFakeQR()">Test Fake QR</button>
+            </div>
+            <div id="ticketVerifyList" class="list-stack"></div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">Pink-Seat Compliance (1&ndash;4)</div>
+              <span class="pill pill-pink">Mahila Suraksha</span>
+            </div>
+            <div id="pinkZoneGuard" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;"></div>
+            <div id="pinkSeatList" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: AUTO-WAYBILL & 1-CLICK DEPOT CASH QR -->
+        <section id="scr-cash" class="screen">
+          <div class="kpi-row">
+            <div class="kpi-tile">
+              <div class="lbl">Cash Handover</div>
+              <div id="wbCash" class="val" style="color:var(--amber);">₹5,430</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="lbl">UPI + DBT</div>
+              <div id="wbDigital" class="val" style="color:var(--emerald);">₹3,570</div>
+            </div>
+          </div>
+
+          <div class="m-card" style="text-align:center;">
+            <div class="m-card-head">
+              <div class="m-card-title">1-Click Cash Handover QR</div>
+              <span id="cashStatusBadge" class="pill pill-amber">Pending</span>
+            </div>
+            <button class="btn btn-purple btn-block mb-2" onclick="genCashQR()">Generate Dynamic Cash QR</button>
+            <div id="cashQRContainer">
+              <p class="muted">Generate QR and show to Depot Cashier for 100% transparent digital receipt.</p>
+            </div>
+            <div id="waybillSlip" class="waybill-slip"></div>
+            <button class="btn btn-ghost btn-sm btn-block mt-1" onclick="downloadWaybillSlip()">&#11015; Download ETM Waybill Slip</button>
+          </div>
+
+          <!-- Moved Void & Breakdown here in Phase 1 too or keep accessible -->
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">&#129534; Void Audit &amp; &#128736; Breakdown</div>
+              <span class="pill pill-amber">Phase 1 MVP</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="voidLastTicket()">&#8617; Void Last Ticket</button>
+              <button class="btn btn-sm btn-red" style="flex:1;" onclick="triggerBreakdown()">&#128736; Breakdown Shift</button>
+            </div>
+            <div id="voidBdStatus" class="muted" style="font-size:0.71rem;margin-top:6px;">Voids logged immutably to Depot Hisaab &middot; Breakdown shifts riders to backup bus.</div>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: DAGGAMAR E-CHALLAN & PAHADI DATA-DAK-GHAR -->
+        <section id="scr-ops" class="screen">
+          <div class="m-card phase2-only">
+            <div class="m-card-head">
+              <div class="m-card-title">Daggamar Report to RTO</div>
+              <span class="pill pill-red">Haridwar RTO</span>
+            </div>
+            <div class="field"><label>Illegal Taxi Plate</label><input id="dPlate" type="text" value="UK-08-TA-9921" /></div>
+            <div class="field"><label>GPS Spot</label><input id="dLoc" type="text" value="Bhupatwala, Haridwar" /></div>
+            <button class="btn btn-red btn-block" onclick="submitDaggamar()">Snap &amp; Send to RTO (Verification)</button>
+            <div id="daggamarLog" class="list-stack mt-2"></div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">Pahadi Data-Dak-Ghar (Mesh SOS)</div>
+              <span class="pill pill-amber">Offline Mesh</span>
+            </div>
+            <div class="field"><label>Village</label><input id="mVillage" type="text" value="Raiwala Hamlet" /></div>
+            <div class="field"><label>Pradhan</label><input id="mPradhan" type="text" value="Pradhan Devendra Bisht" /></div>
+            <div class="field"><label>SOS / Stranded List</label><textarea id="mMsg" rows="2">Landslide near bridge; 14 villagers safe, need medical kit.</textarea></div>
+            <button class="btn btn-amber btn-block" onclick="saveMeshSOS()">Store in Bus Offline Mesh</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- IN-PHONE AMBER ALERT MODAL -->
+      <div id="amberModal" class="phone-modal">
+        <div class="phone-modal-box">
+          <div class="row-between mb-1">
+            <span class="pill pill-red">AMBER ALERT &bull; KHOYA-PAYA</span>
+            <span id="amTime" class="muted"></span>
+          </div>
+          <h3 id="amTitle" style="font-size:1rem;margin-bottom:6px;"></h3>
+          <p id="amBody" class="muted mb-2" style="color:#e2e8f0;"></p>
+          <div class="list-stack">
+            <button class="btn btn-emerald btn-block" onclick="foundAmber()">FOUND IN MY BUS (Alert Police)</button>
+            <button class="btn btn-ghost btn-sm" onclick="dismissAmber()">Dismiss</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Nav -->
+      <nav class="bottom-nav has-p2-tab">
+        <button class="bnav-btn active" onclick="openScreen('etm', this)">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg>
+          <span>ETM</span>
+        </button>
+        <button class="bnav-btn" onclick="openScreen('scan', this)">
+          <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          <span>QR / Pink</span>
+        </button>
+        <button class="bnav-btn" onclick="openScreen('cash', this)">
+          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+          <span>Cash QR</span>
+        </button>
+        <button class="bnav-btn phase2-only" onclick="openScreen('ops', this)">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>RTO / Mesh</span>
+        </button>
+      </nav>
+      <div id="toastBar" class="toast-bar"></div>
+      <div class="home-indicator"><span></span></div>
+    </div>
+  </main>
+
+  <script src="engine.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embedded");
+    let toastTimer = null;
+    function showToast(msg, type = "") {
+      const el = document.getElementById("toastBar");
+      el.textContent = msg;
+      el.className = "toast-bar show " + type;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    let activeAmberId = null;
+    let dismissedAmberIds = new Set();
+
+    function openScreen(id, btn) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".bnav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("scr-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function populateStops() {
+      const f = document.getElementById("cFrom");
+      const t = document.getElementById("cTo");
+      ApniBus.ROUTE_STOPS.forEach((s, idx) => {
+        f.innerHTML += `<option value="${s.id}" ${idx === 0 ? "selected" : ""}>${s.name}</option>`;
+        t.innerHTML += `<option value="${s.id}" ${idx === 2 ? "selected" : ""}>${s.name}</option>`;
+      });
+      updateETMFareBtn();
+    }
+
+    function updateETMFareBtn() {
+      const mode = document.getElementById("cMode").value;
+      const from = document.getElementById("cFrom").value;
+      const to = document.getElementById("cTo").value;
+      const btn = document.getElementById("btnIssueETM");
+      if (!btn) return;
+      if (from === to) {
+        btn.textContent = "Select Different Stops";
+        return;
+      }
+      const fare = mode === "DBT" ? 0 : ApniBus.calculateFare(from, to);
+      btn.textContent = `Issue Ticket · ₹${fare} (${mode})`;
+    }
+
+    function toggleDBTFields() {
+      document.getElementById("dbtFields").style.display = document.getElementById("cMode").value === "DBT" ? "grid" : "none";
+    }
+
+    function toggleNet() {
+      const state = ApniBus.loadState();
+      const next = !ApniBus.getActiveBus(state).networkOnline;
+      const res = ApniBus.toggleNetworkMode(next);
+      ApniBus.playTone("beep");
+      if (next && res.syncedCount > 0) showToast(`Network Back! ${res.syncedCount} offline records synced to Depot & SDRF.`);
+      else showToast(next ? "ETM Online" : "Offline Mode: Tickets queued to SQLite Mesh", next ? "" : "amber");
+      renderAll();
+    }
+
+    function issueETM() {
+      const res = ApniBus.issueConductorTicket({
+        passenger: document.getElementById("cName").value.trim(),
+        from: document.getElementById("cFrom").value,
+        to: document.getElementById("cTo").value,
+        paymentMode: document.getElementById("cMode").value,
+        dbtScheme: document.getElementById("cScheme").value,
+        cardId: document.getElementById("cCardId").value.trim()
+      });
+      if (!res.ok) { ApniBus.playTone("alert"); showToast(res.msg, "error"); return; }
+      ApniBus.playTone("chime");
+      showToast(`Ticket ${res.ticket.id} issued · ₹${res.ticket.fare} (${res.ticket.mode})`);
+      renderAll();
+    }
+
+    function quickETM(fromId, toId) {
+      document.getElementById("cFrom").value = fromId;
+      document.getElementById("cTo").value = toId;
+      updateETMFareBtn();
+      issueETM();
+    }
+
+    function testFakeQR() {
+      ApniBus.playTone("alert");
+      showToast("FAKE / DUPLICATE QR BLOCKED! Screenshot already boarded (Signed QR mismatch).", "error");
+    }
+
+    function verifyTicket(id) {
+      const state = ApniBus.loadState();
+      const bus = ApniBus.getActiveBus(state);
+      const t = state.tickets.find(x => x.id === id);
+      if (t) {
+        t.verifiedByConductor = true;
+        state.whatsappAlerts.unshift({
+          id: "WA-BOARD-" + Date.now(),
+          time: ApniBus.nowTime(),
+          text: `Boarding Verified (${t.id}): Conductor ${bus.conductor} ne Seat #${t.seat} (${t.passenger}) ka QR ticket scan kar liya hai. Shubh Yatra!`
+        });
+        ApniBus.saveState(state, "ticket_verified");
+        ApniBus.playTone("beep");
+        showToast(`Verified ${t.id} (${t.passenger})`);
+        renderAll();
+      }
+    }
+
+    function togglePinkViolation(seatNum) {
+      const state = ApniBus.loadState();
+      const s = state.seats.find(x => x.num === seatNum);
+      if (s) {
+        s.violation = !s.violation;
+        ApniBus.saveState(state, "pink_violation");
+        showToast(s.violation ? `Pink-Seat #${seatNum} violation flagged to Depot!` : `Pink-Seat #${seatNum} cleared.`, s.violation ? "error" : "");
+        renderAll();
+      }
+    }
+
+    function deliverHaat(orderId) {
+      const state = ApniBus.loadState();
+      const o = state.pahadiOrders.find(x => x.id === orderId);
+      if (o) {
+        o.status = "DELIVERED";
+        state.whatsappAlerts.unshift({
+          id: "WA-HAAT-" + Date.now(),
+          time: ApniBus.nowTime(),
+          text: `Pahadi Haat Delivered (${o.id}): ${o.item} aapki Seat #${o.seat} par deliver ho gaya hai. Vocal for Local ko support karne ke liye dhanyavaad!`
+        });
+        ApniBus.saveState(state, "haat_delivered");
+        showToast(`Delivered ${o.item} to Seat #${o.seat}`);
+        renderAll();
+      }
+    }
+
+    function genCashQR() {
+      ApniBus.generateCashQR();
+      ApniBus.playTone("chime");
+      showToast("Dynamic Cash Handover QR ready for Depot Cashier!");
+      renderAll();
+    }
+
+    function downloadWaybillSlip() {
+      const state = ApniBus.loadState();
+      const bus = ApniBus.getActiveBus(state);
+      const ch = state.cashHandover || {};
+      const lines = [
+        "APNI BUS UTTARAKHAND - ETM DIGITAL WAYBILL",
+        "==========================================",
+        `Bus No: ${bus.busNo} | Conductor: ${bus.conductor}`,
+        `Route: ${bus.route} | Time: ${ApniBus.nowTime()}`,
+        "------------------------------------------",
+        `Direct UTC UPI (Bank T+1): INR ${ch.upiCollected || 0}`,
+        `Expected Cash Handover:    INR ${ch.cashCollected || 0}`,
+        `Luggage Tags:              ${(state.luggageTickets || []).length}`,
+        `Physical Passes:           ${(state.physicalPasses || []).length}`,
+        `Total Shift Gross:         INR ${(ch.cashCollected || 0) + (ch.upiCollected || 0)}`,
+        `Settlement Status:         ${ch.settled ? "SETTLED (" + ch.receiptId + ")" : "PENDING CASHIER QR"}`
+      ].join("\n");
+      const blob = new Blob([lines], { type: "text/plain;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ETM-Waybill-${bus.busNo}.txt`;
+      a.click();
+      showToast("ETM Waybill Slip downloaded!");
+    }
+
+    function submitDaggamar() {
+      const plate = document.getElementById("dPlate").value.trim();
+      if (!plate) return;
+      const res = ApniBus.reportDaggamar(plate, document.getElementById("dLoc").value.trim());
+      showToast(`Report ${res.report.id} sent to RTO for verification`, "amber");
+      renderAll();
+    }
+
+    function saveMeshSOS() {
+      const res = ApniBus.addOfflineMeshSOS(
+        document.getElementById("mVillage").value.trim(),
+        document.getElementById("mPradhan").value.trim(),
+        document.getElementById("mMsg").value.trim()
+      );
+      showToast(res.synced ? "Uploaded directly to SDRF!" : "Saved to Offline Mesh — auto-syncs at Network Zone.", "amber");
+      renderAll();
+    }
+
+    function foundAmber() {
+      if (activeAmberId) {
+        const bus = ApniBus.getActiveBus(ApniBus.loadState());
+        ApniBus.markAmberFound(activeAmberId, bus.busNo, bus.conductor);
+        document.getElementById("amberModal").classList.remove("open");
+        showToast("Amber Alert marked FOUND — Police notified!");
+        renderAll();
+      }
+    }
+
+    function dismissAmber() {
+      if (activeAmberId) dismissedAmberIds.add(activeAmberId);
+      document.getElementById("amberModal").classList.remove("open");
+    }
+
+    function reportCrowd(lvl) {
+      ApniBus.setCrowdLevel(lvl);
+      ApniBus.speakHindi("भीड़ की स्थिति अपडेट हुई।");
+      showToast("Crowd updated: " + lvl);
+      renderAll();
+    }
+
+    function checkPinOrPhone() {
+      const q = (document.getElementById("pinLookupInput") || {}).value || "";
+      const tk = ApniBus.lookupTicketByPinOrPhone(q);
+      const out = document.getElementById("pinLookupRes");
+      if (tk) {
+        ApniBus.playTone("beep");
+        ApniBus.speakHindi("टिकट सही है। यात्री को बैठने दें।");
+        if (out) out.innerHTML = `<strong style="color:var(--emerald);">&#10004; VALID TICKET:</strong> ${tk.id} &middot; ${tk.from}&rarr;${tk.to} &middot; ₹${tk.fare} (${tk.mode})`;
+      } else {
+        ApniBus.playTone("alert");
+        ApniBus.speakHindi("इस नंबर या पिन का कोई टिकट नहीं मिला।");
+        if (out) out.innerHTML = `<strong style="color:var(--red);">&#10006; Not found</strong> for '${ApniBus.clean(q, 24)}' &mdash; issue cash ticket or try PIN 4821.`;
+      }
+    }
+
+    function voidLastTicket() {
+      const st = ApniBus.loadState();
+      const tk = (st.tickets || []).find(t => !t.voided);
+      if (!tk) { showToast("No active ticket to void."); return; }
+      const v = ApniBus.voidTicket(tk.id, "Conductor 5-min correction");
+      if (v) {
+        ApniBus.speakHindi("टिकट रद्द किया गया और ऑडिट में दर्ज हुआ।");
+        showToast("Voided " + tk.id + " (logged to Depot Audit)", "amber");
+        renderAll();
+      }
+    }
+
+    function triggerBreakdown() {
+      ApniBus.triggerBreakdownShift("Engine / Tyre halt");
+      ApniBus.speakHindi("बस ख़राब दर्ज हुई। बैकअप बस भेजी जा रही है।");
+      showToast("Breakdown logged — passengers shifted to UK-07-PA-4590", "error");
+      renderAll();
+    }
+
+    function nudgeStop(delta) {
+      const st = ApniBus.shiftBusStop(delta);
+      showToast("Stop adjusted: " + st.name + " (" + st.km + " km)");
+      renderAll();
+    }
+
+    function logPhysPass(kind) {
+      const p = ApniBus.issuePhysicalPass(kind);
+      showToast("Physical pass logged: " + kind + " (" + p.id + ")");
+      renderAll();
+    }
+
+    function logLuggage(amt, lbl) {
+      const l = ApniBus.issueLuggageTicket(amt, lbl);
+      showToast("Luggage ₹" + amt + " cash logged (" + l.id + ")");
+      renderAll();
+    }
+
+    function renderAll() {
+      const state = ApniBus.loadState();
+      document.body.classList.toggle("theme-light", state.theme === "light");
+      document.body.classList.toggle("phase2-on", Boolean(state.phase2Mode));
+      if (!state.phase2Mode && document.getElementById("scr-ops").classList.contains("active")) openScreen("etm", document.querySelector(".bnav-btn"));
+      const bus = ApniBus.getActiveBus(state);
+
+      const initials = (bus.conductor || "MJ").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+      document.getElementById("condAvatar").textContent = initials;
+      document.getElementById("condTitle").textContent = `${bus.conductor} (ETM)`;
+      document.getElementById("condSub").textContent = `${bus.busNo} • Offline-First ETM`;
+
+      // Crowd active button highlight
+      const curCrowd = state.crowdLevel || "HALF";
+      ["EMPTY", "HALF", "STANDING", "PACKED"].forEach(lvl => {
+        const b = document.getElementById("cr-" + lvl);
+        if (b) b.classList.toggle("is-active", lvl === curCrowd);
+      });
+
+      const curSt = ApniBus.ROUTE_STOPS[bus.currentStopIndex || 0] || ApniBus.ROUTE_STOPS[0];
+      const stLbl = document.getElementById("activeStopLbl");
+      if (stLbl) stLbl.textContent = curSt.name + " (" + curSt.km + " km)";
+
+      const pList = state.physicalPasses || [];
+      const lList = state.luggageTickets || [];
+      const lAmt = lList.reduce((a, x) => a + (x.fare || 0), 0);
+      const pbEl = document.getElementById("passBagSummary");
+      if (pbEl) pbEl.textContent = "Passes today: " + pList.length + " · Luggage tags: " + lList.length + " (₹" + lAmt + ")";
+
+      const crEl = document.getElementById("crowdStatusTxt");
+      if (crEl) crEl.textContent = "Current Crowd: " + curCrowd + " · Roof Bags: " + ((state.bagTags || []).length) + " · Voids: " + ((state.voidAudit || []).length);
+
+      const ch = state.cashHandover || { cashCollected: 0, upiCollected: 0, dbtSubsidyTotal: 0 };
+      const tks = (state.tickets || []).filter(t => !t.voided);
+      const topCashEl = document.getElementById("etmTopCash");
+      const topUpiEl = document.getElementById("etmTopUpi");
+      const topTktEl = document.getElementById("etmTopTkt");
+      if (topCashEl) topCashEl.textContent = "₹" + (ch.cashCollected || 0).toLocaleString("en-IN");
+      if (topUpiEl) topUpiEl.textContent = "₹" + (ch.upiCollected || 0).toLocaleString("en-IN");
+      if (topTktEl) topTktEl.textContent = `${tks.length} Tkt`;
+
+      const tiEl = document.getElementById("tiAuditBody");
+      if (tiEl) {
+        const unsynced = tks.filter(t => t.synced === false).length;
+        const last5 = tks.slice(0, 5).map(t => `${t.id} &middot; ${t.from}&rarr;${t.to} &middot; ${t.mode} ₹${t.fare}`).join("<br>");
+        tiEl.innerHTML =
+          `<strong>Bus:</strong> ${bus.busNo} &middot; <strong>Stop:</strong> ${curSt.name}<br>` +
+          `<strong>Cash:</strong> ₹${(ch.cashCollected || 0).toLocaleString("en-IN")} &middot; <strong>UPI:</strong> ₹${(ch.upiCollected || 0).toLocaleString("en-IN")} &middot; <strong>Sync:</strong> ${bus.networkOnline ? '<span style="color:#34d399;">Online &#10004;</span>' : '<span style="color:#fca5a5;">Offline (' + unsynced + ' queued)</span>'}<br>` +
+          `<strong>Passes:</strong> ${pList.length} &middot; <strong>Luggage:</strong> ${lList.length} (₹${lAmt}) &middot; <strong>Parallel ETM:</strong> Active` +
+          (last5 ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(148,163,184,0.3);font-size:0.69rem;color:#cbd5e1;"><strong>Last 5 Active Tickets:</strong><br>${last5}</div>` : "");
+      }
+
+      document.getElementById("clockTxt").textContent = ApniBus.nowTime();
+      document.getElementById("sigTxt").textContent = bus.networkOnline ? "5G" : "NO-NET";
+
+      const nb = document.getElementById("netToggleBtn");
+      nb.textContent = bus.networkOnline ? "Online" : "Offline";
+      nb.className = "btn btn-sm " + (bus.networkOnline ? "btn-emerald" : "btn-red");
+
+      const island = document.getElementById("island");
+      island.className = "dynamic-island " + (bus.networkOnline ? "live" : "alert");
+      island.innerHTML = bus.networkOnline ? "<span>&#9679;</span> ETM ONLINE" : "OFFLINE MESH";
+
+      const pending = state.offlineMeshQueue.filter(q => !q.synced);
+      document.getElementById("queueBadge").textContent = `${pending.length} Pending`;
+      document.getElementById("offlineQueue").innerHTML = state.offlineMeshQueue.length
+        ? state.offlineMeshQueue.slice(0, 4).map(q => `
+            <div class="list-item row-between">
+              <div><strong>${q.type}</strong><div class="muted">${q.detail}${q.clientTxId ? ` <span class="mono" style="font-size:0.61rem;opacity:0.7;">(${q.clientTxId.slice(-6)})</span>` : ""}</div></div>
+              <span class="pill ${q.synced ? "pill-green" : "pill-amber"}">${q.synced ? "SYNC" : "QUEUE"}</span>
+            </div>
+          `).join("") + (!bus.networkOnline && pending.length ? `<button class="btn btn-emerald btn-sm btn-block mt-1" onclick="toggleNet()">&#128225; Restore Network &amp; Sync ${pending.length} Queued</button>` : "")
+        : `<div class="muted">Queue empty. Tap "Online" button above to test Offline Mode.</div>`;
+
+      document.getElementById("haatChecklist").innerHTML = state.pahadiOrders.map(o => `
+        <div class="list-item row-between">
+          <div><strong>S#${o.seat}:</strong> ${o.item}<div class="muted">${o.stopName}</div></div>
+          ${o.status === "DELIVERED" ? `<span class="pill pill-green">Done</span>` : `<button class="btn btn-emerald btn-sm" onclick="deliverHaat('${o.id}')">Deliver</button>`}
+        </div>
+      `).join("");
+
+      document.getElementById("ticketVerifyList").innerHTML = state.tickets.filter(t => !t.voided).slice(0, 5).map(t => `
+        <div class="list-item row-between">
+          <div>
+            <strong>${t.id}</strong> &bull; ${t.passenger}
+            <div class="muted">${t.from}&rarr;${t.to} &bull; ₹${t.fare} (${t.mode}) &bull; <strong>PIN: ${t.backupPin || "4821"}</strong></div>
+            ${t.yatraVerified ? `<span class="pill pill-green mt-1">&#10004; Yatra Verified</span>` : ""}
+          </div>
+          ${t.verifiedByConductor ? `<span class="pill pill-green">OK</span>` : `<button class="btn btn-sm" onclick="verifyTicket('${t.id}')">Scan</button>`}
+        </div>
+      `).join("");
+
+      const pinkSeats = state.seats.filter(s => s.isPink);
+      const pgEl = document.getElementById("pinkZoneGuard");
+      if (pgEl) {
+        pgEl.innerHTML = pinkSeats.map(s => {
+          const st = s.violation ? "VIOL" : s.status === "booked" ? "OK" : "OPEN";
+          const bg = s.violation ? "rgba(239,68,68,0.28)" : s.status === "booked" ? "rgba(16,185,129,0.2)" : "rgba(236,72,153,0.18)";
+          const br = s.violation ? "#ef4444" : s.status === "booked" ? "#10b981" : "#ec4899";
+          return `<div style="text-align:center;padding:5px 3px;border-radius:8px;background:${bg};border:1px solid ${br};font-size:0.65rem;font-weight:800;">#${s.num}<div style="font-size:0.55rem;opacity:0.85;">${st}</div></div>`;
+        }).join("");
+      }
+
+      document.getElementById("pinkSeatList").innerHTML = pinkSeats.map(s => `
+        <div class="list-item row-between" style="${s.violation ? "border-color:var(--red);" : ""}">
+          <div><strong>Seat #${s.num}</strong><div class="muted">${s.passengerName || "Open (Reserved)"}</div></div>
+          <button class="btn btn-sm ${s.violation ? "btn-emerald" : "btn-red"}" onclick="togglePinkViolation(${s.num})">${s.violation ? "Clear" : "Violation"}</button>
+        </div>
+      `).join("");
+
+      document.getElementById("wbCash").textContent = "₹" + (ch.cashCollected || 0).toLocaleString("en-IN");
+      document.getElementById("wbDigital").textContent = "₹" + ((ch.upiCollected || 0) + (ch.dbtSubsidyTotal || 0)).toLocaleString("en-IN");
+      document.getElementById("cashStatusBadge").textContent = ch.settled ? "SETTLED" : ch.qrGenerated ? "QR READY" : "PENDING";
+      document.getElementById("cashStatusBadge").className = "pill " + (ch.settled ? "pill-green" : "pill-amber");
+
+      if (ch.settled) {
+        document.getElementById("cashQRContainer").innerHTML = `<div class="banner banner-green"><span>CASH RECEIVED: ₹${(ch.cashCollected || 0).toLocaleString("en-IN")} (${ch.receiptId})</span></div>`;
+      } else if (ch.qrGenerated) {
+        document.getElementById("cashQRContainer").innerHTML = `<div class="qr-card">${ApniBus.renderQRSVG(ch.qrToken, 124)}<div class="mono" style="font-size:0.62rem;font-weight:800;margin-top:4px;">${ch.qrToken}</div></div>`;
+      } else {
+        document.getElementById("cashQRContainer").innerHTML = `<p class="muted">Generate QR and show to Depot Cashier for 100% transparent digital receipt.</p>`;
+      }
+
+      const wbEl = document.getElementById("waybillSlip");
+      if (wbEl) {
+        const totalDuty = (ch.cashCollected || 0) + (ch.upiCollected || 0);
+        wbEl.innerHTML =
+          `<div class="waybill-row"><span>ETM WAYBILL (${bus.busNo})</span><span>${ApniBus.nowTime()}</span></div>` +
+          `<div class="waybill-row"><span>Direct UPI (Bank T+1)</span><span>₹${(ch.upiCollected || 0).toLocaleString("en-IN")}</span></div>` +
+          `<div class="waybill-row"><span>Luggage Cash (${lList.length} tags)</span><span>₹${lAmt}</span></div>` +
+          `<div class="waybill-row"><span>Physical Passes Logged</span><span>${pList.length}</span></div>` +
+          `<div class="waybill-row"><span>Expected Cash Handover</span><span>₹${(ch.cashCollected || 0).toLocaleString("en-IN")}</span></div>` +
+          `<div class="waybill-row"><span>TOTAL SHIFT GROSS</span><span>₹${totalDuty.toLocaleString("en-IN")}</span></div>`;
+      }
+
+      document.getElementById("daggamarLog").innerHTML = state.daggamarReports.slice(0, 3).map(r => `
+        <div class="list-item row-between"><span><strong>${r.plateNo}</strong> (${r.id})</span><span class="pill pill-amber">RTO to verify</span></div>
+      `).join("");
+
+      const activeAmber = state.amberAlerts.find(a => a.status === "ACTIVE" && !dismissedAmberIds.has(a.id));
+      if (activeAmber) {
+        activeAmberId = activeAmber.id;
+        document.getElementById("amTime").textContent = activeAmber.time;
+        document.getElementById("amTitle").textContent = `Missing: ${activeAmber.name} (${activeAmber.age})`;
+        document.getElementById("amBody").textContent = `Last Seen: ${activeAmber.lastSeen}. ${activeAmber.desc}`;
+        document.getElementById("amberModal").classList.add("open");
+      }
+    }
+
+    ApniBus.registerPWA();
+    populateStops();
+    renderAll();
+    const initCondTab = new URLSearchParams(location.search).get("tab");
+    if (initCondTab && document.getElementById("scr-" + initCondTab)) {
+      const btn = [...document.querySelectorAll(".bnav-btn")].find(b => (b.getAttribute("onclick") || "").includes(`'${initCondTab}'`));
+      if (btn) openScreen(initCondTab, btn);
+    }
+    window.addEventListener("apnibus:update", renderAll);
+  </script>
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#075e54" />
+  <title>Driver Mobile App — Apni Bus Uttarakhand</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .cockpit-3btn {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .cockpit-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.78rem;
+      transition: transform 0.1s, filter 0.15s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .cockpit-btn:active { transform: scale(0.96); }
+    .cockpit-btn .c-ico { font-size: 1.15rem; line-height: 1; }
+    .cockpit-btn.c-amber { background: linear-gradient(145deg, #f59e0b, #d97706); color: #0f172a; }
+    .cockpit-btn.c-orange { background: linear-gradient(145deg, #ea580c, #c2410c); color: #fff; }
+    .cockpit-btn.c-red { background: linear-gradient(145deg, #ef4444, #b91c1c); color: #fff; }
+
+    .route-mini-stops {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .route-mini-stops span.active { color: #34d399; font-weight: 900; }
+    .route-mini-stops span.passed { color: #60a5fa; }
+
+    .safai-cam {
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.12), #070d19 75%);
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-size: 0.74rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="stage-bar">
+    <div class="stage-brand">
+      <span class="pill pill-blue">DRIVER APP</span>
+      <span>Apni Bus Crew Cockpit HUD</span>
+    </div>
+    <nav class="stage-nav">
+      <a class="stage-pill" href="index.html">Live Showcase</a>
+      <a class="stage-pill" href="passenger.html">WhatsApp Bot</a>
+      <a class="stage-pill active" href="driver.html">Driver</a>
+      <a class="stage-pill" href="conductor.html">Conductor</a>
+      <a class="stage-pill" href="depot.html">Bus Depot</a>
+      <button id="btnNavCloud" class="stage-pill" type="button" onclick="ApniBus.toggleCloudPill()">&#9729; Local</button>
+    </nav>
+  </header>
+
+  <main class="phone-stage">
+    <div class="phone-frame">
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span id="clockTxt">08:12</span>
+        <div id="island" class="dynamic-island live"><span>&#9679;</span> GPS LIVE</div>
+        <div class="status-icons"><span id="sigTxt">5G</span><span>88%</span></div>
+      </div>
+
+      <!-- Native App Header -->
+      <div class="app-header">
+        <div class="app-title-group">
+          <div id="drvAvatar" class="app-avatar" style="background:linear-gradient(135deg,#3b82f6,#6366f1);">RN</div>
+          <div>
+            <div id="drvTitle" class="app-title">Rajendra Negi (Driver)</div>
+            <div id="drvSub" class="app-subtitle">UK-08-PA-1234 &bull; Haridwar &rarr; Rishikesh</div>
+          </div>
+        </div>
+        <span id="tripBadge" class="pill pill-amber">LOCKED</span>
+      </div>
+
+      <!-- Scrollable Mobile Viewport -->
+      <div class="app-body">
+        <div id="driverBanners"></div>
+
+        <!-- SCREEN 1: DRIVE + AI SAFAI GATE + COMPULSORY HALTS -->
+        <section id="scr-drive" class="screen active">
+          <!-- Paid-Passenger 2-Min Hold Door Banner -->
+          <div id="driverHoldBanner" class="banner banner-amber" style="display:none;"></div>
+
+          <!-- Moving-Lock: Only 3 Big Buttons (Zero Reading Needed) -->
+          <div class="m-card surface-blue">
+            <div class="m-card-head" style="margin-bottom:7px;">
+              <div class="m-card-title">&#128274; Moving-Lock &middot; 3 Keys</div>
+              <span class="pill pill-green">PIN: 1234</span>
+            </div>
+            <div class="cockpit-3btn">
+              <button class="cockpit-btn c-amber" onclick="driverBigBtn('TRAFFIC')">
+                <span class="c-ico">&#128678;</span>
+                <span>Traffic</span>
+              </button>
+              <button class="cockpit-btn c-orange" onclick="driverBigBtn('BREAKDOWN')">
+                <span class="c-ico">&#128736;</span>
+                <span>Break</span>
+              </button>
+              <button class="cockpit-btn c-red" onclick="driverBigBtn('SOS')">
+                <span class="c-ico">&#128680;</span>
+                <span>SOS</span>
+              </button>
+            </div>
+            <div class="muted mt-1" style="font-size:0.66rem;">Zero reading while driving &bull; Hindi voice cues &bull; 10s offline GPS buffer.</div>
+          </div>
+
+          <!-- Live Corridor Telemetry + Route Progress -->
+          <div class="m-card">
+            <div class="m-card-head" style="margin-bottom:6px;">
+              <div class="m-card-title">&#128739; Route Progress (24 km)</div>
+              <span id="busKmLabel" class="pill pill-blue tnum">8 km (BHP)</span>
+            </div>
+            <div class="progress-track">
+              <div id="routeProgressFill" class="progress-fill" style="width:33%;"></div>
+            </div>
+            <div id="routeMiniStops" class="route-mini-stops"></div>
+            <div id="nextStopRadar" class="muted mt-1" style="font-size:0.68rem;">Next: Motichur / Raiwala (6 km ahead)</div>
+            <div style="display:flex;gap:4px;margin-top:7px;">
+              <button class="btn btn-ghost btn-sm" style="flex:1;padding:4px;font-size:0.63rem;" onclick="setBusSpeed(0)">0 km/h</button>
+              <button class="btn btn-ghost btn-sm" style="flex:1;padding:4px;font-size:0.63rem;" onclick="setBusSpeed(34)">34 Hill</button>
+              <button class="btn btn-ghost btn-sm" style="flex:1;padding:4px;font-size:0.63rem;" onclick="setBusSpeed(44)">44 Cruise</button>
+              <button class="btn btn-red btn-sm" style="flex:1;padding:4px;font-size:0.63rem;" onclick="setBusSpeed(56)">56 Over!</button>
+            </div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-tile" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <div>
+                <div class="lbl">Live Speed</div>
+                <div id="kpiSpeed" class="val" style="white-space:nowrap;font-size:1.1rem;">44 <span style="font-size:0.68rem;font-weight:700;color:var(--muted);">km/h</span></div>
+                <div class="sub" style="white-space:nowrap;">Limit: 50 km/h</div>
+              </div>
+              <svg id="speedGaugeSvg" width="54" height="42" viewBox="0 0 80 60" style="flex-shrink:0;">
+                <path d="M 10 50 A 30 30 0 0 1 70 50" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+                <path id="speedArc" d="M 10 50 A 30 30 0 0 1 70 50" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="25"/>
+              </svg>
+            </div>
+            <div class="kpi-tile">
+              <div class="lbl">AI Safai Gate</div>
+              <div id="kpiSafai" class="val" style="color:var(--amber);">LOCKED</div>
+              <div class="sub">Swachh Bharat Check</div>
+            </div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">AI Bus Safai Selfie Gate</div>
+              <span id="safaiBadge" class="pill pill-amber">Required</span>
+            </div>
+            <div id="safaiFeedback" class="safai-cam viewfinder">
+              <span>&#128247; Cabin selfie check (&ge;85%) to unlock trip</span>
+              <span class="pill pill-amber">Pending</span>
+            </div>
+            <div class="grid-2 mb-2">
+              <button class="btn btn-emerald btn-sm" onclick="runSafai(true)">&#10004; Clean Photo</button>
+              <button class="btn btn-red btn-sm" onclick="runSafai(false)">&#10006; Dirty Photo</button>
+            </div>
+            <button id="btnStartTrip" class="btn btn-block" disabled onclick="startTrip()">Start Trip</button>
+            <div class="grid-2 mt-2">
+              <button class="btn btn-ghost btn-sm" onclick="advanceBusKm()">&#128652; Move +4 km</button>
+              <button class="btn btn-amber btn-sm" onclick="triggerDhabaHalt()">&#127869; 15m Dhaba Halt</button>
+            </div>
+          </div>
+
+          <div class="m-card phase2-only">
+            <div class="m-card-head">
+              <div class="m-card-title">Sarpanch Compulsory Halts</div>
+              <span class="pill pill-pink">GPS Pin</span>
+            </div>
+            <div id="driverHalts" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: SDRF CRASH & DROP SENSOR -->
+        <section id="scr-sdrf" class="screen">
+          <div class="kpi-row">
+            <div class="kpi-tile">
+              <div class="lbl">G-Force / Tilt</div>
+              <div id="kpiSensor" class="val">1.0G / 2&deg;</div>
+              <div class="sub">Threshold: 3.5G / 40&deg;</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="lbl">Signal / Dead-Zone</div>
+              <div id="kpiNet" class="val" style="color:var(--emerald);">ONLINE</div>
+              <div class="sub">Auto-SMS at 20m</div>
+            </div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">SDRF Auto-Ping ("Zero-Hour Rescue")</div>
+              <span class="pill pill-red">108 + SDRF</span>
+            </div>
+            <p class="muted mb-2">60&rarr;0 km/h jhatka ya 20 min No-Network Zone freeze par aakhiri tower se SDRF ko auto-SMS jayega.</p>
+            <div class="list-stack mb-2">
+              <button class="btn btn-red btn-block" onclick="simCrash()">Simulate 60&rarr;0 Highway Crash (4.8G)</button>
+              <button class="btn btn-amber btn-block" onclick="simDeadZone()">Simulate 22m No-Network Freeze</button>
+              <button class="btn btn-ghost btn-sm" onclick="resetSensor()">Reset Sensors to Normal</button>
+            </div>
+            <div id="sdrfLog" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: RTO GREEN-CHANNEL DIGILOCKER VAULT -->
+        <section id="scr-rto" class="screen">
+          <div class="m-card" style="text-align:center;">
+            <div class="m-card-head">
+              <div class="m-card-title">RTO Green-Channel QR</div>
+              <span class="pill pill-green">DigiLocker</span>
+            </div>
+            <div id="rtoQRBox" class="qr-card mb-2"></div>
+            <p class="muted">Checkpost par bina ruke RTO officer is QR ko scan karke saare verified documents dekh sakta hai.</p>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-head"><div class="m-card-title">Verified Vehicle Vault</div></div>
+            <div id="rtoDocsList" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: MERI DUTY & 1-CLICK LEAVE -->
+        <section id="scr-duty" class="screen">
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">Tomorrow's Duty Roster (8 PM)</div>
+              <span class="pill pill-blue">Confirmed</span>
+            </div>
+            <div id="drvDutyCard" class="list-item mb-2">
+              <strong>UK-08-PA-1234</strong> &bull; Haridwar &rarr; Rishikesh<br/>
+              <span class="muted">Reporting: 05:45 AM &bull; Haridwar Depot Bay 4</span>
+            </div>
+            <div class="list-stack">
+              <button class="btn btn-amber btn-block" onclick="requestLeave('1-Click Medical Leave')">1-Click Medical Leave</button>
+              <button class="btn btn-ghost btn-block" onclick="requestLeave('Duty Swap Request (Suresh Panwar)')">Request Duty Swap</button>
+            </div>
+            <div id="driverLeaveStatus" class="muted mt-2" style="color:var(--emerald);font-weight:700;"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Nav -->
+      <nav class="bottom-nav has-p2-tab">
+        <button class="bnav-btn active" onclick="openScreen('drive', this)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M3 12h7M14 12h7"/></svg>
+          <span>Drive</span>
+        </button>
+        <button class="bnav-btn phase2-only" onclick="openScreen('sdrf', this)">
+          <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>SDRF SOS</span>
+        </button>
+        <button class="bnav-btn" onclick="openScreen('rto', this)">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>RTO Vault</span>
+        </button>
+        <button class="bnav-btn" onclick="openScreen('duty', this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+          <span>Meri Duty</span>
+        </button>
+      </nav>
+      <div id="toastBar" class="toast-bar"></div>
+      <div class="home-indicator"><span></span></div>
+    </div>
+  </main>
+
+  <script src="engine.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embedded");
+
+    let toastTimer = null;
+    function showToast(msg, type = "") {
+      const el = document.getElementById("toastBar");
+      el.textContent = msg;
+      el.className = "toast-bar show " + type;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function openScreen(id, btn) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".bnav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("scr-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function runSafai(isClean) {
+      const res = ApniBus.runAISafaiCheck(isClean);
+      ApniBus.playTone(res.ok ? "chime" : "alert");
+      document.getElementById("safaiFeedback").innerHTML = res.ok
+        ? `<span style="color:var(--emerald);font-weight:800;">&#9989; AI Clean (${res.score}%) &mdash; Trip Unlocked</span><span class="pill pill-green">${res.score}%</span>`
+        : `<span style="color:var(--red);font-weight:800;">&#10060; AI Rejected (${res.score}%) &mdash; Re-clean cabin</span><span class="pill pill-red">${res.score}%</span>`;
+      showToast(res.ok ? `AI Safai Passed (${res.score}%)` : `AI Safai Failed (${res.score}%)`, res.ok ? "" : "error");
+      renderAll();
+    }
+
+    function startTrip() {
+      const state = ApniBus.loadState();
+      const b = ApniBus.getActiveBus(state);
+      b.tripStarted = true;
+      b.status = "ON_ROUTE";
+      b.speedKmh = 42;
+      ApniBus.saveState(state, "trip_started");
+      ApniBus.playTone("chime");
+      showToast("Trip Started Live — GPS & WhatsApp Synced!");
+      renderAll();
+    }
+
+    function advanceBusKm() {
+      const state = ApniBus.loadState();
+      const b = ApniBus.getActiveBus(state);
+      const wasOnline = b.networkOnline;
+      b.currentKm = b.currentKm + 4 > 24 ? 0 : b.currentKm + 4;
+      b.networkOnline = !(b.currentKm >= 12 && b.currentKm <= 16);
+      for (let i = ApniBus.ROUTE_STOPS.length - 1; i >= 0; i--) {
+        if (b.currentKm >= ApniBus.ROUTE_STOPS[i].km) { b.currentStopIndex = i; break; }
+      }
+      if (wasOnline && !b.networkOnline) {
+        state.whatsappAlerts.unshift({
+          id: "WA-DEADZONE-" + Date.now(),
+          time: ApniBus.nowTime(),
+          text: `Dead-Zone Pre-Alert (Motichur Forest): Aage ~10 min mobile network kam rahega. Aapka WhatsApp QR ticket aur 4-digit Backup PIN 100% offline valid hai!`
+        });
+      }
+      ApniBus.saveState(state, "bus_moved");
+      const stop = ApniBus.ROUTE_STOPS[b.currentStopIndex] || ApniBus.ROUTE_STOPS[0];
+      showToast(`Bus at ${b.currentKm} km (${stop.name})`, b.networkOnline ? "" : "amber");
+      renderAll();
+    }
+
+    function triggerDhabaHalt() {
+      const state = ApniBus.loadState();
+      const b = ApniBus.getActiveBus(state);
+      const stop = ApniBus.ROUTE_STOPS[b.currentStopIndex] || ApniBus.ROUTE_STOPS[0];
+      b.speedKmh = 0;
+      state.whatsappAlerts.unshift({
+        id: "WA-DHABA-" + Date.now(),
+        time: ApniBus.nowTime(),
+        text: `15-Min Dhaba / Tea Halt (${stop.name}): Bus ${b.busNo} 15 min ke liye ruki hai. Departure se 3 min pehle WhatsApp reminder aayega — aaram se chai/washroom use karein!`
+      });
+      ApniBus.saveState(state, "dhaba_halt");
+      showToast(`15m Dhaba Halt sent to Passenger WhatsApp!`, "amber");
+      renderAll();
+    }
+
+    function setBusSpeed(kmh) {
+      ApniBus.recordOverspeedViolation(kmh);
+      if (kmh > 50) {
+        ApniBus.playTone("alert");
+        ApniBus.speakHindi("चेतावनी! पहाड़ी गति सीमा 50 किलोमीटर प्रति घंटा से अधिक है।");
+        showToast("OVERSPEED ALERT (>50 km/h) logged to Depot Console!", "error");
+      } else {
+        ApniBus.playTone("beep");
+        showToast("Speed set to " + kmh + " km/h");
+      }
+      renderAll();
+    }
+
+    function simCrash() {
+      ApniBus.playTone("alert");
+      ApniBus.evaluateSDRFSensor({ speedBefore: 62, speedAfter: 0, gForce: 4.8, tiltDeg: 68, deadZoneMinutes: 0 });
+      showToast("SDRF Crash Auto-Ping fired (4.8G)!", "error");
+      renderAll();
+    }
+
+    function simDeadZone() {
+      const state = ApniBus.loadState();
+      ApniBus.getActiveBus(state).networkOnline = false;
+      ApniBus.saveState(state, "deadzone_enter");
+      ApniBus.evaluateSDRFSensor({ speedBefore: 30, speedAfter: 0, gForce: 1.0, tiltDeg: 4, deadZoneMinutes: 22 });
+      showToast("22m Dead-Zone Freeze ping sent!", "amber");
+      renderAll();
+    }
+
+    function resetSensor() {
+      const state = ApniBus.loadState();
+      Object.assign(ApniBus.getActiveBus(state), { status: "ON_ROUTE", speedKmh: 44, gForce: 1.0, tiltDeg: 2, deadZoneMinutes: 0, networkOnline: true });
+      ApniBus.saveState(state, "sensor_reset");
+      showToast("Sensors reset to normal.");
+      renderAll();
+    }
+
+    function requestLeave(type) {
+      const state = ApniBus.loadState();
+      const b = ApniBus.getActiveBus(state);
+      state.leaveRequests.unshift({ id: "LV-" + Math.floor(100 + Math.random() * 900), crew: `${b.driver} (Driver)`, type, status: "PENDING_DEPOT", time: ApniBus.nowTime() });
+      ApniBus.saveState(state, "leave_request");
+      document.getElementById("driverLeaveStatus").textContent = `${type} Depot ko bhej di gayi!`;
+      showToast("Leave/Swap request sent to Haridwar Depot!");
+      renderAll();
+    }
+
+    function driverBigBtn(kind) {
+      if (kind === "TRAFFIC") {
+        const state = ApniBus.loadState();
+        const bus = ApniBus.getActiveBus(state);
+        const stop = ApniBus.ROUTE_STOPS[bus.currentStopIndex] || ApniBus.ROUTE_STOPS[0];
+        bus.speedKmh = 14;
+        state.whatsappAlerts.unshift({
+          id: "WA-TRAFFIC-" + Date.now(),
+          time: ApniBus.nowTime(),
+          text: `Traffic Delay Alert (${stop.name}): Bus ${bus.busNo} is moving slowly due to highway congestion (+8 min ETA).`
+        });
+        ApniBus.saveState(state, "traffic_delay");
+        ApniBus.playTone("beep");
+        ApniBus.speakHindi("ट्रैफ़िक देरी दर्ज हुई। यात्रियों को अलर्ट गया।");
+        showToast("Traffic delay logged — Depot & WhatsApp updated!", "amber");
+        renderAll();
+      } else if (kind === "BREAKDOWN") {
+        ApniBus.playTone("alert");
+        ApniBus.triggerBreakdownShift("Driver reported breakdown");
+        ApniBus.speakHindi("बस ख़राब दर्ज हुई। बैकअप बस भेजी जा रही है।");
+        showToast("Breakdown logged — Backup bus UK-07-PA-4590 dispatched!", "error");
+        renderAll();
+      } else if (kind === "SOS") {
+        ApniBus.playTone("alert");
+        ApniBus.evaluateSDRFSensor({ speedBefore: 62, speedAfter: 0, gForce: 4.5, tiltDeg: 48, deadZoneMinutes: 0 });
+        ApniBus.speakHindi("आपातकालीन एस ओ एस डिपो को भेजा गया।");
+        showToast("Emergency SOS sent to Depot & 108/SDRF!", "error");
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      const state = ApniBus.loadState();
+      document.body.classList.toggle("theme-light", state.theme === "light");
+      document.body.classList.toggle("phase2-on", Boolean(state.phase2Mode));
+      if (!state.phase2Mode && document.getElementById("scr-sdrf").classList.contains("active")) openScreen("drive", document.querySelector(".bnav-btn"));
+      const bus = ApniBus.getActiveBus(state);
+
+      const initials = (bus.driver || "RN").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+      document.getElementById("drvAvatar").textContent = initials;
+      document.getElementById("drvTitle").textContent = `${bus.driver} (Driver)`;
+      document.getElementById("drvSub").textContent = `${bus.busNo} • ${bus.route}`;
+
+      const hb = document.getElementById("driverHoldBanner");
+      if (hb) {
+        const remSec = state.holdDoorUntil ? Math.ceil((state.holdDoorUntil - Date.now()) / 1000) : 0;
+        const activeHold = remSec > 0;
+        hb.style.display = activeHold ? "flex" : "none";
+        if (activeHold) {
+          hb.innerHTML = `<span>&#9201; HOLD DOOR (${remSec}s): ${ApniBus.clean(state.holdDoorName || "Paid Yatri")} running to stop!</span>`;
+        }
+      }
+
+      document.getElementById("clockTxt").textContent = ApniBus.nowTime();
+      document.getElementById("sigTxt").textContent = bus.networkOnline ? "5G" : "NO-NET";
+
+      const island = document.getElementById("island");
+      if (bus.status === "CRASH_ALERT" || state.disasterMode.active) {
+        island.className = "dynamic-island alert";
+        island.innerHTML = bus.status === "CRASH_ALERT" ? "SDRF SOS SENT" : "RESCUE MODE";
+      } else {
+        island.className = "dynamic-island live";
+        island.innerHTML = state.phase2Mode ? "<span>&#9679;</span> SDRF ARMED" : "<span>&#9679;</span> GPS LIVE";
+      }
+
+      let banners = "";
+      if (state.disasterMode.active) banners += `<div class="banner banner-red"><span>RESCUE MODE OVERRIDE: Report to SDRF Evacuation Corridor!</span></div>`;
+      if (bus.status === "ELECTION_DUTY") banners += `<div class="banner banner-amber"><span>ELECTION DUTY: Report to ${state.electionMode.destination}.</span></div>`;
+      if (bus.status === "CRASH_ALERT") banners += `<div class="banner banner-red"><span>SDRF CRASH AUTO-PING FIRED to 108 &amp; SDRF!</span></div>`;
+      if (bus.status === "BREAKDOWN_SHIFT") banners += `<div class="banner banner-amber"><span>BREAKDOWN SHIFT ACTIVE: Backup UK-07-PA-4590 en route.</span></div>`;
+      document.getElementById("driverBanners").innerHTML = banners;
+
+      // Route progress fill & mini stops
+      const pct = Math.min(100, Math.round((bus.currentKm / 24) * 100));
+      document.getElementById("routeProgressFill").style.width = Math.max(6, pct) + "%";
+      document.getElementById("routeMiniStops").innerHTML = ApniBus.ROUTE_STOPS.map((st, idx) => {
+        const cls = idx === bus.currentStopIndex ? "active" : idx < bus.currentStopIndex ? "passed" : "";
+        return `<span class="${cls}">${st.id}</span>`;
+      }).join("");
+
+      document.getElementById("kpiSpeed").innerHTML = `${bus.speedKmh} <span style="font-size:0.68rem;font-weight:700;color:var(--muted);">km/h</span>`;
+      const arcEl = document.getElementById("speedArc");
+      if (arcEl) {
+        const spPct = Math.min(1, Math.max(0, (bus.speedKmh || 0) / 60));
+        arcEl.setAttribute("stroke-dashoffset", (94.25 * (1 - spPct)).toFixed(1));
+        arcEl.setAttribute("stroke", bus.speedKmh > 50 ? "#ef4444" : bus.speedKmh > 40 ? "#f59e0b" : "#10b981");
+      }
+      const nextStop = ApniBus.ROUTE_STOPS[Math.min(ApniBus.ROUTE_STOPS.length - 1, (bus.currentStopIndex || 0) + 1)];
+      const nsrEl = document.getElementById("nextStopRadar");
+      if (nsrEl && nextStop) {
+        const rem = Math.max(0, nextStop.km - bus.currentKm);
+        nsrEl.innerHTML = bus.currentKm >= 24
+          ? `<span style="color:#34d399;font-weight:700;">&#10004; Reached Rishikesh Terminal</span>`
+          : `Next: <strong>${nextStop.name.split(" (")[0]}</strong> (${rem} km ahead)${!nextStop.network ? ' &middot; <span style="color:#fca5a5;">No-Net Zone</span>' : ""}`;
+      }
+      document.getElementById("kpiSensor").textContent = `${bus.gForce}G / ${bus.tiltDeg}°`;
+      document.getElementById("kpiSafai").textContent = bus.safaiVerified ? `${bus.safaiScore}% OK` : "LOCKED";
+      document.getElementById("kpiSafai").style.color = bus.safaiVerified ? "var(--emerald)" : "var(--amber)";
+      document.getElementById("kpiNet").textContent = bus.networkOnline ? "ONLINE" : "NO-NET";
+      document.getElementById("kpiNet").style.color = bus.networkOnline ? "var(--emerald)" : "var(--red)";
+      document.getElementById("tripBadge").textContent = bus.tripStarted ? "ACTIVE" : bus.safaiVerified ? "READY" : "LOCKED";
+      document.getElementById("tripBadge").className = "pill " + (bus.tripStarted ? "pill-green" : "pill-amber");
+      document.getElementById("safaiBadge").textContent = bus.safaiVerified ? "Verified" : "Required";
+      document.getElementById("safaiBadge").className = "pill " + (bus.safaiVerified ? "pill-green" : "pill-amber");
+      document.getElementById("btnStartTrip").disabled = !bus.safaiVerified;
+      document.getElementById("btnStartTrip").textContent = bus.tripStarted ? "Trip Running Live ✓" : "Start Trip";
+      document.getElementById("busKmLabel").textContent = `${bus.currentKm} km (${ApniBus.ROUTE_STOPS[bus.currentStopIndex].id})`;
+
+      document.getElementById("sdrfLog").innerHTML = state.sdrfAlerts.length
+        ? state.sdrfAlerts.slice(0, 3).map(a => `<div class="list-item" style="border-color:var(--red);"><strong>${a.id}</strong> (${a.time})<div class="mono muted mt-1">${a.smsPayload || a.reason || ""}</div></div>`).join("")
+        : `<div class="muted">Sensors normal. No alerts triggered.</div>`;
+
+      const d = bus.rtoDocs;
+      document.getElementById("rtoQRBox").innerHTML = ApniBus.renderQRSVG(`DIGILOCKER|${bus.busNo}|OK`, 108) + `<div style="font-size:0.64rem;font-weight:800;margin-top:4px;">${bus.busNo}</div>`;
+      document.getElementById("rtoDocsList").innerHTML = `
+        <div class="list-item row-between"><span><strong>RC</strong> (Till ${d.rc.expiry})</span><span class="pill pill-green">Verified</span></div>
+        <div class="list-item row-between"><span><strong>Hill Fitness</strong> (Till ${d.fitness.expiry})</span><span class="pill pill-green">Valid</span></div>
+        <div class="list-item row-between"><span><strong>PUC</strong> (Till ${d.puc.expiry})</span><span class="pill pill-green">Active</span></div>
+        <div class="list-item row-between"><span><strong>Insurance</strong> (Till ${d.insurance.expiry})</span><span class="pill pill-green">Active</span></div>
+      `;
+
+      document.getElementById("driverHalts").innerHTML = state.haltRequests.map(h => `
+        <div class="list-item row-between" style="border-left:4px solid var(--pink);">
+          <div><strong>${h.village}</strong> (${h.passengers} yatri)<div class="muted">${h.sarpanch}</div></div>
+          <span class="pill pill-pink">HALT</span>
+        </div>
+      `).join("");
+      const dutyEl = document.getElementById("drvDutyCard");
+      if (dutyEl) {
+        dutyEl.innerHTML = `<strong>${bus.busNo}</strong> &bull; ${bus.route}<br/><span class="muted">Driver: ${bus.driver} &bull; Reporting: 05:45 AM &bull; Haridwar Bay 4</span>`;
+      }
+    }
+
+    ApniBus.registerPWA();
+    renderAll();
+    const initDrvTab = new URLSearchParams(location.search).get("tab");
+    if (initDrvTab && document.getElementById("scr-" + initDrvTab)) {
+      const btn = [...document.querySelectorAll(".bnav-btn")].find(b => (b.getAttribute("onclick") || "").includes(`'${initDrvTab}'`));
+      if (btn) openScreen(initDrvTab, btn);
+    }
+    setInterval(() => {
+      const st = ApniBus.loadState();
+      if (st.holdDoorUntil && st.holdDoorUntil > Date.now()) renderAll();
+    }, 1000);
+    window.addEventListener("apnibus:update", renderAll);
+  </script>
+</body>
+</html>
