@@ -1,5 +1,6 @@
 # Apni Bus Uttarakhand — Interactive 4-Interface Transit Suite (Public Demo)
 
+> **Author & Solo Developer:** Manav Singh Chauhan *(100% independently designed, coded, tested, and documented solo)*  
 > **Live Interactive Demo:** [manavsinghchauhan692008-debug.github.io/apni-bus-demo](https://manavsinghchauhan692008-debug.github.io/apni-bus-demo/)  
 > **Portfolio:** [manavsinghchauhan692008-debug.github.io](https://manavsinghchauhan692008-debug.github.io/)  
 > **Corridor:** Haridwar ISBT → Bhupatwala → Motichur / Raiwala (No-Network Forest Zone) → Nepali Farm → Rishikesh (24 km)
