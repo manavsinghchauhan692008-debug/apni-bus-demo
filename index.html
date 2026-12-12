@@ -30,7 +30,7 @@
         <button id="vw-depot" class="view-btn" onclick="setStageView('depot')">Depot</button>
       </div>
       <button id="btnPhaseToggle" class="btn btn-emerald btn-sm" onclick="onPhaseToggle()">Phase 1 MVP: ON</button>
-      <button id="btnCloudToggle" class="btn btn-ghost btn-sm" onclick="onCloudToggle()" title="Toggle Multi-Device Cloud Sync (/api/state)">&#9729; Cloud: Local</button>
+      <button id="btnCloudToggle" style="display:none" class="btn btn-ghost btn-sm" onclick="onCloudToggle()" title="Toggle Multi-Device Cloud Sync (/api/state)">&#9729; Cloud: Local</button>
       <button id="btnThemeToggle" class="btn btn-ghost btn-sm" onclick="onThemeToggle()" title="Toggle Daylight / Dark Mode">&#9728; Day</button>
       <button class="btn btn-ghost btn-sm" onclick="ApniBus.resetState(); location.reload();">Reset</button>
     </nav>

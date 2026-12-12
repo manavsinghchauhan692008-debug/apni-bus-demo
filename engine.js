@@ -1312,10 +1312,11 @@
     window.addEventListener("apnibus:cloud", updateNavCloudButton);
     window.addEventListener("DOMContentLoaded", updateNavCloudButton);
     window.addEventListener("DOMContentLoaded", () => {
-      if (!hasNoServer()) return;
+      // The pages start with this button hidden, so nothing moves while loading
+      if (hasNoServer()) return;
       ["btnNavCloud", "btnCloudToggle", "btnDepotCloud"].forEach((id) => {
         const btn = document.getElementById(id);
-        if (btn) btn.style.display = "none";
+        if (btn) btn.style.display = "";
       });
     });
   }
