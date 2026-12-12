@@ -963,7 +963,7 @@
     state.whatsappAlerts.unshift({
       id: "WA-" + Date.now(),
       time: nowTime(),
-      text: `DM/SSP Alert: ${assigned} UKSRTC buses Election/Kumbh Police Duty (${destination}) par deploy ki gayi hain. Kripya alternate schedule check karein.`
+      text: `[DEMO] DM/SSP Alert: ${assigned} UKSRTC buses Election/Kumbh Police Duty (${destination}) par deploy ki gayi hain. Kripya alternate schedule check karein.`
     });
     saveState(state, "election_mode");
     return { ok: true, assigned };
@@ -989,7 +989,7 @@
       state.whatsappAlerts.unshift({
         id: "WA-" + Date.now(),
         time: nowTime(),
-        text: `SDMA DISASTER ALERT: ${state.disasterMode.zone} me aapda ke karan regular trips cancel/divert kar di gayi hain. Buses Rescue Mode me SDRF ke saath hain.`
+        text: `[DEMO] SDMA DISASTER ALERT: ${state.disasterMode.zone} me aapda ke karan regular trips cancel/divert kar di gayi hain. Buses Rescue Mode me SDRF ke saath hain.`
       });
     }
     saveState(state, "disaster_mode");

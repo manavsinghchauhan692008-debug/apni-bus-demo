@@ -920,7 +920,7 @@
           <div class="wa-sheet-head">
             <div>
               <div class="wa-sheet-title">My Data &amp; Edit Details</div>
-              <div class="muted" style="font-size:0.65rem;">DPDP 2023 Control &bull; Edit or Clear Anytime</div>
+              <div class="muted" style="font-size:0.65rem;">Edit or Clear Anytime</div>
             </div>
             <button class="wa-sheet-close" onclick="closeSheets()">&#10005;</button>
           </div>
@@ -939,7 +939,7 @@
                 </select>
               </div>
               <div class="field">
-                <label>Mobile (Masked DPDP)</label>
+                <label>Mobile (Masked)</label>
                 <input id="profPhone" type="text" value="" placeholder="Optional: 98XXXXXX12" />
               </div>
             </div>
@@ -1214,7 +1214,7 @@
       appendUserMsg(botLang === "hi" ? "मेरा डेटा दिखाओ (My Data)" : "Show My Data / Profile");
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>&#128100; ${botLang === "hi" ? "मेरा यात्री डेटा (DPDP 2023)" : "My Passenger Data (DPDP 2023)"}</span><span class="pill pill-blue">Editable</span>`,
+          head: `<span>&#128100; ${botLang === "hi" ? "मेरा यात्री डेटा" : "My Passenger Data"}</span><span class="pill pill-blue">Editable</span>`,
           html: curName
             ? `<div class="wa-prod-card" style="display:block;">
                 <strong>Name:</strong> ${escapeHtml(curName)}<br/>
@@ -1267,7 +1267,7 @@
       appendUserMsg("DELETE MY DATA");
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>&#128465; Personal Data Cleared</span><span class="pill pill-amber">DPDP 2023</span>`,
+          head: `<span>&#128465; Personal Data Cleared</span><span class="pill pill-amber">Deleted</span>`,
           html: `Aapki saari saved personal details (Name, Mobile, Yatra Reg) delete kar di gayi hain.`,
           buttons: [
             { label: "&#9998; Add Fresh Details", onclick: "openEditProfileFlow()" }
@@ -1534,7 +1534,7 @@
           html: `Forward this safe link to your family on WhatsApp:<br/><br/>
             <div class="wa-prod-card" style="display:block;">
               <strong style="color:#53bdeb;">apnibus.uk/live/${bus.busNo.replace(/-/g,"")}/${tId}</strong>
-              <div class="muted" style="color:#cbd5e1;margin-top:3px;">Bus <strong>${bus.busNo}</strong> &bull; Seat #${seatNum} &bull; Near <strong>${stop.name}</strong> (${bus.speedKmh} km/h).<br/>Link auto-expires upon arrival (DPDP 2023 masked).</div>
+              <div class="muted" style="color:#cbd5e1;margin-top:3px;">Bus <strong>${bus.busNo}</strong> &bull; Seat #${seatNum} &bull; Near <strong>${stop.name}</strong> (${bus.speedKmh} km/h).<br/>Sample tracking link for the demo.</div>
             </div>`,
           buttons: [
             { label: "&#128680; Trigger Silent SOS", onclick: "triggerPassengerSOS()" }
@@ -1917,10 +1917,10 @@
 
       let pinned = "";
       if (state.disasterMode.active) {
-        pinned += `<div class="wa-pinned-alert"><span>&#9888; SDMA DISASTER MODE: Buses diverted for Rescue Duty.</span></div>`;
+        pinned += `<div class="wa-pinned-alert"><span>&#9888; [DEMO] SDMA DISASTER MODE: Buses diverted for Rescue Duty.</span></div>`;
       }
       if (state.electionMode.active) {
-        pinned += `<div class="wa-pinned-alert amber"><span>&#9888; DM/SSP ALERT: ${state.electionMode.busesRequisitioned} buses on Election/Kumbh Duty.</span></div>`;
+        pinned += `<div class="wa-pinned-alert amber"><span>&#9888; [DEMO] DM/SSP ALERT: ${state.electionMode.busesRequisitioned} buses on Election/Kumbh Duty.</span></div>`;
       }
       document.getElementById("pinnedAlerts").innerHTML = pinned;
 
@@ -1930,7 +1930,7 @@
         seenAlertIds.add(w.id);
         const isEmergency = w.text.includes("SDMA") || w.text.includes("DM/SSP");
         appendBotMsg({
-          head: `<span>${isEmergency ? "&#128680; Official Govt Broadcast" : "&#128652; Live Trip Update"}</span><span class="pill ${isEmergency ? "pill-red" : "pill-green"}">${w.time}</span>`,
+          head: `<span>${isEmergency ? "&#128680; Emergency Alert (Demo)" : "&#128652; Live Trip Update"}</span><span class="pill ${isEmergency ? "pill-red" : "pill-green"}">${w.time}</span>`,
           headClass: isEmergency ? "alert-head" : "",
           html: escapeHtml(w.text)
         });
