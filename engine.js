@@ -1210,9 +1210,17 @@
     }
   }
 
+  // GitHub Pages only serves files. There is no /api there, so cloud sync must stay off.
+  function hasNoServer(endpoint) {
+    return typeof window !== "undefined" &&
+      /\.github\.io$/.test(window.location.hostname) &&
+      !/^https?:/.test(endpoint || "/api");
+  }
+
   function getCloudConfig() {
     try {
-      return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || "null");
+      const cfg = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || "null");
+      return cfg && hasNoServer(cfg.endpoint) ? null : cfg;
     } catch (e) {
       return null;
     }
@@ -1248,7 +1256,7 @@
 
   /** Configure an optional serverless endpoint (e.g. Vercel /api) for real multi-device sync. */
   function configureCloudSync(cfg) {
-    if (!cfg || !cfg.endpoint || cfg.enabled === false) {
+    if (!cfg || !cfg.endpoint || cfg.enabled === false || hasNoServer(cfg.endpoint)) {
       try { localStorage.removeItem(CLOUD_CFG_KEY); } catch (e) {}
       stopCloudSyncLoop();
       emitCloudStatus();
@@ -1303,6 +1311,13 @@
   if (typeof window !== "undefined") {
     window.addEventListener("apnibus:cloud", updateNavCloudButton);
     window.addEventListener("DOMContentLoaded", updateNavCloudButton);
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!hasNoServer()) return;
+      ["btnNavCloud", "btnCloudToggle", "btnDepotCloud"].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.style.display = "none";
+      });
+    });
   }
 
   function getCloudStatus() {
@@ -1530,8 +1545,7 @@
       }
     }
     if (isHttpOrigin()) {
-      // GitHub Pages has no backend, so asking it for /api/health only logs a 404.
-      if (!/\.github\.io$/.test(window.location.hostname)) checkCloudHealth().catch(() => {});
+      if (!hasNoServer()) checkCloudHealth().catch(() => {});
       const existingCfg = getCloudConfig();
       if (existingCfg && existingCfg.enabled) startCloudSyncLoop();
     }
