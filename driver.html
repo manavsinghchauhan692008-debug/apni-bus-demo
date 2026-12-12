@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#075e54" />
   <title>Driver Mobile App — Apni Bus Uttarakhand</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23075e54'/%3E%3Crect x='24' y='30' width='80' height='64' rx='14' fill='%2310b981'/%3E%3Crect x='34' y='40' width='60' height='26' rx='6' fill='%2307141f'/%3E%3Ccircle cx='42' cy='98' r='9' fill='%23f59e0b'/%3E%3Ccircle cx='86' cy='98' r='9' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="styles.css" />
   <style>
@@ -101,7 +102,7 @@
       <div class="app-body">
         <div id="driverBanners"></div>
 
-        <!-- SCREEN 1: DRIVE + AI SAFAI GATE + COMPULSORY HALTS -->
+        <!-- SCREEN 1: DRIVE + SAFAI CHECK + COMPULSORY HALTS -->
         <section id="scr-drive" class="screen active">
           <!-- Paid-Passenger 2-Min Hold Door Banner -->
           <div id="driverHoldBanner" class="banner banner-amber" style="display:none;"></div>
@@ -161,7 +162,7 @@
               </svg>
             </div>
             <div class="kpi-tile">
-              <div class="lbl">AI Safai Gate</div>
+              <div class="lbl">Safai Check</div>
               <div id="kpiSafai" class="val" style="color:var(--amber);">LOCKED</div>
               <div class="sub">Swachh Bharat Check</div>
             </div>
@@ -169,7 +170,7 @@
 
           <div class="m-card">
             <div class="m-card-head">
-              <div class="m-card-title">AI Bus Safai Selfie Gate</div>
+              <div class="m-card-title">Bus Safai Check (simulated)</div>
               <span id="safaiBadge" class="pill pill-amber">Required</span>
             </div>
             <div id="safaiFeedback" class="safai-cam viewfinder">
@@ -311,9 +312,9 @@
       const res = ApniBus.runAISafaiCheck(isClean);
       ApniBus.playTone(res.ok ? "chime" : "alert");
       document.getElementById("safaiFeedback").innerHTML = res.ok
-        ? `<span style="color:var(--emerald);font-weight:800;">&#9989; AI Clean (${res.score}%) &mdash; Trip Unlocked</span><span class="pill pill-green">${res.score}%</span>`
-        : `<span style="color:var(--red);font-weight:800;">&#10060; AI Rejected (${res.score}%) &mdash; Re-clean cabin</span><span class="pill pill-red">${res.score}%</span>`;
-      showToast(res.ok ? `AI Safai Passed (${res.score}%)` : `AI Safai Failed (${res.score}%)`, res.ok ? "" : "error");
+        ? `<span style="color:var(--emerald);font-weight:800;">&#9989; Clean (${res.score}%) &mdash; Trip Unlocked</span><span class="pill pill-green">${res.score}%</span>`
+        : `<span style="color:var(--red);font-weight:800;">&#10060; Not clean (${res.score}%) &mdash; Re-clean cabin</span><span class="pill pill-red">${res.score}%</span>`;
+      showToast(res.ok ? `Safai Check Passed (${res.score}%)` : `Safai Check Failed (${res.score}%)`, res.ok ? "" : "error");
       renderAll();
     }
 

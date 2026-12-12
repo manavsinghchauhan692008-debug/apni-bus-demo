@@ -696,7 +696,7 @@
     return { ok: true };
   }
 
-  // 5. Swachh Bharat AI Bus Safai Selfie Algorithm
+  // 5. Bus Safai check (simulated: the score comes from the demo button, not from a photo)
   function runAISafaiCheck(isCleanSample) {
     const state = loadState();
     const bus = getActiveBus(state);
@@ -1530,7 +1530,8 @@
       }
     }
     if (isHttpOrigin()) {
-      checkCloudHealth().catch(() => {});
+      // GitHub Pages has no backend, so asking it for /api/health only logs a 404.
+      if (!/\.github\.io$/.test(window.location.hostname)) checkCloudHealth().catch(() => {});
       const existingCfg = getCloudConfig();
       if (existingCfg && existingCfg.enabled) startCloudSyncLoop();
     }

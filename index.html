@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#075e54" />
   <title>Apni Bus Uttarakhand — WhatsApp Bot &amp; 3-Role Live Suite</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23075e54'/%3E%3Crect x='24' y='30' width='80' height='64' rx='14' fill='%2310b981'/%3E%3Crect x='34' y='40' width='60' height='26' rx='6' fill='%2307141f'/%3E%3Ccircle cx='42' cy='98' r='9' fill='%23f59e0b'/%3E%3Ccircle cx='86' cy='98' r='9' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -85,7 +86,7 @@
     </div>
     <div class="pitch-step" onclick="setStageView('phones'); focusPhone(1);" title="Focus Driver Cockpit">
       <div class="pitch-num">3</div>
-      <div><strong>Driver Safai &amp; Dead-Zone</strong><div class="muted" style="font-size:0.65rem;">AI Safai Gate &rarr; Move Bus to Motichur 14 km</div></div>
+      <div><strong>Driver Safai &amp; Dead-Zone</strong><div class="muted" style="font-size:0.65rem;">Safai Check &rarr; Move Bus to Motichur 14 km</div></div>
     </div>
     <div class="pitch-step" onclick="setStageView('depot');" title="Focus Haridwar Depot">
       <div class="pitch-num">4</div>
@@ -348,7 +349,7 @@
           ApniBus.runAISafaiCheck(true);
           ApniBus.bookPassengerTicket({ passenger: "Anjali Rawat", gender: "Female", seatNum: 1, from: "HDW", to: "RSK", mode: "UPI" });
           spotlightFrame("pax");
-          txt.innerHTML = "<strong>Step 1/5 (Passenger):</strong> Anjali booked Pink Seat #1 (₹50 UPI) in WhatsApp &rarr; Driver AI Safai Passed &amp; Depot KPI updated live!";
+          txt.innerHTML = "<strong>Step 1/5 (Passenger):</strong> Anjali booked Pink Seat #1 (₹50 UPI) in WhatsApp &rarr; Driver Safai Check Passed &amp; Depot KPI updated live!";
         }],
         [3600, () => {
           demoStepDeadZone();
