@@ -1,4 +1,4 @@
-const CACHE_NAME = "apni-bus-uk-v3";
+const CACHE_NAME = "apni-bus-uk-v4";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -21,7 +21,8 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      // Both demos share one site address, so only remove this demo's own old files
+      Promise.all(keys.filter((k) => k.startsWith("apni-bus-uk-") && k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -42,6 +43,7 @@ self.addEventListener("fetch", (event) => {
         }
         return resp;
       })
-      .catch(() => caches.match(event.request))
+      // The phone screens open as passenger.html?embed=1, but are saved as passenger.html
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });
