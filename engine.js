@@ -97,7 +97,7 @@
     return Math.max(25, Math.round(dist * 2.1));
   }
 
-  // Haversine distance in km (PostGIS-equivalent geodesic calculation)
+  // Haversine distance in km
   function haversineKm(lat1, lon1, lat2, lon2) {
     const R = 6371;
     const toRad = d => (d * Math.PI) / 180;
@@ -107,7 +107,7 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  // Dynamic Hill-Gradient ETA Algorithm (OSRM / Link-Updater style)
+  // ETA from the distance left and the speed, with extra time on slow stretches
   function calculateDynamicETA(currentKm, targetKm, currentSpeedKmh, isHillZone) {
     const remKm = Math.max(0, targetKm - currentKm);
     if (remKm === 0) return { remKm: 0, etaMin: 0 };
@@ -130,7 +130,7 @@
     };
   }
 
-  // Deterministic pseudo-QR SVG generator (works 100% offline)
+  // Draws a QR-like picture for the demo. It is not a real QR code and cannot be scanned.
   function renderQRSVG(payload, size = 128) {
     let hash = 2166136261;
     for (let i = 0; i < payload.length; i++) {
@@ -417,7 +417,7 @@
   function saveState(state, reason = "update") {
     state.updatedAt = Date.now();
     lastKnownUpdatedAt = state.updatedAt;
-    // Clean expired 5-min Redis seat holds
+    // Free seats whose 5-minute hold has ended
     const now = Date.now();
     state.seats.forEach(s => {
       if (s.status === "held" && s.holdUntil && s.holdUntil < now) {
@@ -548,7 +548,7 @@
     }
   }
 
-  // 1. Pink-Seat Auto-Lock + 5-Minute Redis Hold Lock Algorithm
+  // 1. Pink-Seat Auto-Lock + 5-Minute Seat Hold
   function holdSeat(seatNum, gender) {
     const state = loadState();
     const seat = state.seats.find(s => s.num === seatNum);
@@ -568,7 +568,7 @@
       }
     });
     seat.status = "held";
-    seat.holdUntil = Date.now() + 5 * 60 * 1000; // 5-min Redis TTL lock
+    seat.holdUntil = Date.now() + 5 * 60 * 1000; // hold for 5 minutes
     saveState(state, "seat_hold");
     return { ok: true, msg: `Seat #${seatNum} aapke liye 5 minute hold hai — is beech UPI payment poora karein.` };
   }

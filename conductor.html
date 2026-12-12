@@ -397,7 +397,7 @@
 
     function testFakeQR() {
       ApniBus.playTone("alert");
-      showToast("FAKE / DUPLICATE QR BLOCKED! Screenshot already boarded (Signed QR mismatch).", "error");
+      showToast("Simulated: a fake or already used QR would be blocked here.", "error");
     }
 
     function verifyTicket(id) {
@@ -687,7 +687,7 @@
       if (ch.settled) {
         document.getElementById("cashQRContainer").innerHTML = `<div class="banner banner-green"><span>CASH RECEIVED: ₹${(ch.cashCollected || 0).toLocaleString("en-IN")} (${ch.receiptId})</span></div>`;
       } else if (ch.qrGenerated) {
-        document.getElementById("cashQRContainer").innerHTML = `<div class="qr-card">${ApniBus.renderQRSVG(ch.qrToken, 124)}<div class="mono" style="font-size:0.62rem;font-weight:800;margin-top:4px;">${ch.qrToken}</div></div>`;
+        document.getElementById("cashQRContainer").innerHTML = `<div class="qr-card">${ApniBus.renderQRSVG(ch.qrToken, 124)}<div style="font-size:0.64rem;font-weight:800;margin-top:4px;">Demo QR</div><div class="mono" style="font-size:0.62rem;font-weight:800;margin-top:4px;">${ch.qrToken}</div></div>`;
       } else {
         document.getElementById("cashQRContainer").innerHTML = `<p class="muted">Generate QR and show to Depot Cashier for 100% transparent digital receipt.</p>`;
       }

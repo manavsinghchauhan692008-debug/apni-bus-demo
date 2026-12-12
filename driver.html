@@ -527,7 +527,7 @@
         : `<div class="muted">Sensors normal. No alerts triggered.</div>`;
 
       const d = bus.rtoDocs;
-      document.getElementById("rtoQRBox").innerHTML = ApniBus.renderQRSVG(`DIGILOCKER|${bus.busNo}|OK`, 108) + `<div style="font-size:0.64rem;font-weight:800;margin-top:4px;">${bus.busNo}</div>`;
+      document.getElementById("rtoQRBox").innerHTML = ApniBus.renderQRSVG(`DIGILOCKER|${bus.busNo}|OK`, 108) + `<div style="font-size:0.64rem;font-weight:800;margin-top:4px;">Demo QR &middot; ${bus.busNo}</div>`;
       document.getElementById("rtoDocsList").innerHTML = `
         <div class="list-item row-between"><span><strong>RC</strong> (Till ${d.rc.expiry})</span><span class="pill pill-green">Verified</span></div>
         <div class="list-item row-between"><span><strong>Hill Fitness</strong> (Till ${d.fitness.expiry})</span><span class="pill pill-green">Valid</span></div>
