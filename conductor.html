@@ -368,7 +368,7 @@
       const res = ApniBus.toggleNetworkMode(next);
       ApniBus.playTone("beep");
       if (next && res.syncedCount > 0) showToast(`Network Back! ${res.syncedCount} offline records synced to Depot & SDRF.`);
-      else showToast(next ? "ETM Online" : "Offline Mode: Tickets queued to SQLite Mesh", next ? "" : "amber");
+      else showToast(next ? "ETM Online" : "Offline Mode: Tickets saved on phone", next ? "" : "amber");
       renderAll();
     }
 
