@@ -5,6 +5,10 @@
 > **Portfolio:** [manavsinghchauhan692008-debug.github.io](https://manavsinghchauhan692008-debug.github.io/)  
 > **Route:** Haridwar ISBT → Bhupatwala → Motichur / Raiwala (no-network forest zone) → Nepali Farm → Rishikesh (24 km)
 
+[![Apni Bus demo showing the passenger, driver and conductor screens side by side](screenshot.jpg)](https://manavsinghchauhan692008-debug.github.io/apni-bus-demo/)
+
+*Click the picture to open the live demo.*
+
 ## What it is
 A browser prototype for booking, ticketing and tracking buses on the Haridwar–Rishikesh route. It goes with a proposal for an 8-week, 5-bus pilot for Uttarakhand Transport Corporation (UTC), submitted to the Amrita Student Accelerator Program (ASAP).
 
