@@ -65,7 +65,7 @@
   // Curated Underrated & Hidden Gems Along the Haridwar -> Rishikesh Pilot Route
   const UNDERRATED_PLACES = [
     { name: "Sapt Rishi Ashram & Sapt Sarovar", nearStop: "Bhupatwala", dist: "1 km", vibe: "Quiet ghats where tradition says the Ganga split into seven streams — far from Har Ki Pauri crowds." },
-    { name: "Chilla Range · Rajaji National Park", nearStop: "Motichur / Raiwala", dist: "7 km", vibe: "Elephant corridor, jungle safari (Nov–June) and calm Ganga canal views." },
+    { name: "Chilla Range, Rajaji National Park", nearStop: "Motichur / Raiwala", dist: "7 km", vibe: "Elephant corridor, jungle safari (Nov–June) and calm Ganga canal views." },
     { name: "Chaurasi Kutia (Beatles Ashram)", nearStop: "Rishikesh", dist: "4 km", vibe: "Historic meditation domes at the Rajaji forest edge, made famous by the Beatles in 1968." },
     { name: "Neer Garh Waterfall", nearStop: "Rishikesh", dist: "7 km", vibe: "Short hill walk to natural pools — best in the morning." },
     { name: "Vashishta Gufa & Phool Chatti Beach", nearStop: "Beyond Rishikesh (outside the pilot route)", dist: "22 km from Rishikesh", vibe: "Serene ancient meditation cave & peaceful white-sand Ganga bank." }
@@ -74,14 +74,21 @@
 
   // Interstate Destinations (Outside UK Intrastate Pilot — Honest Handoff Lookup)
   const INTERSTATE_DESTINATIONS = {
-    varanasi: { city: "Varanasi (Banaras)", state: "UP", hub: "Bareilly / Moradabad / Delhi ISBT", bay: "Haridwar ISBT Interstate Bay 1", note: "No direct intrastate pilot bus. Leg 1: UTC to Bareilly/Delhi ISBT → Leg 2: UPSRTC / ONDC Mobility." },
-    banaras:  { city: "Varanasi (Banaras)", state: "UP", hub: "Bareilly / Moradabad / Delhi ISBT", bay: "Haridwar ISBT Interstate Bay 1", note: "No direct intrastate pilot bus. Leg 1: UTC to Bareilly/Delhi ISBT → Leg 2: UPSRTC / ONDC Mobility." },
-    kashi:    { city: "Varanasi (Banaras)", state: "UP", hub: "Bareilly / Moradabad / Delhi ISBT", bay: "Haridwar ISBT Interstate Bay 1", note: "No direct intrastate pilot bus. Leg 1: UTC to Bareilly/Delhi ISBT → Leg 2: UPSRTC / ONDC Mobility." },
+    varanasi: { city: "Varanasi (Banaras)", state: "UP", hub: "Bareilly / Moradabad / Delhi ISBT", bay: "Haridwar ISBT Interstate Bay 1", note: "No direct intrastate pilot bus. Leg 1: UTC to Bareilly/Delhi ISBT, then leg 2: UPSRTC / ONDC Mobility." },
+    banaras:  { city: "Varanasi (Banaras)", state: "UP", hub: "Bareilly / Moradabad / Delhi ISBT", bay: "Haridwar ISBT Interstate Bay 1", note: "No direct intrastate pilot bus. Leg 1: UTC to Bareilly/Delhi ISBT, then leg 2: UPSRTC / ONDC Mobility." },
+    kashi:    { city: "Varanasi (Banaras)", state: "UP", hub: "Bareilly / Moradabad / Delhi ISBT", bay: "Haridwar ISBT Interstate Bay 1", note: "No direct intrastate pilot bus. Leg 1: UTC to Bareilly/Delhi ISBT, then leg 2: UPSRTC / ONDC Mobility." },
     delhi:    { city: "Delhi ISBT (Anand Vihar / Kashmere Gate)", state: "DL", hub: "Direct UTC Interstate Permit Corridor (Phase-2)", bay: "Haridwar ISBT Interstate Bay 2", note: "Reciprocal UK–UP–DL interstate tariff & toll applies. Available on official UTC Interstate counter/portal." },
     lucknow:  { city: "Lucknow (Alambagh / Kaiserbagh)", state: "UP", hub: "Bareilly / Moradabad Junction", bay: "Haridwar ISBT Interstate Bay 1", note: "Interstate UK–UP reciprocal permit route. Book via UTC Interstate counter or Phase-2 ONDC handoff." },
     bareilly: { city: "Bareilly", state: "UP", hub: "Najibabad / Moradabad Border", bay: "Haridwar ISBT Interstate Bay 1", note: "Interstate UK–UP border route. Check UTC Interstate Bay 1 at Haridwar ISBT." },
     chandigarh: { city: "Chandigarh ISBT-43", state: "CH", hub: "Roorkee / Saharanpur / Ambala", bay: "Haridwar ISBT Interstate Bay 3", note: "Interstate UK–UP–HR–CH reciprocal permit corridor. Book via UTC Interstate counter/portal." }
   };
+
+  // Turns a saved status such as ON_ROUTE into words for the screen
+  function statusText(v) {
+    if (v === "DEPOT_IDLE") return "At depot";
+    const t = String(v || "").replace(/_/g, " ").toLowerCase();
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
 
   // Strip characters that could inject HTML when user-typed text is shown on the other screens
   function clean(v, max = 160) {
@@ -178,7 +185,6 @@
     return {
       updatedAt: Date.now(),
       phase2Mode: false,
-      theme: "dark",
       activeBusIndex: 0,
       physicalPasses: [],
       luggageTickets: [],
@@ -193,7 +199,7 @@
       fleet: [
         {
           busNo: "UK-08-PA-1234",
-          route: "Haridwar → Rishikesh",
+          route: "Haridwar to Rishikesh",
           driver: "Rajendra Negi",
           conductor: "Mahesh Joshi",
           currentStopIndex: 1, // Bhupatwala
@@ -216,7 +222,7 @@
         },
         {
           busNo: "UK-07-PA-4590",
-          route: "Haridwar → Rishikesh",
+          route: "Haridwar to Rishikesh",
           driver: "Suresh Panwar",
           conductor: "Deepak Nautiyal",
           currentStopIndex: 3,
@@ -285,7 +291,7 @@
         },
         {
           busNo: "UK-08-PA-9102",
-          route: "Haridwar → Rishikesh",
+          route: "Haridwar to Rishikesh",
           driver: "Dinesh Kandari",
           conductor: "Ramesh Dobhal",
           currentStopIndex: 2,
@@ -371,8 +377,8 @@
       ],
       offlineMeshQueue: [],
       dutyRoster: [
-        { crew: "Rajendra Negi (Driver)", tomorrowBus: "UK-08-PA-1234", route: "Haridwar → Rishikesh", shift: "06:00 AM", status: "ASSIGNED" },
-        { crew: "Mahesh Joshi (Conductor)", tomorrowBus: "UK-08-PA-1234", route: "Haridwar → Rishikesh", shift: "06:00 AM", status: "ASSIGNED" }
+        { crew: "Rajendra Negi (Driver)", tomorrowBus: "UK-08-PA-1234", route: "Haridwar to Rishikesh", shift: "06:00 AM", status: "ASSIGNED" },
+        { crew: "Mahesh Joshi (Conductor)", tomorrowBus: "UK-08-PA-1234", route: "Haridwar to Rishikesh", shift: "06:00 AM", status: "ASSIGNED" }
       ],
       leaveRequests: [],
       disasterMode: {
@@ -389,7 +395,7 @@
         activatedAt: null
       },
       whatsappAlerts: [
-        { id: "WA-1", time: "06:30 AM", text: "Apni Bus UK-08-PA-1234 Haridwar ISBT se Rishikesh ke liye nikal chuki hai. Live ETA: 12 min." }
+        { id: "WA-1", time: "06:30 AM", text: "Apni Bus UK-08-PA-1234 Haridwar ISBT se Rishikesh ke liye nikal chuki hai. Agla stop 12 minute mein." }
       ],
       totalPassengerKm: 48200 // Across Haridwar depot today for Carbon Credit Treasury
     };
@@ -442,13 +448,6 @@
     state.phase2Mode = typeof forceVal === "boolean" ? forceVal : !state.phase2Mode;
     saveState(state, "phase2_toggle");
     return state.phase2Mode;
-  }
-
-  function toggleTheme(forceTheme) {
-    const state = loadState();
-    state.theme = forceTheme || (state.theme === "light" ? "dark" : "light");
-    saveState(state, "theme_toggle");
-    return state.theme;
   }
 
   function getActiveBus(state) {
@@ -557,7 +556,7 @@
     if (seat.isPink && gender === "Male") {
       return {
         ok: false,
-        msg: "Pink-Seat Auto-Lock: Seat 1–4 sirf Mahilao aur Divyango ke liye reserve hain. Male passenger ko assign nahi ho sakti."
+        msg: "Seat 1 se 4 mahilao aur divyang yatriyon ke liye reserve hain. Koi aur seat chunein."
       };
     }
     // Release any previous holds from this flow
@@ -570,7 +569,7 @@
     seat.status = "held";
     seat.holdUntil = Date.now() + 5 * 60 * 1000; // hold for 5 minutes
     saveState(state, "seat_hold");
-    return { ok: true, msg: `Seat #${seatNum} aapke liye 5 minute hold hai — is beech UPI payment poora karein.` };
+    return { ok: true, msg: `Seat ${seatNum} aapke liye 5 minute hold hai.` };
   }
 
   // 2. Book Ticket + Char Dham Yatra e-Pass Sync + UPI Split + Carbon Update
@@ -579,13 +578,13 @@
     yatraReg = clean(yatraReg, 30);
     if (from === to) return { ok: false, msg: "From aur To stop alag-alag select karein." };
     if (!ROUTE_STOPS.some(s => s.id === to)) {
-      return { ok: false, msg: "Interstate Route Detected: Phase-1 pilot sirf Uttarakhand intrastate corridor par live hai. Interstate Handoff dekhein." };
+      return { ok: false, msg: "Yeh demo sirf Haridwar–Rishikesh route ke liye hai." };
     }
     const state = loadState();
     const seat = state.seats.find(s => s.num === Number(seatNum));
     if (!seat || seat.status === "booked") return { ok: false, msg: "Seat available nahi hai." };
     if (seat.isPink && gender === "Male") {
-      return { ok: false, msg: "Pink-Seat Auto-Lock violated! Seat 1–4 Male ke liye blocked hain." };
+      return { ok: false, msg: "Seat 1 se 4 mahilao aur divyang yatriyon ke liye reserve hain. Koi aur seat chunein." };
     }
     const fare = calculateFare(from, to);
     const yatraVerified = Boolean(yatraReg && yatraReg.trim().length >= 5);
@@ -630,7 +629,7 @@
     state.whatsappAlerts.unshift({
       id: "WA-" + Date.now(),
       time: nowTime(),
-      text: `Ticket Confirmed (${ticketId}): ${passenger}, Seat #${seat.num} (${from}→${to}), ₹${fare} via ${ticket.mode}.${yatraVerified ? " Char Dham Yatra e-Pass Verified!" : ""}`
+      text: `Ticket ${ticketId} confirm ho gaya: ${passenger}, seat ${seat.num}, ${from} se ${to}, ₹${fare} (${ticket.mode}).${yatraVerified ? " Char Dham Yatra number jud gaya hai." : ""}`
     });
 
     saveState(state, "ticket_booked");
@@ -722,7 +721,7 @@
     if (suddenDropCrash || deadZoneTimeout) {
       bus.status = "CRASH_ALERT";
       const reason = suddenDropCrash
-        ? `Sudden deceleration (${speedBefore}→${speedAfter} km/h, ${gForce}G, Tilt ${tiltDeg}°)`
+        ? `Sudden deceleration (${speedBefore} to ${speedAfter} km/h, ${gForce}G, Tilt ${tiltDeg}°)`
         : `No-Network Zone stationary > ${deadZoneMinutes} min`;
       const sms = `${bus.busNo} Last Location: near ${(ROUTE_STOPS[bus.currentStopIndex] || ROUTE_STOPS[0]).name} - Possible Accident (${reason})`;
       const alert = {
@@ -795,7 +794,7 @@
         id: "SQL-" + Date.now(),
         clientTxId: ticket.clientTxId,
         type: "OFFLINE_TICKET",
-        detail: `${ticketId} | ${ticket.passenger} (${from}→${to}) ₹${fare} [${paymentMode}]`,
+        detail: `${ticketId}, ${ticket.passenger}, ${from} to ${to}, ₹${fare} ${paymentMode}`,
         time: nowTime(),
         synced: false
       });
@@ -823,7 +822,7 @@
               id: "MESH-" + Math.floor(100 + Math.random() * 900),
               busNo: bus.busNo,
               time: nowTime(),
-              reason: "Pahadi Data-Dak-Ghar Offline Mesh Upload",
+              reason: "Village SOS, sent after network came back",
               smsPayload: item.detail,
               dispatchedTo: "SDRF Control Room (Auto-Uploaded at Network Zone)",
               resolved: false
@@ -864,7 +863,7 @@
         id: entry.id,
         busNo: bus.busNo,
         time: nowTime(),
-        reason: "Pahadi Data-Dak-Ghar Direct SOS",
+        reason: "Village SOS",
         smsPayload: entry.detail,
         dispatchedTo: "SDRF Control Room",
         resolved: false
@@ -963,7 +962,7 @@
     state.whatsappAlerts.unshift({
       id: "WA-" + Date.now(),
       time: nowTime(),
-      text: `[DEMO] DM/SSP Alert: ${assigned} UKSRTC buses Election/Kumbh Police Duty (${destination}) par deploy ki gayi hain. Kripya alternate schedule check karein.`
+      text: `[DEMO] DM/SSP notice: ${assigned} buses police duty (${destination}) par bheji gayi hain. Kripya doosra time check karein.`
     });
     saveState(state, "election_mode");
     return { ok: true, assigned };
@@ -989,7 +988,7 @@
       state.whatsappAlerts.unshift({
         id: "WA-" + Date.now(),
         time: nowTime(),
-        text: `[DEMO] SDMA DISASTER ALERT: ${state.disasterMode.zone} me aapda ke karan regular trips cancel/divert kar di gayi hain. Buses Rescue Mode me SDRF ke saath hain.`
+        text: `[DEMO] SDMA alert: ${state.disasterMode.zone}. Aaj ki regular trips cancel hain, buses rescue ke kaam mein lagi hain.`
       });
     }
     saveState(state, "disaster_mode");
@@ -1112,8 +1111,8 @@
       id: "BD-" + String(Date.now()).slice(-4),
       busNo: bus.busNo,
       type: "BREAKDOWN",
-      reason: `Breakdown Shift (${cleanReason}) near ${stop.name}`,
-      smsPayload: `BREAKDOWN TRANSFER | ${bus.busNo} (${bus.currentKm} km, ${stop.name}) -> Backup Bus UK-07-PA-4590 dispatched; tickets honored.`,
+      reason: `Breakdown (${cleanReason}) near ${stop.name}`,
+      smsPayload: `Breakdown: ${bus.busNo} at ${bus.currentKm} km, ${stop.name}. Backup bus UK-07-PA-4590 sent. Tickets stay valid.`,
       dispatchedTo: "Haridwar Depot Control + Backup Bus UK-07-PA-4590",
       time: nowTime(),
       resolved: false
@@ -1122,7 +1121,7 @@
     state.whatsappAlerts.unshift({
       id: "WA-" + Date.now(),
       time: nowTime(),
-      text: "Bus " + bus.busNo + " breakdown (" + cleanReason + "). Backup bus UK-07-PA-4590 dispatched; existing tickets valid."
+      text: "Bus " + bus.busNo + " kharab ho gayi hai. Doosri bus UK-07-PA-4590 aa rahi hai. Aapka ticket usmein bhi chalega."
     });
     saveState(state, "breakdown_shift");
     return true;
@@ -1243,8 +1242,8 @@
           id: "SPD-" + Math.floor(100 + Math.random() * 900),
           busNo: bus.busNo,
           time: nowTime(),
-          reason: `Hill Overspeed Violation (${bus.speedKmh} km/h > 50 km/h limit)`,
-          smsPayload: `OVERSPEED: ${bus.busNo} (${bus.driver}) @ ${bus.speedKmh} km/h near ${stop.name}`,
+          reason: `Over the 50 km/h limit (${bus.speedKmh} km/h)`,
+          smsPayload: `${bus.busNo}, ${bus.driver}, ${bus.speedKmh} km/h near ${stop.name}`,
           dispatchedTo: "Haridwar Depot Safety Console",
           resolved: false
         });
@@ -1570,13 +1569,13 @@
     loadState,
     saveState,
     togglePhase2Mode,
-    toggleTheme,
     getActiveBus,
     setActiveBus,
     playTone,
     resetState,
     nowTime,
     clean,
+    statusText,
     calculateFare,
     haversineKm,
     calculateDynamicETA,

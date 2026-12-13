@@ -1,9 +1,9 @@
-# Apni Bus Uttarakhand — Public Transit Prototype (Demo)
+# Apni Bus Uttarakhand, a bus ticketing prototype (demo)
 
 > **Solo project by:** Manav Singh Chauhan  
 > **Live demo:** [manavsinghchauhan692008-debug.github.io/apni-bus-demo](https://manavsinghchauhan692008-debug.github.io/apni-bus-demo/)  
 > **Portfolio:** [manavsinghchauhan692008-debug.github.io](https://manavsinghchauhan692008-debug.github.io/)  
-> **Route:** Haridwar ISBT → Bhupatwala → Motichur / Raiwala (no-network forest zone) → Nepali Farm → Rishikesh (24 km)
+> **Route:** Haridwar ISBT, Bhupatwala, Motichur / Raiwala (no-network forest zone), Nepali Farm, Rishikesh (24 km)
 
 [![Apni Bus demo showing the passenger, driver and conductor screens side by side](screenshot.jpg)](https://manavsinghchauhan692008-debug.github.io/apni-bus-demo/)
 

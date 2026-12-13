@@ -1,4 +1,4 @@
-const CACHE_NAME = "apni-bus-uk-v7";
+const CACHE_NAME = "apni-bus-uk-v8";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

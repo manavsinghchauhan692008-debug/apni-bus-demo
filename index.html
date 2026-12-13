@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#075e54" />
-  <title>Apni Bus Uttarakhand — WhatsApp Bot &amp; 3-Role Live Suite</title>
+  <meta name="theme-color" content="#ffffff" />
+  <title>Apni Bus Uttarakhand, bus booking prototype</title>
   <meta name="description" content="Bus booking and ticketing prototype on sample data, with passenger, driver, conductor and depot screens." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Apni Bus Uttarakhand — Bus Booking Prototype (Demo)" />
+  <meta property="og:title" content="Apni Bus Uttarakhand, bus booking prototype" />
   <meta property="og:description" content="Bus booking and ticketing prototype on sample data, with passenger, driver, conductor and depot screens." />
   <meta property="og:url" content="https://manavsinghchauhan692008-debug.github.io/apni-bus-demo/" />
   <meta property="og:image" content="https://manavsinghchauhan692008-debug.github.io/apni-bus-demo/og-preview.jpg" />
@@ -15,182 +15,114 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Apni Bus Uttarakhand demo with the passenger and conductor screens" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23075e54'/%3E%3Crect x='24' y='30' width='80' height='64' rx='14' fill='%2310b981'/%3E%3Crect x='34' y='40' width='60' height='26' rx='6' fill='%2307141f'/%3E%3Ccircle cx='42' cy='98' r='9' fill='%23f59e0b'/%3E%3Ccircle cx='86' cy='98' r='9' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='22' fill='%231a4fc4'/%3E%3Cpath d='M28 34h72v58H28z' fill='%23fff'/%3E%3Cpath d='M38 44h52v22H38z' fill='%231a4fc4'/%3E%3Ccircle cx='44' cy='94' r='9' fill='%23fff'/%3E%3Ccircle cx='84' cy='94' r='9' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="page">
   <header class="stage-bar">
     <div class="stage-brand">
-      <span class="pill pill-green">PILOT PROTOTYPE</span>
-      <span>Apni Bus Live Suite</span>
+      <strong>Apni Bus Uttarakhand</strong>
+      <span>Prototype with sample data</span>
     </div>
     <nav class="stage-nav">
-      <a class="stage-pill" href="https://manavsinghchauhan692008-debug.github.io/#projects">&larr; Portfolio</a>
-      <a class="stage-pill active" href="index.html">Live 4-Screen</a>
-      <a class="stage-pill" href="passenger.html" target="_blank">WhatsApp</a>
+      <a class="stage-pill" href="passenger.html" target="_blank">Passenger</a>
       <a class="stage-pill" href="driver.html" target="_blank">Driver</a>
       <a class="stage-pill" href="conductor.html" target="_blank">Conductor</a>
       <a class="stage-pill" href="depot.html" target="_blank">Depot</a>
-      <a class="stage-pill" href="https://github.com/manavsinghchauhan692008-debug/apni-bus-demo#readme" target="_blank">&#128196; Architecture</a>
-      <div class="view-switcher" title="Switch Stage Layout">
-        <button id="vw-4up" class="view-btn" onclick="setStageView('4up')">4-Up</button>
-        <button id="vw-all" class="view-btn active" onclick="setStageView('all')">Stack</button>
-        <button id="vw-phones" class="view-btn" onclick="setStageView('phones')">Phones</button>
-        <button id="vw-depot" class="view-btn" onclick="setStageView('depot')">Depot</button>
-      </div>
-      <button id="btnPhaseToggle" class="btn btn-emerald btn-sm" onclick="onPhaseToggle()">Phase 1 MVP: ON</button>
-      <button id="btnCloudToggle" style="display:none" class="btn btn-ghost btn-sm" onclick="onCloudToggle()" title="Toggle Multi-Device Cloud Sync (/api/state)">&#9729; Cloud: Local</button>
-      <button id="btnThemeToggle" class="btn btn-ghost btn-sm" onclick="onThemeToggle()" title="Toggle Daylight / Dark Mode">&#9728; Day</button>
-      <button class="btn btn-ghost btn-sm" onclick="ApniBus.resetState(); location.reload();">Reset</button>
+      <a class="stage-pill" href="https://github.com/manavsinghchauhan692008-debug/apni-bus-demo#readme" target="_blank">Code</a>
+      <a class="stage-pill" href="https://manavsinghchauhan692008-debug.github.io/#projects">Portfolio</a>
     </nav>
   </header>
 
-  <!-- Live Sync Telemetry HUD -->
-  <section class="showcase-hero">
-    <div class="showcase-hud">
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-          <span class="pill pill-green" id="syncBadge">&#9679; REAL-TIME SYNC ACTIVE</span>
-          <span class="pill pill-blue" id="hudNetPill">5G ONLINE</span>
-          <select id="busSelector" onchange="onBusSwitch(this.value)" style="width:auto;padding:3px 8px;font-size:0.71rem;font-weight:700;border-radius:999px;">
-            <option value="UK-08-PA-1234">Bus: UK-08-PA-1234</option>
-            <option value="UK-07-PA-4590">Bus: UK-07-PA-4590</option>
-            <option value="UK-08-PA-9102">Bus: UK-08-PA-9102</option>
-          </select>
-        </div>
-        <h1 style="font-size:1.25rem;font-weight:900;letter-spacing:-0.2px;">Zero-App WhatsApp Yatri Bot + Crew &amp; Depot Command</h1>
-        <p class="muted" style="max-width:640px;">Kisi bhi phone me tap karein &mdash; seat booking, offline ETM, driver GPS, aur Depot Hisaab 4 screens par turant sync hote hain.</p>
+  <section class="intro">
+    <h1>One bus, four screens</h1>
+    <p>Passenger, driver, conductor and depot share the same data. Change something on one screen and the other three update.</p>
+
+    <div class="tools">
+      <button id="btnAutoDemo" class="btn" onclick="runAutoSyncDemo()">Play the 15-second demo</button>
+      <button class="btn btn-ghost" onclick="demoStepMove()">Move bus 4 km</button>
+      <button class="btn btn-ghost" onclick="demoStepDeadZone()">Lose network</button>
+      <button class="btn btn-ghost" onclick="demoStepNetworkBack()">Restore network</button>
+      <button class="btn btn-ghost" onclick="demoStepHoldDoor()">Hold the door</button>
+      <button class="btn btn-ghost" onclick="demoStepCashQR()">Make cash QR</button>
+      <button class="btn btn-ghost" onclick="ApniBus.resetState(); location.reload();">Reset</button>
+    </div>
+
+    <dl class="now-strip">
+      <div><dt>Bus</dt><dd>
+        <select id="busSelector" aria-label="Choose a bus" onchange="onBusSwitch(this.value)">
+          <option value="UK-08-PA-1234">UK-08-PA-1234</option>
+          <option value="UK-07-PA-4590">UK-07-PA-4590</option>
+          <option value="UK-08-PA-9102">UK-08-PA-9102</option>
+        </select>
+      </dd></div>
+      <div><dt>Last stop</dt><dd id="hudStop">Bhupatwala (8 km)</dd></div>
+      <div><dt>Network</dt><dd id="hudNetPill">Connected</dd></div>
+      <div><dt>Open seats</dt><dd id="hudSeats">17 of 20</dd></div>
+      <div><dt>Collected today</dt><dd id="hudRev">₹8,550 (₹42.8 per km)</dd></div>
+      <div><dt>Crowd</dt><dd id="hudCrowd">Half full</dd></div>
+    </dl>
+    <div class="log muted">
+      <span id="syncEventLog">Press any button on a screen below to see the others change.</span>
+      <span><span id="syncBadge">Last update</span> <span id="syncClock" class="tnum">--:--</span></span>
+    </div>
+
+    <div class="tools view-tools">
+      <span class="tools-label">Show</span>
+      <div class="view-switcher">
+        <button id="vw-all" class="view-btn active" onclick="setStageView('all')">Everything</button>
+        <button id="vw-phones" class="view-btn" onclick="setStageView('phones')">Phones</button>
+        <button id="vw-depot" class="view-btn" onclick="setStageView('depot')">Depot</button>
+        <button id="vw-4up" class="view-btn" onclick="setStageView('4up')">Side by side</button>
       </div>
-
-      <div class="hud-stats">
-        <div class="hud-chip">
-          <span class="hc-lbl">Active Bus</span>
-          <span class="hc-val" id="hudStop">Bhupatwala (8 km)</span>
-        </div>
-        <div class="hud-chip">
-          <span class="hc-lbl">Open Seats</span>
-          <span class="hc-val hc-green" id="hudSeats">17 / 20</span>
-        </div>
-        <div class="hud-chip">
-          <span class="hc-lbl">Day Rev &amp; EPKM</span>
-          <span class="hc-val hc-amber" id="hudRev">₹8,550 · ₹42.8/km</span>
-        </div>
-        <div class="hud-chip">
-          <span class="hc-lbl">Crowd Status</span>
-          <span class="hc-val hc-blue" id="hudCrowd">HALF</span>
-        </div>
-      </div>
+      <button id="btnPhaseToggle" class="btn btn-ghost btn-sm" onclick="onPhaseToggle()">Show Phase 2 ideas</button>
+      <button id="btnCloudToggle" style="display:none" class="btn btn-ghost btn-sm" onclick="onCloudToggle()">Cloud: Local</button>
     </div>
   </section>
 
-  <!-- Guided 4-Step Live Pitch Flow -->
-  <section class="pitch-steps">
-    <div class="pitch-step" onclick="setStageView('phones'); focusPhone(0);" title="Focus WhatsApp Bot">
-      <div class="pitch-num">1</div>
-      <div><strong>Yatri Books in WhatsApp</strong><div class="muted" style="font-size:0.65rem;">Tap Book Seat &rarr; Pink 1–4 Auto-Lock &rarr; QR</div></div>
-    </div>
-    <div class="pitch-step" onclick="setStageView('phones'); focusPhone(2);" title="Focus Conductor ETM">
-      <div class="pitch-num">2</div>
-      <div><strong>Conductor Scans &amp; Offline ETM</strong><div class="muted" style="font-size:0.65rem;">Scan QR / 4-digit PIN / Offline ticket queue</div></div>
-    </div>
-    <div class="pitch-step" onclick="setStageView('phones'); focusPhone(1);" title="Focus Driver Cockpit">
-      <div class="pitch-num">3</div>
-      <div><strong>Driver Safai &amp; Dead-Zone</strong><div class="muted" style="font-size:0.65rem;">Safai Check &rarr; Move Bus to Motichur 14 km</div></div>
-    </div>
-    <div class="pitch-step" onclick="setStageView('depot');" title="Focus Haridwar Depot">
-      <div class="pitch-num">4</div>
-      <div><strong>Depot Cashier &amp; EPKM</strong><div class="muted" style="font-size:0.65rem;">Verify Cash QR &rarr; 9 PM Recon &amp; CSV Export</div></div>
-    </div>
-  </section>
-
-  <!-- 1-Click Pitch Demo Scenarios -->
-  <section class="scenario-strip">
-    <span class="scenario-label">1-Click Scenarios:</span>
-    <button id="btnAutoDemo" class="btn btn-emerald btn-sm" style="border-radius:999px;padding:6px 13px;" onclick="runAutoSyncDemo()">&#9654; Auto-Play 15s Demo</button>
-    <button class="scenario-btn" onclick="demoStepMove()">&#128652; Move +4 km</button>
-    <button class="scenario-btn" onclick="demoStepDeadZone()">&#128225; Motichur Dead-Zone</button>
-    <button class="scenario-btn" onclick="demoStepHoldDoor()">&#9201; Hold Door 2m</button>
-    <button class="scenario-btn" onclick="demoStepCashQR()">&#128179; Cash QR</button>
-    <button class="scenario-btn" onclick="demoStepNetworkBack()">&#9989; Restore Sync</button>
-  </section>
-  <div id="autoDemoBanner" style="display:none;max-width:1360px;margin:10px auto 0;padding:0 16px;">
-    <div class="banner banner-green" style="margin-bottom:0;">
-      <span id="autoDemoTxt">Running live 4-screen sync demo...</span>
+  <div id="autoDemoBanner" class="demo-note" style="display:none;">
+    <div class="banner" aria-live="polite">
+      <span id="autoDemoTxt"></span>
       <button class="btn btn-ghost btn-sm" onclick="stopAutoSyncDemo()">Stop</button>
     </div>
   </div>
-  <div class="sync-feed-bar">
-    <div class="sync-feed-pill">
-      <span id="syncEventLog"><strong>&#128260; Live Sync Stream:</strong> Bus UK-08-PA-1234 ready &middot; Tap any phone or click <strong>4-Up</strong> to view all 4 interfaces side by side.</span>
-      <span class="muted mono" id="syncClock">--:--</span>
-    </div>
-  </div>
 
-  <div class="stage-grid-4up">
-  <!-- LIVE 3-PHONE SIDE-BY-SIDE STAGE -->
-  <section class="showcase-phones">
-    <div class="showcase-col">
-      <div class="row-between" style="width:364px;padding:0 4px;">
-        <span class="pill pill-green">1. PASSENGER WHATSAPP BOT</span>
-        <a class="muted" href="passenger.html" target="_blank">Full Screen &nearr;</a>
+  <main class="stage-grid-4up">
+    <section class="showcase-phones">
+      <div class="showcase-col">
+        <div class="screen-name"><h2>Passenger chat</h2><a href="passenger.html" target="_blank">Open alone</a></div>
+        <div class="showcase-frame"><iframe src="passenger.html?embed=1" title="Passenger chat"></iframe></div>
       </div>
-      <div class="showcase-frame glow-green">
-        <iframe src="passenger.html?embed=1" title="Passenger WhatsApp Chatbot"></iframe>
+      <div class="showcase-col">
+        <div class="screen-name"><h2>Driver screen</h2><a href="driver.html" target="_blank">Open alone</a></div>
+        <div class="showcase-frame"><iframe src="driver.html?embed=1" title="Driver screen"></iframe></div>
       </div>
-    </div>
+      <div class="showcase-col">
+        <div class="screen-name"><h2>Conductor screen</h2><a href="conductor.html" target="_blank">Open alone</a></div>
+        <div class="showcase-frame"><iframe src="conductor.html?embed=1" title="Conductor screen"></iframe></div>
+      </div>
+    </section>
 
-    <div class="showcase-col">
-      <div class="row-between" style="width:364px;padding:0 4px;">
-        <span class="pill pill-blue">2. DRIVER COCKPIT APP</span>
-        <a class="muted" href="driver.html" target="_blank">Full Screen &nearr;</a>
-      </div>
-      <div class="showcase-frame glow-blue">
-        <iframe src="driver.html?embed=1" title="Driver Mobile App"></iframe>
-      </div>
-    </div>
+    <section class="tablet-stage">
+      <div class="screen-name"><h2>Depot dashboard</h2><a href="depot.html" target="_blank">Open alone</a></div>
+      <div class="tablet-frame showcase-frame"><iframe src="depot.html?embed=1" title="Depot dashboard"></iframe></div>
+    </section>
+  </main>
 
-    <div class="showcase-col">
-      <div class="row-between" style="width:364px;padding:0 4px;">
-        <span class="pill pill-amber">3. CONDUCTOR OFFLINE ETM</span>
-        <a class="muted" href="conductor.html" target="_blank">Full Screen &nearr;</a>
-      </div>
-      <div class="showcase-frame glow-amber">
-        <iframe src="conductor.html?embed=1" title="Conductor Mobile App"></iframe>
-      </div>
-    </div>
-  </section>
-
-  <!-- LIVE BUS DEPOT COMMAND TABLET EMBED -->
-  <section class="tablet-stage">
-    <div class="row-between mb-1" style="padding:0 4px;">
-      <span class="pill pill-purple">4. HARIDWAR DEPOT COMMAND</span>
-      <a class="muted" href="depot.html" target="_blank">Full Screen &nearr;</a>
-    </div>
-    <div class="tablet-frame showcase-frame" style="height:700px;">
-      <iframe src="depot.html?embed=1" title="Bus Depot Control Room" style="width:100%;height:100%;border:none;"></iframe>
-    </div>
-  </section>
-  </div>
-
-  <footer style="text-align:center;padding:10px 16px 28px;font-size:0.75rem;color:var(--muted);">
-    Independent Pilot Prototype &middot; Sample Demo Data (Not an Official UTC / UKSRTC App) &middot; Optional state-level modules activate only after UTC &amp; regulatory approval.
-  </footer>
+  <footer class="page-foot">Independent prototype with sample data. This is not an official UTC app.</footer>
 
   <script src="engine.js"></script>
   <script>
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const CROWD = { EMPTY: "Empty", HALF: "Half full", STANDING: "Standing only", PACKED: "Full" };
+
     function syncStageHUD() {
       const state = ApniBus.loadState();
-      const isLight = state.theme === "light";
-      document.body.classList.toggle("theme-light", isLight);
-      const tBtn = document.getElementById("btnThemeToggle");
-      if (tBtn) tBtn.innerHTML = isLight ? "&#127769; Dark" : "&#9728; Day";
-
       const p2 = Boolean(state.phase2Mode);
       const b = document.getElementById("btnPhaseToggle");
       if (b) {
-        b.textContent = p2 ? "Full Vision (Ph 1–3)" : "Phase 1 MVP: ON";
-        b.className = "btn btn-sm " + (p2 ? "btn-amber" : "btn-emerald");
+        b.textContent = p2 ? "Hide Phase 2 ideas" : "Show Phase 2 ideas";
       }
       const bus = ApniBus.getActiveBus(state);
       const bSel = document.getElementById("busSelector");
@@ -201,18 +133,13 @@
       const ep = ApniBus.computeEPKM(state);
 
       document.getElementById("hudStop").textContent = `${stop.name.split(" (")[0]} (${bus.currentKm} km)`;
-      document.getElementById("hudSeats").textContent = `${openSeats} / ${state.seats.length}`;
-      document.getElementById("hudRev").textContent = `₹${(ch.cashCollected + ch.upiCollected).toLocaleString("en-IN")} · ₹${ep.epkm}/km`;
-      document.getElementById("hudCrowd").textContent = state.crowdLevel || "HALF";
+      document.getElementById("hudSeats").textContent = `${openSeats} of ${state.seats.length}`;
+      document.getElementById("hudRev").textContent = `₹${(ch.cashCollected + ch.upiCollected).toLocaleString("en-IN")} (₹${ep.epkm} per km)`;
+      document.getElementById("hudCrowd").textContent = CROWD[state.crowdLevel] || CROWD.HALF;
 
       const np = document.getElementById("hudNetPill");
-      np.textContent = bus.networkOnline ? "5G ONLINE" : "MOTICHUR NO-NET";
-      np.className = "pill " + (bus.networkOnline ? "pill-blue" : "pill-red");
-    }
-
-    function onThemeToggle() {
-      ApniBus.toggleTheme();
-      syncStageHUD();
+      np.textContent = bus.networkOnline ? "Connected" : "No network";
+      np.style.color = bus.networkOnline ? "" : "var(--warn)";
     }
 
     function onBusSwitch(busNo) {
@@ -232,19 +159,15 @@
       });
       if (mode === "depot") {
         const tabEl = document.querySelector(".tablet-stage");
-        if (tabEl) tabEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (tabEl) tabEl.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
       }
     }
 
     function focusPhone(idx) {
       const cols = document.querySelectorAll(".showcase-col .showcase-frame");
-      cols.forEach((f, i) => {
-        f.style.transform = i === idx ? "translateY(-4px) scale(1.015)" : "";
-      });
-      if (cols[idx]) cols[idx].scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
-      setTimeout(() => {
-        cols.forEach(f => { f.style.transform = ""; });
-      }, 1500);
+      spotlightFrame(["pax", "drv", "cnd"][idx]);
+      if (cols[idx]) cols[idx].scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center", inline: "center" });
+      setTimeout(() => spotlightFrame(null), 1500);
     }
 
     function onPhaseToggle() {
@@ -258,13 +181,13 @@
       const cs = ApniBus.getCloudStatus();
       if (cs.enabled) {
         const modeLbl = cs.storageMode === "cloud_connected" ? "Cloud DB" : cs.apiReachable ? "API Live" : "Pending";
-        btn.textContent = `☁ Sync: ON (${modeLbl})`;
+        btn.textContent = `Sync: ON (${modeLbl})`;
         btn.className = "btn btn-sm btn-emerald";
       } else if (cs.apiReachable) {
-        btn.textContent = `☁ Cloud (${cs.region || "bom1"} Ready)`;
+        btn.textContent = `Cloud (${cs.region || "bom1"} Ready)`;
         btn.className = "btn btn-sm btn-ghost";
       } else {
-        btn.textContent = "☁ Cloud: Local";
+        btn.textContent = "Cloud: Local";
         btn.className = "btn btn-sm btn-ghost";
       }
     }
@@ -289,7 +212,7 @@
         state.whatsappAlerts.unshift({
           id: "WA-DEADZONE-" + Date.now(),
           time: ApniBus.nowTime(),
-          text: "Dead-Zone Pre-Alert (Motichur Forest): Aage ~10 min mobile network kam rahega. Aapka WhatsApp QR ticket aur 4-digit Backup PIN 100% offline valid hai!"
+          text: "Motichur ka jungle aane wala hai, kareeb 10 minute network nahi rahega. Aapka QR ticket aur 4-digit PIN bina network ke bhi chalega."
         });
       }
       ApniBus.saveState(state, "demo_move");
@@ -304,7 +227,7 @@
       state.whatsappAlerts.unshift({
         id: "WA-DEADZONE-" + Date.now(),
         time: ApniBus.nowTime(),
-        text: "Entered Motichur Forest Dead-Zone (14 km): Offline ETM Mesh active. QR tickets & 4-digit PIN work 100% offline."
+        text: "Bus Motichur ke jungle mein hai (14 km), yahan network nahi hai. QR ticket aur 4-digit PIN bina network ke bhi chalega."
       });
       ApniBus.saveState(state, "demo_deadzone");
     }
@@ -342,7 +265,7 @@
       const b = document.getElementById("autoDemoBanner");
       if (b) b.style.display = "none";
       const btn = document.getElementById("btnAutoDemo");
-      if (btn) btn.textContent = "▶ Auto-Play 15s Demo";
+      if (btn) btn.textContent = "Play the 15-second demo";
     }
 
     function runAutoSyncDemo() {
@@ -351,7 +274,7 @@
       const txt = document.getElementById("autoDemoTxt");
       const btn = document.getElementById("btnAutoDemo");
       banner.style.display = "block";
-      btn.textContent = "● Demo Playing...";
+      btn.textContent = "Playing";
 
       const steps = [
         [0, () => {
@@ -359,30 +282,30 @@
           ApniBus.runAISafaiCheck(true);
           ApniBus.bookPassengerTicket({ passenger: "Anjali Rawat", gender: "Female", seatNum: 1, from: "HDW", to: "RSK", mode: "UPI" });
           spotlightFrame("pax");
-          txt.innerHTML = "<strong>Step 1/5 (Passenger):</strong> Anjali booked Pink Seat #1 (₹50 UPI) in WhatsApp &rarr; Driver Safai Check Passed &amp; Depot KPI updated live!";
+          txt.textContent = "Step 1 of 5. Anjali books pink seat 1 for ₹50 in the chat. The driver and depot screens update.";
         }],
         [3600, () => {
           demoStepDeadZone();
           ApniBus.issueConductorTicket({ passenger: "Vikram Negi", from: "RAI", to: "RSK", paymentMode: "CASH" });
           spotlightFrame("cnd");
-          txt.innerHTML = "<strong>Step 2/5 (Conductor Offline):</strong> Bus entered <strong>Motichur Forest Dead-Zone (14 km)</strong> &rarr; Offline Cash ticket queued with idempotent TX ID!";
+          txt.textContent = "Step 2 of 5. The bus enters the forest at 14 km, where there is no network. The conductor still issues a cash ticket and it waits in a queue.";
         }],
         [7200, () => {
           demoStepHoldDoor();
           spotlightFrame("drv");
-          txt.innerHTML = "<strong>Step 3/5 (Driver HUD):</strong> Passenger tapped <strong>Hold Door (2m)</strong> &rarr; Driver Cockpit flashed live countdown banner!";
+          txt.textContent = "Step 3 of 5. A passenger asks the bus to wait. The driver sees a 2-minute countdown.";
         }],
         [10800, () => {
           demoStepNetworkBack();
           demoStepCashQR();
           spotlightFrame("cnd");
-          txt.innerHTML = "<strong>Step 4/5 (Auto-Sync &amp; Cash QR):</strong> Network restored (queued records synced) &amp; Conductor generated <strong>Dynamic Cash QR</strong>!";
+          txt.textContent = "Step 4 of 5. Network is back and the waiting ticket is synced. The conductor makes a QR for the cash.";
         }],
         [13500, () => {
           ApniBus.settleCashAtDepot();
           spotlightFrame("dep");
-          txt.innerHTML = "<strong>Step 5/5 (Depot Settled):</strong> Haridwar Depot Cashier verified Cash QR &amp; issued digital receipt &mdash; 100% live 4-screen cycle complete!";
-          btn.textContent = "▶ Replay 15s Demo";
+          txt.textContent = "Step 5 of 5. The depot accepts the cash and gives a receipt.";
+          btn.textContent = "Play again";
           setTimeout(() => spotlightFrame(null), 2600);
         }]
       ];
@@ -393,8 +316,6 @@
     }
 
     ApniBus.registerPWA();
-    const initTheme = new URLSearchParams(location.search).get("theme");
-    if (initTheme === "light" || initTheme === "dark") ApniBus.toggleTheme(initTheme);
     const initView = new URLSearchParams(location.search).get("view");
     if (initView && ["4up", "all", "phones", "depot"].includes(initView)) setStageView(initView);
 
@@ -415,16 +336,17 @@
       syncStageHUD();
       const sb = document.getElementById("syncBadge");
       if (sb) {
-        sb.textContent = "● SYNCED JUST NOW";
-        setTimeout(() => { sb.textContent = "● REAL-TIME SYNC ACTIVE"; }, 1200);
+        sb.textContent = "Updated just now,";
+        setTimeout(() => { sb.textContent = "Last update"; }, 1200);
       }
       const logEl = document.getElementById("syncEventLog");
       const clkEl = document.getElementById("syncClock");
-      const reason = (e && e.detail && e.detail.reason) ? e.detail.reason.replace(/_/g, " ").toUpperCase() : "STATE SYNC";
+      const reason = (e && e.detail && e.detail.reason) ? e.detail.reason.replace(/_/g, " ") : "update";
       if (logEl) {
         const st = ApniBus.loadState();
         const bus = ApniBus.getActiveBus(st);
-        logEl.innerHTML = `<strong style="color:#34d399;">&#128260; ${reason}:</strong> Bus ${bus.busNo} at ${bus.currentKm} km &middot; Crowd ${st.crowdLevel || "HALF"} &middot; ${(st.tickets || []).filter(t => !t.voided).length} Active Tickets synced across all 4 apps.`;
+        const n = (st.tickets || []).filter(t => !t.voided).length;
+        logEl.textContent = `${reason.charAt(0).toUpperCase()}${reason.slice(1)}. ${bus.busNo} is at ${bus.currentKm} km with ${n} active tickets.`;
       }
       if (clkEl) clkEl.textContent = ApniBus.nowTime();
     });
