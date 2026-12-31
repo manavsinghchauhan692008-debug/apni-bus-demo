@@ -510,8 +510,9 @@
 
   // Listen for cross-tab updates + lightweight localStorage fallback for file:// iframes
   if (channel) {
-    channel.onmessage = () => {
-      window.dispatchEvent(new CustomEvent("apnibus:update", { detail: { state: loadState(), reason: "broadcast" } }));
+    channel.onmessage = (e) => {
+      const reason = (e.data && e.data.reason) || "broadcast";
+      window.dispatchEvent(new CustomEvent("apnibus:update", { detail: { state: loadState(), reason } }));
     };
   }
   window.addEventListener("storage", (e) => {

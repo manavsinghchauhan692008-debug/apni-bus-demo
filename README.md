@@ -26,4 +26,4 @@ It runs on sample data. The WhatsApp chat, voice note, GPS movement and UPI paym
 - Plain HTML, CSS and JavaScript. The demo does not need a backend.
 - All four screens share the same data, saved in `localStorage`. When one screen changes it, `BroadcastChannel` tells the others to update.
 - When the network is switched off, new tickets go into a queue saved in the browser. When it is switched back on, the queued tickets are marked as synced.
-- The depot map uses Leaflet with OpenStreetMap tiles.
+- The depot map uses [Leaflet](https://leafletjs.com/) with OpenStreetMap tiles. A copy of Leaflet is in `vendor/leaflet` with its licence.

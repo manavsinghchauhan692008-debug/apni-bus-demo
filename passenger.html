@@ -1326,6 +1326,21 @@
     const initState = ApniBus.loadState();
     initState.whatsappAlerts.forEach(w => seenAlertIds.add(w.id));
     showMainMenu(true);
+
+    // After a reset, start the chat again with only the first trip message
+    function restartChat() {
+      const first = ApniBus.loadState().whatsappAlerts.slice(-1)[0];
+      chatBody.querySelectorAll(".wa-msg-row").forEach(row => row.remove());
+      seenAlertIds.clear();
+      showMainMenu(true);
+      if (first) {
+        seenAlertIds.add(first.id);
+        appendBotMsg({
+          head: `<span>Trip update</span><span class="pill pill-green">${first.time}</span>`,
+          html: escapeHtml(first.text)
+        });
+      }
+    }
     if (initState.whatsappAlerts[0]) {
       const latest = initState.whatsappAlerts[0];
       appendBotMsg({
@@ -1342,7 +1357,10 @@
     setInterval(() => {
       if (document.getElementById("sheetBook").classList.contains("open")) renderSeatGrid();
     }, 1000);
-    window.addEventListener("apnibus:update", syncHeaderAndStatus);
+    window.addEventListener("apnibus:update", (e) => {
+      if (e.detail && e.detail.reason === "reset") restartChat();
+      syncHeaderAndStatus();
+    });
   </script>
 </body>
 </html>

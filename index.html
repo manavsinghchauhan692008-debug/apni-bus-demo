@@ -40,7 +40,7 @@
     <p>Passenger, driver, conductor and depot share the same data. Change something on one screen and the other three update.</p>
 
     <div class="tools">
-      <button id="btnAutoDemo" class="btn" onclick="runAutoSyncDemo()">Play the 15-second demo</button>
+      <button id="btnAutoDemo" class="btn" onclick="runAutoSyncDemo()">Play the demo</button>
       <button class="btn btn-ghost" onclick="demoStepMove()">Move bus 4 km</button>
       <button class="btn btn-ghost" onclick="demoStepDeadZone()">Lose network</button>
       <button class="btn btn-ghost" onclick="demoStepNetworkBack()">Restore network</button>
@@ -64,7 +64,7 @@
       <div><dt>Crowd</dt><dd id="hudCrowd">Half full</dd></div>
     </dl>
     <div class="log muted">
-      <span id="syncEventLog">Press any button on a screen below to see the others change.</span>
+      <span role="status"><span id="syncEventLog">Press any button on a screen below to see the others change.</span> <span id="changedList"></span></span>
       <span><span id="syncBadge">Last update</span> <span id="syncClock" class="tnum">--:--</span></span>
     </div>
 
@@ -84,28 +84,28 @@
   <div id="autoDemoBanner" class="demo-note" style="display:none;">
     <div class="banner" aria-live="polite">
       <span id="autoDemoTxt"></span>
-      <button class="btn btn-ghost btn-sm" onclick="stopAutoSyncDemo()">Stop</button>
+      <button id="btnStopDemo" class="btn btn-ghost btn-sm" onclick="stopAutoSyncDemo()">Stop</button>
     </div>
   </div>
 
   <main class="stage-grid-4up">
     <section class="showcase-phones">
       <div class="showcase-col">
-        <div class="screen-name"><h2>Passenger chat</h2><a href="passenger.html" target="_blank">Open alone</a></div>
+        <div class="screen-name"><h2>Passenger chat</h2><span class="pill pill-blue changed-note">Changed</span><a href="passenger.html" target="_blank">Open alone</a></div>
         <div class="showcase-frame"><iframe src="passenger.html?embed=1" title="Passenger chat"></iframe></div>
       </div>
       <div class="showcase-col">
-        <div class="screen-name"><h2>Driver screen</h2><a href="driver.html" target="_blank">Open alone</a></div>
+        <div class="screen-name"><h2>Driver screen</h2><span class="pill pill-blue changed-note">Changed</span><a href="driver.html" target="_blank">Open alone</a></div>
         <div class="showcase-frame"><iframe src="driver.html?embed=1" title="Driver screen"></iframe></div>
       </div>
       <div class="showcase-col">
-        <div class="screen-name"><h2>Conductor screen</h2><a href="conductor.html" target="_blank">Open alone</a></div>
+        <div class="screen-name"><h2>Conductor screen</h2><span class="pill pill-blue changed-note">Changed</span><a href="conductor.html" target="_blank">Open alone</a></div>
         <div class="showcase-frame"><iframe src="conductor.html?embed=1" title="Conductor screen"></iframe></div>
       </div>
     </section>
 
     <section class="tablet-stage">
-      <div class="screen-name"><h2>Depot dashboard</h2><a href="depot.html" target="_blank">Open alone</a></div>
+      <div class="screen-name"><h2>Depot dashboard</h2><span class="pill pill-blue changed-note">Changed</span><a href="depot.html" target="_blank">Open alone</a></div>
       <div class="tablet-frame showcase-frame"><iframe src="depot.html?embed=1" title="Depot dashboard"></iframe></div>
     </section>
   </main>
@@ -116,6 +116,87 @@
   <script>
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const CROWD = { EMPTY: "Empty", HALF: "Half full", STANDING: "Standing only", PACKED: "Full" };
+
+    const boxes = [...document.querySelectorAll(".showcase-col"), document.querySelector(".tablet-stage")];
+    const SCREENS = ["pax", "drv", "cnd", "dep"].map((kind, i) => ({
+      kind,
+      name: boxes[i].querySelector("h2").textContent,
+      box: boxes[i],
+      frame: boxes[i].querySelector("iframe")
+    }));
+
+    // What happened, in plain words. Updates that are not listed get a general line.
+    const WHAT = {
+      ticket_booked: () => "A seat is booked.",
+      ticket_cancelled: () => "A ticket is cancelled.",
+      ticket_void: () => "The conductor cancelled the last ticket.",
+      ticket_verified: () => "The conductor checked a ticket.",
+      conductor_ticket: () => "The conductor issued a ticket.",
+      physical_pass: () => "The conductor added a pass.",
+      luggage_ticket: () => "The conductor added a bag ticket.",
+      crowd_update: () => "The conductor changed how full the bus is.",
+      cash_qr: () => "The conductor made a QR for the cash.",
+      cash_settled: () => "The depot accepted the cash.",
+      hold_door: () => "A passenger asked the bus to wait.",
+      network_toggle: (bus) => bus.networkOnline ? "Network is back." : "The network is off.",
+      demo_deadzone: () => "The bus is in the forest with no network.",
+      deadzone_enter: () => "The bus is in the forest with no network.",
+      demo_move: (bus) => `The bus is at ${bus.currentKm} km.`,
+      bus_moved: (bus) => `The bus is at ${bus.currentKm} km.`,
+      stop_override: (bus) => `The bus is at ${bus.currentKm} km.`,
+      speed_change: (bus) => `The bus speed is ${bus.speedKmh} km/h.`,
+      trip_started: () => "The driver started the trip.",
+      traffic_delay: () => "The driver reported traffic.",
+      breakdown_shift: () => "A breakdown is reported.",
+      passenger_sos: () => "A passenger sent an SOS (demo).",
+      depot_advisory: () => "The depot sent a message.",
+      bus_switched: (bus) => `Now showing ${bus.busNo}.`,
+      reset: () => "Everything is back to the start."
+    };
+
+    // Compare the text on each screen before and after an update to see which ones changed
+    let before = [];
+    let compareTimer = null;
+    let markTimer = null;
+    let saidAt = 0;
+    function readScreens() {
+      return SCREENS.map(s => {
+        try {
+          if (s.box.offsetParent === null) return null;
+          return s.frame.contentDocument.body.innerText.replace(/\d{1,2}:\d{2}(\s?[ap]m)?/gi, "");
+        } catch (e) {
+          return null;
+        }
+      });
+    }
+    function markChanged(changed) {
+      const list = document.getElementById("changedList");
+      SCREENS.forEach(s => s.box.classList.toggle("changed", changed.includes(s)));
+      list.replaceChildren();
+      if (changed.length) {
+        list.append("Changed: ");
+        changed.forEach((s, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "link-btn";
+          b.textContent = s.name;
+          b.addEventListener("click", () => showScreen(s.kind));
+          list.append(i ? ", " : "", b);
+        });
+      }
+      clearTimeout(markTimer);
+      markTimer = setTimeout(() => SCREENS.forEach(s => s.box.classList.remove("changed")), 2600);
+    }
+    function compareScreens() {
+      clearTimeout(compareTimer);
+      compareTimer = setTimeout(() => {
+        compareTimer = null;
+        const after = readScreens();
+        markChanged(SCREENS.filter((s, i) => before[i] != null && after[i] != null && before[i] !== after[i]));
+        before = after;
+      }, 500);
+    }
+    setInterval(() => { if (!compareTimer && !document.hidden) before = readScreens(); }, 1000);
 
     function syncStageHUD() {
       const state = ApniBus.loadState();
@@ -257,6 +338,30 @@
       }
     }
 
+    // Bring a screen into view; on a phone the screens sit side by side
+    function showScreen(kind) {
+      const screen = SCREENS.find(s => s.kind === kind);
+      if (screen) screen.box.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start", inline: "center" });
+    }
+
+    // Open the right tab inside a screen and scroll to the part being shown
+    function openPart(kind, tab, id) {
+      const doc = SCREENS.find(s => s.kind === kind).frame.contentDocument;
+      const tabBtn = doc && doc.querySelector(`[onclick*="('${tab}', this)"]`);
+      if (!tabBtn) return;
+      tabBtn.click();
+      setTimeout(() => {
+        const part = id ? doc.getElementById(id) : doc.body.querySelector(".app-body");
+        const card = part && (part.closest(".m-card") || part);
+        for (let el = card; el && el !== doc.documentElement; el = el.parentElement) {
+          if (el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(doc.defaultView.getComputedStyle(el).overflowY)) {
+            el.scrollTop = id ? el.scrollTop + card.getBoundingClientRect().top - el.getBoundingClientRect().top - 12 : 0;
+            return;
+          }
+        }
+      }, 80);
+    }
+
     let autoDemoTimers = [];
     function stopAutoSyncDemo() {
       autoDemoTimers.forEach(t => clearTimeout(t));
@@ -265,7 +370,8 @@
       const b = document.getElementById("autoDemoBanner");
       if (b) b.style.display = "none";
       const btn = document.getElementById("btnAutoDemo");
-      if (btn) btn.textContent = "Play the 15-second demo";
+      if (btn) btn.textContent = "Play the demo";
+      document.getElementById("btnStopDemo").textContent = "Stop";
     }
 
     function runAutoSyncDemo() {
@@ -276,37 +382,46 @@
       banner.style.display = "block";
       btn.textContent = "Playing";
 
+      const step = (kind, text) => {
+        spotlightFrame(kind);
+        showScreen(kind);
+        txt.textContent = text;
+      };
+      if (document.body.matches(".mode-phones, .mode-depot")) setStageView("all");
       const steps = [
         [0, () => {
           ApniBus.resetState();
           ApniBus.runAISafaiCheck(true);
           ApniBus.bookPassengerTicket({ passenger: "Anjali Rawat", gender: "Female", seatNum: 1, from: "HDW", to: "RSK", mode: "UPI" });
-          spotlightFrame("pax");
-          txt.textContent = "Step 1 of 5. Anjali books pink seat 1 for ₹50 in the chat. The driver and depot screens update.";
+          step("pax", "1 of 6. Anjali books seat 1 for ₹50 in the chat.");
         }],
-        [3600, () => {
+        [4500, () => {
           demoStepDeadZone();
           ApniBus.issueConductorTicket({ passenger: "Vikram Negi", from: "RAI", to: "RSK", paymentMode: "CASH" });
-          spotlightFrame("cnd");
-          txt.textContent = "Step 2 of 5. The bus enters the forest at 14 km, where there is no network. The conductor still issues a cash ticket and it waits in a queue.";
+          openPart("cnd", "etm", "queueBadge");
+          step("cnd", "2 of 6. The bus is in the forest with no network. The conductor still issues a ticket, and it waits in a queue.");
         }],
-        [7200, () => {
-          demoStepHoldDoor();
-          spotlightFrame("drv");
-          txt.textContent = "Step 3 of 5. A passenger asks the bus to wait. The driver sees a 2-minute countdown.";
-        }],
-        [10800, () => {
+        [10000, () => {
           demoStepNetworkBack();
-          demoStepCashQR();
-          spotlightFrame("cnd");
-          txt.textContent = "Step 4 of 5. Network is back and the waiting ticket is synced. The conductor makes a QR for the cash.";
+          openPart("cnd", "etm", "queueBadge");
+          step("cnd", "3 of 6. Network is back and the waiting ticket is synced.");
         }],
-        [13500, () => {
+        [14000, () => {
+          demoStepHoldDoor();
+          openPart("drv", "drive");
+          step("drv", "4 of 6. A passenger asks the bus to wait. The driver sees a 2-minute countdown.");
+        }],
+        [18500, () => {
+          demoStepCashQR();
+          openPart("cnd", "cash", "cashStatusBadge");
+          step("cnd", "5 of 6. The conductor makes a QR for the cash.");
+        }],
+        [22500, () => {
           ApniBus.settleCashAtDepot();
-          spotlightFrame("dep");
-          txt.textContent = "Step 5 of 5. The depot accepts the cash and gives a receipt.";
+          openPart("dep", "hisaab", "cashierDesk");
+          step("dep", "6 of 6. The depot accepts the cash and gives a receipt.");
           btn.textContent = "Play again";
-          setTimeout(() => spotlightFrame(null), 2600);
+          document.getElementById("btnStopDemo").textContent = "Close";
         }]
       ];
 
@@ -341,13 +456,14 @@
       }
       const logEl = document.getElementById("syncEventLog");
       const clkEl = document.getElementById("syncClock");
-      const reason = (e && e.detail && e.detail.reason) ? e.detail.reason.replace(/_/g, " ") : "update";
-      if (logEl) {
-        const st = ApniBus.loadState();
-        const bus = ApniBus.getActiveBus(st);
-        const n = (st.tickets || []).filter(t => !t.voided).length;
-        logEl.textContent = `${reason.charAt(0).toUpperCase()}${reason.slice(1)}. ${bus.busNo} is at ${bus.currentKm} km with ${n} active tickets.`;
+      const say = WHAT[e.detail && e.detail.reason];
+      if (say) {
+        logEl.textContent = say(ApniBus.getActiveBus(ApniBus.loadState()));
+        saidAt = Date.now();
+      } else if (Date.now() - saidAt > 1500) {
+        logEl.textContent = "The shared data changed.";
       }
+      compareScreens();
       if (clkEl) clkEl.textContent = ApniBus.nowTime();
     });
   </script>
