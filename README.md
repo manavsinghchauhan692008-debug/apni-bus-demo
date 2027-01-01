@@ -22,7 +22,7 @@ It runs on sample data. The WhatsApp chat, voice note, GPS movement and UPI paym
 ## The four screens
 | # | Screen | File | What you can do |
 |---|---|---|---|
-| 1 | **Passenger chat** | `passenger.html` | Book a seat, check the bus ETA and send an SOS alert in a WhatsApp-style chat, in Hinglish or Hindi |
+| 1 | **Passenger chat** | `passenger.html` | Book a seat, check the bus ETA and send an SOS alert in a WhatsApp-style chat. Press हिंदी for replies in Hindi |
 | 2 | **Driver screen** | `driver.html` | See the next stop, move the bus along the route and get an overspeed alert |
 | 3 | **Conductor screen** | `conductor.html` | Issue cash or UPI tickets, find a ticket by its 4-digit PIN, and keep working without network |
 | 4 | **Depot dashboard** | `depot.html` | See the buses on an OpenStreetMap map, match cash and UPI totals, and download the day's report as CSV |

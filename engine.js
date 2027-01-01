@@ -104,6 +104,19 @@
     return Math.max(25, Math.round(dist * 2.1));
   }
 
+  // A passenger can get on at the last stop the bus reached or any stop ahead.
+  // A finished trip or a parked bus offers the whole route again.
+  function boardingStops(bus) {
+    const first = bus.tripStarted && bus.currentKm < 24 ? bus.currentStopIndex : 0;
+    return ROUTE_STOPS.slice(first, -1);
+  }
+
+  // The bus runs one way, so the "To" stop has to come after the "From" stop
+  function isForward(from, to) {
+    const a = ROUTE_STOPS.findIndex(s => s.id === from);
+    return a !== -1 && ROUTE_STOPS.findIndex(s => s.id === to) > a;
+  }
+
   // ETA from the distance left and the speed, with extra time on slow stretches
   function calculateDynamicETA(currentKm, targetKm, currentSpeedKmh, isHillZone) {
     const remKm = Math.max(0, targetKm - currentKm);
@@ -611,7 +624,11 @@
     if (!ROUTE_STOPS.some(s => s.id === to)) {
       return { ok: false, msg: "Yeh demo sirf Haridwar–Rishikesh route ke liye hai." };
     }
+    if (!isForward(from, to)) return { ok: false, msg: "To stop, From stop ke baad ka hona chahiye." };
     const state = loadState();
+    if (!boardingStops(getActiveBus(state)).some(s => s.id === from)) {
+      return { ok: false, msg: "Bus is stop se nikal chuki hai. Aage ka stop chunein." };
+    }
     const seat = state.seats.find(s => s.num === Number(seatNum));
     if (!seat || seat.status === "booked") return { ok: false, msg: "Seat available nahi hai." };
     if (seat.isPink && gender === "Male") {
@@ -642,6 +659,7 @@
       dbtScheme: null,
       backupPin: String(Math.floor(1000 + Math.random() * 9000)),
       verifiedByConductor: false,
+      fromChat: true, // booked in the passenger chat, so it shows under "My tickets"
       createdAt: nowTime()
     };
 
@@ -674,6 +692,7 @@
     if (tIdx === -1) return { ok: false, msg: "Ticket not found." };
     const t = state.tickets[tIdx];
     if (t.verifiedByConductor) return { ok: false, msg: "Boarded ticket cancel nahi ho sakta." };
+    if (t.tripOver) return { ok: false, msg: "Yeh trip khatam ho chuki hai." };
     const seat = state.seats.find(s => s.num === Number(t.seat));
     if (seat) {
       seat.status = "available";
@@ -775,6 +794,7 @@
   // 7. Conductor ticket. Without network it also goes into the waiting list.
   function issueConductorTicket({ passenger, gender, from, to, paymentMode, dbtScheme, cardId }) {
     if (from === to) return { ok: false, msg: "From aur To stop alag-alag select karein." };
+    if (!isForward(from, to)) return { ok: false, msg: "Choose a To stop that comes after the From stop." };
     passenger = clean(passenger, 60);
     cardId = clean(cardId, 30);
     const state = loadState();
@@ -902,6 +922,7 @@
     state.crowdLevel = "EMPTY";
     state.holdDoorUntil = null;
     state.seats.forEach(s => Object.assign(s, { status: "available", passengerName: null, gender: null, holdUntil: null, violation: false }));
+    state.tickets.forEach(t => { t.tripOver = true; }); // old tickets must not touch the next trip's seats
   }
 
   function startTrip() {
@@ -1186,9 +1207,9 @@
     const state = loadState();
     const tks = state.tickets || [];
     return tks.find(t => {
-      if (t.voided) return false;
+      if (t.voided || t.tripOver) return false;
       const pin = String(t.backupPin || t.pin || String(t.id || "").replace(/\D/g, "").slice(-4).padStart(4, "0"));
-      const last4 = String(t.phone || "3210").slice(-4);
+      const last4 = t.phone ? String(t.phone).slice(-4) : null;
       return q === pin || q === last4 || String(t.id || "").toLowerCase() === q.toLowerCase();
     }) || null;
   }
@@ -1196,7 +1217,7 @@
   function voidTicket(ticketId, reason) {
     const state = loadState();
     state.voidAudit = state.voidAudit || [];
-    const tk = (state.tickets || []).find(t => t.id === ticketId && !t.voided);
+    const tk = (state.tickets || []).find(t => t.id === ticketId && !t.voided && !t.tripOver);
     if (!tk) return null;
     tk.voided = true;
     const seat = state.seats.find(s => s.num === Number(tk.seat));
@@ -1356,6 +1377,7 @@
     clean,
     statusText,
     calculateFare,
+    boardingStops,
     calculateDynamicETA,
     computeCarbonMetrics,
     renderQRSVG,

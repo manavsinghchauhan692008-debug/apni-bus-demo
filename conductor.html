@@ -50,17 +50,67 @@
         <!-- SCREEN 1: ETM TICKETING + DBT + OFFLINE QUEUE -->
         <section id="scr-etm" class="screen active">
           <!-- Live Shift Totals Bar -->
-          <div id="etmShiftBar" class="m-card" style="padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <div style="font-size:0.8125rem;"><span class="muted">Cash:</span> <strong id="etmTopCash" class="tnum">₹5,430</strong></div>
-            <div style="font-size:0.8125rem;"><span class="muted">UPI:</span> <strong id="etmTopUpi" class="tnum">₹3,120</strong></div>
-            <div style="font-size:0.8125rem;"><span class="muted">Tickets:</span> <strong id="etmTopTkt" class="tnum">2</strong></div>
+          <div id="etmShiftBar" class="m-card shift-bar">
+            <div>Cash today<strong id="etmTopCash" class="tnum">₹5,430</strong></div>
+            <div>UPI today<strong id="etmTopUpi" class="tnum">₹3,120</strong></div>
+            <div>This trip<strong id="etmTopTkt" class="tnum">10 tickets</strong></div>
           </div>
 
-          <!-- Hindi Voice Soundbox & 1-Tap Crowd Reporter -->
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">New ticket</div>
+              <span class="pill pill-green phase2-only">Free pass idea</span>
+            </div>
+            <div id="quickTickets" class="quick-tickets"></div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="cName">Passenger</label>
+                <input id="cName" type="text" value="" placeholder="Name (optional)" />
+              </div>
+              <div class="field">
+                <label for="cMode">Payment</label>
+                <select id="cMode" onchange="toggleDBTFields(); updateETMFareBtn();">
+                  <option value="CASH">Cash</option>
+                  <option value="UPI">UPI QR</option>
+                  <option value="DBT" class="phase2-only">Free pass (Phase 2)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="dbtFields" style="display:none;" class="grid-2">
+              <div class="field">
+                <label for="cScheme">Scheme</label>
+                <select id="cScheme">
+                  <option value="Ayushman Bharat (AIIMS)">Ayushman Bharat</option>
+                  <option value="Kanya Vidya Yojana">Kanya Vidya</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cCardId">Card ID</label>
+                <input id="cCardId" type="text" value="" placeholder="e.g. AB-PMJAY-9941" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label for="cFrom">From</label><select id="cFrom" onchange="fillToStops()"></select></div>
+              <div class="field"><label for="cTo">To</label><select id="cTo" onchange="updateETMFareBtn()"></select></div>
+            </div>
+
+            <button id="btnIssueETM" class="btn btn-emerald btn-block" onclick="issueETM()">Give ticket, ₹29</button>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-head">
+              <div class="m-card-title">Tickets waiting for network</div>
+              <span id="queueBadge" class="pill pill-blue">0 waiting</span>
+            </div>
+            <div id="offlineQueue" class="list-stack"></div>
+          </div>
+
+          <!-- Crowd level -->
           <div id="crowdBar" class="m-card" style="padding:10px 11px;">
             <div class="m-card-head" style="margin-bottom:7px;">
               <div class="m-card-title">How full is the bus?</div>
-              <button class="btn btn-sm btn-ghost" style="white-space:nowrap;" onclick="ApniBus.speakHindi('यू पी आई भुगतान प्राप्त हुआ, 40 रुपये कन्फर्म।')">Play voice</button>
             </div>
             <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
               <button id="cr-EMPTY" class="btn btn-sm btn-ghost" style="padding:6px 2px;font-size:0.8125rem;white-space:nowrap;" onclick="reportCrowd('EMPTY')">Empty</button>
@@ -103,61 +153,6 @@
             <div id="passBagSummary" class="muted" style="font-size:0.8125rem;margin-top:7px;">Passes today: 0. Bags: 0 (₹0)</div>
           </div>
 
-          <div class="m-card">
-            <div class="m-card-head">
-              <div class="m-card-title">New ticket</div>
-              <span class="pill pill-green phase2-only">Free pass idea</span>
-            </div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
-              <button class="btn btn-sm btn-ghost" style="font-size:0.8125rem;padding:4px 8px;" onclick="quickETM('HDW','RSK')">HDW to RSK ₹50</button>
-              <button class="btn btn-sm btn-ghost" style="font-size:0.8125rem;padding:4px 8px;" onclick="quickETM('HDW','BHP')">HDW to BHP ₹25</button>
-              <button class="btn btn-sm btn-ghost" style="font-size:0.8125rem;padding:4px 8px;" onclick="quickETM('BHP','RSK')">BHP to RSK ₹38</button>
-            </div>
-            <div class="grid-2">
-              <div class="field">
-                <label>Passenger</label>
-                <input id="cName" type="text" value="" placeholder="Name (optional)" />
-              </div>
-              <div class="field">
-                <label>Payment</label>
-                <select id="cMode" onchange="toggleDBTFields(); updateETMFareBtn();">
-                  <option value="CASH">Cash</option>
-                  <option value="UPI">UPI QR</option>
-                  <option value="DBT" class="phase2-only">Free pass (Phase 2)</option>
-                </select>
-              </div>
-            </div>
-
-            <div id="dbtFields" style="display:none;" class="grid-2">
-              <div class="field">
-                <label>Scheme</label>
-                <select id="cScheme">
-                  <option value="Ayushman Bharat (AIIMS)">Ayushman Bharat</option>
-                  <option value="Kanya Vidya Yojana">Kanya Vidya</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Card ID</label>
-                <input id="cCardId" type="text" value="" placeholder="e.g. AB-PMJAY-9941" />
-              </div>
-            </div>
-
-            <div class="grid-2">
-              <div class="field"><label>From</label><select id="cFrom" onchange="updateETMFareBtn()"></select></div>
-              <div class="field"><label>To</label><select id="cTo" onchange="updateETMFareBtn()"></select></div>
-            </div>
-
-            <button id="btnIssueETM" class="btn btn-emerald btn-block" onclick="issueETM()">Give ticket, ₹29</button>
-          </div>
-
-          <div class="m-card">
-            <div class="m-card-head">
-              <div class="m-card-title">Tickets waiting for network</div>
-              <span id="queueBadge" class="pill pill-blue">0 waiting</span>
-            </div>
-            <div id="offlineQueue" class="list-stack"></div>
-          </div>
-
           <div class="m-card phase2-only">
             <div class="m-card-head"><div class="m-card-title">Pahadi Haat deliveries</div></div>
             <div id="haatChecklist" class="list-stack"></div>
@@ -182,7 +177,7 @@
               
             </div>
             <div style="display:flex;gap:6px;">
-              <input id="pinLookupInput" type="text" placeholder="PIN, for example 4821" style="flex:1;" />
+              <input id="pinLookupInput" aria-label="Ticket PIN" type="text" placeholder="PIN, for example 4821" style="flex:1;" />
               <button class="btn btn-sm btn-emerald" onclick="checkPinOrPhone()">Check</button>
             </div>
             <div id="pinLookupRes" class="muted" style="font-size:0.8125rem;margin-top:6px;">For passengers whose phone is off. Shows only stops and fare.</div>
@@ -198,11 +193,11 @@
 
           <div class="m-card">
             <div class="m-card-head">
-              <div class="m-card-title">Pink seats, 1 to 4</div>
-              <span class="pill pill-pink">Reserved</span>
+              <div class="m-card-title">Pink seats</div>
+              <span class="pill pill-pink">Women, divyang</span>
             </div>
-            <div id="pinkZoneGuard" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;"></div>
-            <div id="pinkSeatList" class="list-stack"></div>
+            <div id="pinkZoneGuard" class="seat-grid"></div>
+            <div class="muted mt-1" style="font-size:0.8125rem;">Tap a seat if the wrong person is sitting there. The depot sees it. Tap again to clear it.</div>
           </div>
         </section>
 
@@ -253,8 +248,8 @@
               <div class="m-card-title">Report an illegal taxi</div>
               <span class="pill pill-red">Simulated</span>
             </div>
-            <div class="field"><label>Number plate</label><input id="dPlate" type="text" value="UK-08-TA-9921" /></div>
-            <div class="field"><label>Place</label><input id="dLoc" type="text" value="Bhupatwala, Haridwar" /></div>
+            <div class="field"><label for="dPlate">Number plate</label><input id="dPlate" type="text" value="UK-08-TA-9921" /></div>
+            <div class="field"><label for="dLoc">Place</label><input id="dLoc" type="text" value="Bhupatwala, Haridwar" /></div>
             <button class="btn btn-red btn-block" onclick="submitDaggamar()">Send report</button>
             <div id="daggamarLog" class="list-stack mt-2"></div>
           </div>
@@ -264,9 +259,9 @@
               <div class="m-card-title">SOS for a village</div>
               <span class="pill pill-amber">Simulated</span>
             </div>
-            <div class="field"><label>Village</label><input id="mVillage" type="text" value="Raiwala Hamlet" /></div>
-            <div class="field"><label>Pradhan</label><input id="mPradhan" type="text" value="Pradhan Devendra Bisht" /></div>
-            <div class="field"><label>Message</label><textarea id="mMsg" rows="2">Landslide near bridge; 14 villagers safe, need medical kit.</textarea></div>
+            <div class="field"><label for="mVillage">Village</label><input id="mVillage" type="text" value="Raiwala Hamlet" /></div>
+            <div class="field"><label for="mPradhan">Pradhan</label><input id="mPradhan" type="text" value="Pradhan Devendra Bisht" /></div>
+            <div class="field"><label for="mMsg">Message</label><textarea id="mMsg" rows="2">Landslide near bridge; 14 villagers safe, need medical kit.</textarea></div>
             <button class="btn btn-amber btn-block" onclick="saveMeshSOS()">Save SOS on the bus</button>
           </div>
         </section>
@@ -334,13 +329,31 @@
       btn.classList.add("active");
     }
 
-    function populateStops() {
-      const f = document.getElementById("cFrom");
-      const t = document.getElementById("cTo");
-      ApniBus.ROUTE_STOPS.forEach((s, idx) => {
-        f.innerHTML += `<option value="${s.id}" ${idx === 0 ? "selected" : ""}>${s.name}</option>`;
-        t.innerHTML += `<option value="${s.id}" ${idx === 2 ? "selected" : ""}>${s.name}</option>`;
-      });
+    // "From" starts at the bus's last stop; "To" lists only the stops after it
+    let filledFor = null;
+    function fillStops(bus) {
+      const first = ApniBus.boardingStops(bus)[0];
+      if (filledFor === bus.busNo + first.id) return;
+      filledFor = bus.busNo + first.id;
+      document.getElementById("cFrom").innerHTML = ApniBus.ROUTE_STOPS.slice(0, -1).map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      document.getElementById("cFrom").value = first.id;
+      fillToStops();
+      const ahead = ApniBus.ROUTE_STOPS.filter(s => s.km > first.km);
+      document.getElementById("quickTickets").innerHTML = `<span class="muted">From ${shortName(first)} to</span>` + ahead.map(s =>
+        `<button class="btn btn-sm btn-ghost" onclick="quickETM('${first.id}','${s.id}')">${shortName(s)} ₹${ApniBus.calculateFare(first.id, s.id)}</button>`).join("");
+    }
+
+    function shortName(stop) {
+      return stop.name.split(" / ")[0].replace(/ (ISBT|Bus Stand)$/, "");
+    }
+
+    function fillToStops() {
+      const to = document.getElementById("cTo");
+      const old = to.value;
+      const from = ApniBus.ROUTE_STOPS.find(s => s.id === document.getElementById("cFrom").value);
+      const ahead = ApniBus.ROUTE_STOPS.filter(s => s.km > from.km);
+      to.innerHTML = ahead.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      to.value = ahead.some(s => s.id === old) ? old : ahead[ahead.length - 1].id;
       updateETMFareBtn();
     }
 
@@ -350,10 +363,6 @@
       const to = document.getElementById("cTo").value;
       const btn = document.getElementById("btnIssueETM");
       if (!btn) return;
-      if (from === to) {
-        btn.textContent = "Choose two different stops";
-        return;
-      }
       const fare = mode === "DBT" ? 0 : ApniBus.calculateFare(from, to);
       btn.textContent = `Give ticket, ₹${fare} (${mode})`;
     }
@@ -383,12 +392,14 @@
       });
       if (!res.ok) { ApniBus.playTone("alert"); showToast(res.msg, "error"); return; }
       ApniBus.playTone("chime");
+      if (res.ticket.mode === "UPI") ApniBus.speakHindi(`यू पी आई भुगतान प्राप्त हुआ, ${res.ticket.fare} रुपये।`);
       showToast(`Ticket ${res.ticket.id} ready, ₹${res.ticket.fare} (${res.ticket.mode})`);
       renderAll();
     }
 
     function quickETM(fromId, toId) {
       document.getElementById("cFrom").value = fromId;
+      fillToStops();
       document.getElementById("cTo").value = toId;
       updateETMFareBtn();
       issueETM();
@@ -533,7 +544,7 @@
 
     function voidLastTicket() {
       const st = ApniBus.loadState();
-      const tk = (st.tickets || []).find(t => !t.voided);
+      const tk = (st.tickets || []).find(t => !t.voided && !t.tripOver);
       if (!tk) { showToast("No ticket to cancel."); return; }
       const v = ApniBus.voidTicket(tk.id, "Conductor 5-min correction");
       if (v) {
@@ -587,6 +598,7 @@
         if (b) b.classList.toggle("is-active", lvl === curCrowd);
       });
 
+      fillStops(bus);
       const curSt = ApniBus.ROUTE_STOPS[bus.currentStopIndex || 0] || ApniBus.ROUTE_STOPS[0];
       const stLbl = document.getElementById("activeStopLbl");
       if (stLbl) stLbl.textContent = curSt.name + " (" + curSt.km + " km)";
@@ -601,13 +613,13 @@
       if (crEl) crEl.textContent = "Roof bags: " + ((state.bagTags || []).length) + ". Cancelled tickets: " + ((state.voidAudit || []).length);
 
       const ch = state.cashHandover || { cashCollected: 0, upiCollected: 0, dbtSubsidyTotal: 0 };
-      const tks = (state.tickets || []).filter(t => !t.voided);
+      const tks = (state.tickets || []).filter(t => !t.voided && !t.tripOver);
       const topCashEl = document.getElementById("etmTopCash");
       const topUpiEl = document.getElementById("etmTopUpi");
       const topTktEl = document.getElementById("etmTopTkt");
       if (topCashEl) topCashEl.textContent = "₹" + (ch.cashCollected || 0).toLocaleString("en-IN");
       if (topUpiEl) topUpiEl.textContent = "₹" + (ch.upiCollected || 0).toLocaleString("en-IN");
-      if (topTktEl) topTktEl.textContent = `${tks.length}`;
+      if (topTktEl) topTktEl.textContent = `${tks.length} ticket${tks.length === 1 ? "" : "s"}`;
 
       const tiEl = document.getElementById("tiAuditBody");
       if (tiEl) {
@@ -644,39 +656,27 @@
 
       document.getElementById("haatChecklist").innerHTML = state.pahadiOrders.map(o => `
         <div class="list-item row-between">
-          <div><strong>S#${o.seat}:</strong> ${o.item}<div class="muted">${o.stopName}</div></div>
+          <div><strong>Seat ${o.seat}:</strong> ${o.item}<div class="muted">${o.stopName}</div></div>
           ${o.status === "DELIVERED" ? `<span class="pill pill-green">Done</span>` : `<button class="btn btn-emerald btn-sm" onclick="deliverHaat('${o.id}')">Deliver</button>`}
         </div>
       `).join("");
 
-      document.getElementById("ticketVerifyList").innerHTML = state.tickets.filter(t => !t.voided).slice(0, 5).map(t => `
+      document.getElementById("ticketVerifyList").innerHTML = tks.slice(0, 5).map(t => `
         <div class="list-item row-between">
           <div>
             <strong>${t.id}</strong>, ${t.passenger}
             <div class="muted">${t.from} to ${t.to}, ₹${t.fare} (${t.mode}), <strong>PIN: ${t.backupPin}</strong></div>
-            ${t.yatraVerified ? `<span class="pill pill-green mt-1">Char Dham number added</span>` : ""}
+            ${t.yatraVerified ? `<span class="pill pill-green mt-1 phase2-only">Char Dham number added</span>` : ""}
           </div>
           ${t.verifiedByConductor ? `<span class="pill pill-green">Checked</span>` : `<button class="btn btn-sm" onclick="verifyTicket('${t.id}')">Scan</button>`}
         </div>
-      `).join("");
+      `).join("") || `<div class="muted">No tickets on this trip yet.</div>`;
 
       const pinkSeats = state.seats.filter(s => s.isPink);
-      const pgEl = document.getElementById("pinkZoneGuard");
-      if (pgEl) {
-        pgEl.innerHTML = pinkSeats.map(s => {
-          const st = s.violation ? "Report" : s.status === "booked" ? "Taken" : "Open";
-          const bg = s.violation ? "var(--bad-wash)" : s.status === "booked" ? "#e9edf4" : "var(--pink-wash)";
-          const br = s.violation ? "var(--bad)" : s.status === "booked" ? "var(--border)" : "#dd8fb4";
-          return `<div style="text-align:center;padding:5px 3px;border-radius:6px;color:var(--ink);background:${bg};border:1px solid ${br};font-size:0.8125rem;font-weight:600;">${s.num}<div style="font-size:0.8125rem;">${st}</div></div>`;
-        }).join("");
-      }
-
-      document.getElementById("pinkSeatList").innerHTML = pinkSeats.map(s => `
-        <div class="list-item row-between" style="${s.violation ? "border-color:var(--red);" : ""}">
-          <div><strong>Seat ${s.num}</strong><div class="muted">${s.passengerName || "Open"}</div></div>
-          <button class="btn btn-sm ${s.violation ? "btn-emerald" : "btn-red"}" onclick="togglePinkViolation(${s.num})">${s.violation ? "Clear" : "Report misuse"}</button>
-        </div>
-      `).join("");
+      document.getElementById("pinkZoneGuard").innerHTML = pinkSeats.map(s => {
+        const label = s.violation ? "Reported" : s.status === "booked" ? "Taken" : "Open";
+        return `<button type="button" class="seat pink${s.violation ? " violation" : ""}" aria-pressed="${Boolean(s.violation)}" onclick="togglePinkViolation(${s.num})">${s.num}<span>${label}</span></button>`;
+      }).join("");
 
       document.getElementById("wbCash").textContent = "₹" + (ch.cashCollected || 0).toLocaleString("en-IN");
       document.getElementById("wbDigital").textContent = "₹" + (ch.upiCollected || 0).toLocaleString("en-IN");
@@ -718,7 +718,6 @@
     }
 
     ApniBus.registerPWA();
-    populateStops();
     renderAll();
     const initCondTab = new URLSearchParams(location.search).get("tab");
     if (initCondTab && document.getElementById("scr-" + initCondTab)) {

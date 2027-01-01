@@ -98,6 +98,10 @@
             </div>
             <div id="routeMiniStops" class="route-mini-stops"></div>
             <div id="nextStopRadar" class="muted mt-1" style="font-size:0.8125rem;">Next: Motichur / Raiwala (6 km ahead)</div>
+            <div class="grid-2 mt-2">
+              <button class="btn btn-ghost btn-sm" onclick="advanceBusKm()">Move 4 km</button>
+              <button class="btn btn-amber btn-sm" onclick="triggerDhabaHalt()">15-minute tea stop</button>
+            </div>
             <div class="muted" style="margin-top:9px;font-size:0.8125rem;">Try a speed in km/h. The limit is 50.</div>
             <div style="display:flex;gap:4px;margin-top:4px;">
               <button class="btn btn-ghost btn-sm" style="flex:1;padding:4px;font-size:0.8125rem;" onclick="setBusSpeed(0)">0</button>
@@ -140,10 +144,6 @@
               <button class="btn btn-red btn-sm" data-safai onclick="runSafai(false)">Use a dirty photo</button>
             </div>
             <button id="btnStartTrip" class="btn btn-block" disabled onclick="toggleTrip()">Start Trip</button>
-            <div class="grid-2 mt-2">
-              <button class="btn btn-ghost btn-sm" onclick="advanceBusKm()">Move 4 km</button>
-              <button class="btn btn-amber btn-sm" onclick="triggerDhabaHalt()">15-minute tea stop</button>
-            </div>
           </div>
 
           <div class="m-card phase2-only">

@@ -188,7 +188,7 @@
                 </div>
                 <p class="muted mb-2">Send a delay or stop change to the passenger chat.</p>
                 <div class="bcast-row mb-2">
-                  <input id="bcastMsg" type="text" value="UK-08-PA-1234 Haridwar ISBT Bay 4 se time par chalegi." />
+                  <input id="bcastMsg" aria-label="Message to passengers" type="text" value="UK-08-PA-1234 Haridwar ISBT Bay 4 se time par chalegi." />
                   <button class="btn btn-emerald btn-sm" onclick="sendDepotAdvisory()">Send</button>
                 </div>
                 <div class="m-card-head mt-2" style="margin-bottom:6px;"><div class="m-card-title">Recent messages</div></div>
@@ -350,12 +350,12 @@
                 <span class="pill pill-red">Simulated</span>
               </div>
               <div class="grid-2">
-                <div class="field"><label>Name</label><input id="abName" type="text" value="Aarav (Child)" /></div>
-                <div class="field"><label>Age</label><input id="abAge" type="number" value="7" /></div>
+                <div class="field"><label for="abName">Name</label><input id="abName" type="text" value="Aarav (Child)" /></div>
+                <div class="field"><label for="abAge">Age</label><input id="abAge" type="number" value="7" /></div>
               </div>
               <div class="grid-2">
-                <div class="field"><label>Last Seen</label><input id="abLoc" type="text" value="Har Ki Pauri Gate 2" /></div>
-                <div class="field"><label>Details</label><input id="abDesc" type="text" value="Yellow kurta, blue bag" /></div>
+                <div class="field"><label for="abLoc">Last Seen</label><input id="abLoc" type="text" value="Har Ki Pauri Gate 2" /></div>
+                <div class="field"><label for="abDesc">Details</label><input id="abDesc" type="text" value="Yellow kurta, blue bag" /></div>
               </div>
               <button class="btn btn-red btn-block" onclick="sendAmber()">Send to all conductors</button>
               <div id="amberFeed" class="list-stack mt-2"></div>
@@ -610,7 +610,7 @@
         statusPill.innerHTML = `<span class="status-dot dot-red"></span>Disaster mode (demo)`;
       } else if (openAlerts.length) {
         statusPill.className = "pill pill-red";
-        statusPill.innerHTML = `<span class="status-dot dot-red"></span>${openAlerts.length} open alerts`;
+        statusPill.innerHTML = `<span class="status-dot dot-red"></span>${openAlerts.length} open alert${openAlerts.length === 1 ? "" : "s"}`;
       } else {
         statusPill.className = "pill pill-blue";
         statusPill.innerHTML = `<span class="status-dot dot-green"></span>All normal`;
@@ -638,12 +638,11 @@
       document.getElementById("kpiRevSub").textContent = `₹${epNow.epkm} per km, UPI and cash`;
       document.getElementById("kpiAlerts").textContent = openAlerts.length;
 
-      const activeTickets = (state.tickets || []).filter(t => !t.voided);
+      const activeTickets = (state.tickets || []).filter(t => !t.voided && !t.tripOver);
       const totalTkt = activeTickets.length || 1;
       const upiTkt = activeTickets.filter(t => t.mode === "UPI").length;
-      const boardedTkt = activeTickets.filter(t => t.verifiedByConductor).length;
       document.getElementById("kpiDigitalShare").textContent = `${Math.round((upiTkt / totalTkt) * 100)}%`;
-      document.getElementById("kpiBoardedSub").textContent = `${upiTkt} of ${activeTickets.length}, ${boardedTkt} boarded`;
+      document.getElementById("kpiBoardedSub").textContent = `${upiTkt} of ${activeTickets.length} tickets on this trip`;
       document.getElementById("kpiCO2").textContent = `${carbon.co2SavedKg.toLocaleString("en-IN")} kg`;
       document.getElementById("kpiCredits").textContent = p2
         ? "Bus compared with car. Phase 2 idea."
@@ -771,7 +770,7 @@
 
       document.getElementById("rosterFeed").innerHTML = state.dutyRoster.map(r => `
         <div class="list-item row-between">
-          <div><strong>${r.crew}</strong><div class="muted">${r.tomorrowBus}, ${r.route} (${r.shift})</div></div>
+          <div><strong>${r.crew}</strong><div class="muted">${r.tomorrowBus}, ${r.route}, trip at ${r.shift}</div></div>
           <span class="pill pill-blue">${ApniBus.statusText(r.status)}</span>
         </div>
       `).join("");

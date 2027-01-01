@@ -26,10 +26,6 @@
       <span>Prototype with sample data</span>
     </div>
     <nav class="stage-nav">
-      <a class="stage-pill" href="passenger.html" target="_blank">Passenger</a>
-      <a class="stage-pill" href="driver.html" target="_blank">Driver</a>
-      <a class="stage-pill" href="conductor.html" target="_blank">Conductor</a>
-      <a class="stage-pill" href="depot.html" target="_blank">Depot</a>
       <a class="stage-pill" href="https://github.com/manavsinghchauhan692008-debug/apni-bus-demo#readme" target="_blank">Code</a>
       <a class="stage-pill" href="https://manavsinghchauhan692008-debug.github.io/#projects">Portfolio</a>
     </nav>
@@ -42,11 +38,8 @@
     <div class="tools">
       <button id="btnAutoDemo" class="btn" onclick="runAutoSyncDemo()">Play the demo</button>
       <button class="btn btn-ghost" onclick="demoStepMove()">Move bus 4 km</button>
-      <button class="btn btn-ghost" onclick="demoStepDeadZone()">Lose network</button>
-      <button class="btn btn-ghost" onclick="demoStepNetworkBack()">Restore network</button>
-      <button class="btn btn-ghost" onclick="demoStepHoldDoor()">Hold the door</button>
-      <button class="btn btn-ghost" onclick="demoStepCashQR()">Make cash QR</button>
       <button class="btn btn-ghost" onclick="ApniBus.resetState(); location.reload();">Reset</button>
+      <button id="btnPhaseToggle" class="btn btn-ghost" onclick="onPhaseToggle()">Show Phase 2 ideas</button>
     </div>
 
     <dl class="now-strip">
@@ -62,24 +55,29 @@
       <div><dt>Last stop</dt><dd id="hudStop">Bhupatwala (8 km)</dd></div>
       <div><dt>Network</dt><dd id="hudNetPill">Connected</dd></div>
       <div><dt>Open seats</dt><dd id="hudSeats">17 of 20</dd></div>
-      <div><dt>Collected today</dt><dd id="hudRev">₹8,550 (₹42.8 per km)</dd></div>
-      <div><dt>Crowd</dt><dd id="hudCrowd">Half full</dd></div>
     </dl>
     <div class="log muted">
       <span role="status"><span id="syncEventLog">Press any button on a screen below to see the others change.</span> <span id="changedList"></span></span>
-      <span><span id="syncBadge">Last update</span> <span id="syncClock" class="tnum">--:--</span></span>
     </div>
 
-    <div class="tools view-tools">
-      <span class="tools-label">Show</span>
-      <div class="view-switcher">
-        <button id="vw-all" class="view-btn active" onclick="setStageView('all')">Everything</button>
-        <button id="vw-phones" class="view-btn" onclick="setStageView('phones')">Phones</button>
-        <button id="vw-depot" class="view-btn" onclick="setStageView('depot')">Depot</button>
-        <button id="vw-4up" class="view-btn" onclick="setStageView('4up')">Side by side</button>
+    <details class="more">
+      <summary>More controls</summary>
+      <div class="tools">
+        <button class="btn btn-ghost btn-sm" onclick="demoStepDeadZone()">Lose network</button>
+        <button class="btn btn-ghost btn-sm" onclick="demoStepNetworkBack()">Restore network</button>
+        <button class="btn btn-ghost btn-sm" onclick="demoStepHoldDoor()">Hold the door</button>
+        <button class="btn btn-ghost btn-sm" onclick="demoStepCashQR()">Make cash QR</button>
       </div>
-      <button id="btnPhaseToggle" class="btn btn-ghost btn-sm" onclick="onPhaseToggle()">Show Phase 2 ideas</button>
-    </div>
+      <div class="tools">
+        <span class="tools-label">Show</span>
+        <div class="view-switcher">
+          <button id="vw-all" class="view-btn active" onclick="setStageView('all')">Everything</button>
+          <button id="vw-phones" class="view-btn" onclick="setStageView('phones')">Phones</button>
+          <button id="vw-depot" class="view-btn" onclick="setStageView('depot')">Depot</button>
+          <button id="vw-4up" class="view-btn" onclick="setStageView('4up')">Side by side</button>
+        </div>
+      </div>
+    </details>
   </section>
 
   <div id="autoDemoBanner" class="demo-note" style="display:none;">
@@ -116,7 +114,6 @@
   <script src="engine.js"></script>
   <script>
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const CROWD = { EMPTY: "Empty", HALF: "Half full", STANDING: "Standing only", PACKED: "Full" };
 
     const boxes = [...document.querySelectorAll(".showcase-col"), document.querySelector(".tablet-stage")];
     const SCREENS = ["pax", "drv", "cnd", "dep"].map((kind, i) => ({
@@ -212,13 +209,8 @@
       if (bSel && bus) bSel.value = bus.busNo;
       const stop = ApniBus.ROUTE_STOPS[bus.currentStopIndex || 0] || ApniBus.ROUTE_STOPS[0];
       const openSeats = state.seats.filter(s => s.status === "available").length;
-      const ch = state.cashHandover || { cashCollected: 0, upiCollected: 0 };
-      const ep = ApniBus.computeEPKM(state);
-
       document.getElementById("hudStop").textContent = `${stop.name.split(" (")[0]} (${bus.currentKm} km)`;
       document.getElementById("hudSeats").textContent = `${openSeats} of ${state.seats.length}`;
-      document.getElementById("hudRev").textContent = `₹${(ch.cashCollected + ch.upiCollected).toLocaleString("en-IN")} (₹${ep.epkm} per km)`;
-      document.getElementById("hudCrowd").textContent = CROWD[state.crowdLevel] || CROWD.HALF;
 
       const np = document.getElementById("hudNetPill");
       np.textContent = bus.networkOnline ? "Connected" : "No network";
@@ -268,6 +260,7 @@
       const b = ApniBus.getActiveBus(state);
       b.currentKm = 14;
       b.currentStopIndex = 2;
+      b.speedKmh = b.speedKmh || 44;
       b.networkOnline = false;
       state.whatsappAlerts.unshift({
         id: "WA-DEADZONE-" + Date.now(),
@@ -354,7 +347,9 @@
       if (document.body.matches(".mode-phones, .mode-depot")) setStageView("all");
       const steps = [
         [0, () => {
-          ApniBus.resetState();
+          const state = ApniBus.resetState();
+          Object.assign(ApniBus.getActiveBus(state), { currentKm: 0, currentStopIndex: 0, speedKmh: 0 }); // the bus is still at Haridwar
+          ApniBus.saveState(state, "demo_start");
           ApniBus.bookPassengerTicket({ passenger: "Anjali Rawat", gender: "Female", seatNum: 1, from: "HDW", to: "RSK", mode: "UPI" });
           step("pax", "1 of 6. Anjali books seat 1 for ₹50 in the chat.");
         }],
@@ -404,8 +399,6 @@
     }
 
     syncStageHUD();
-    const scEl = document.getElementById("syncClock");
-    if (scEl) scEl.textContent = ApniBus.nowTime();
     document.addEventListener("keydown", (e) => {
       if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
       if (e.key === "1") { setStageView("phones"); focusPhone(0); }
@@ -416,13 +409,7 @@
     });
     window.addEventListener("apnibus:update", (e) => {
       syncStageHUD();
-      const sb = document.getElementById("syncBadge");
-      if (sb) {
-        sb.textContent = "Updated just now,";
-        setTimeout(() => { sb.textContent = "Last update"; }, 1200);
-      }
       const logEl = document.getElementById("syncEventLog");
-      const clkEl = document.getElementById("syncClock");
       const say = WHAT[e.detail && e.detail.reason];
       if (say) {
         logEl.textContent = say(ApniBus.getActiveBus(ApniBus.loadState()));
@@ -431,7 +418,6 @@
         logEl.textContent = "The shared data changed.";
       }
       compareScreens();
-      if (clkEl) clkEl.textContent = ApniBus.nowTime();
     });
   </script>
 </body>

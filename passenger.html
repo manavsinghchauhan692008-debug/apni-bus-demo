@@ -136,15 +136,15 @@
 
       <!-- Quick-Tap Shortcut Chips -->
       <div class="wa-chips">
-        <button class="wa-chip" onclick="triggerFlowBook()">Book a seat</button>
-        <button class="wa-chip" onclick="triggerLiveETA()">Where is the bus?</button>
-        <button class="wa-chip" onclick="triggerMyTickets()">My tickets</button>
-        <button class="wa-chip" onclick="triggerHoldDoor()">Hold the door</button>
-        <button class="wa-chip" onclick="triggerQueueToken()">Join queue</button>
-        <button class="wa-chip" onclick="triggerRoofBag()">Tag my bag</button>
-        <button class="wa-chip" onclick="triggerMyData()">My details</button>
+        <button class="wa-chip" onclick="triggerFlowBook()" data-hi="सीट बुक करें">Book a seat</button>
+        <button class="wa-chip" onclick="triggerLiveETA()" data-hi="बस कहाँ है?">Where is the bus?</button>
+        <button class="wa-chip" onclick="triggerMyTickets()" data-hi="मेरे टिकट">My tickets</button>
+        <button class="wa-chip" onclick="triggerHoldDoor()" data-hi="बस रोकें">Hold the door</button>
+        <button class="wa-chip" onclick="triggerQueueToken()" data-hi="लाइन में जुड़ें">Join queue</button>
+        <button class="wa-chip" onclick="triggerRoofBag()" data-hi="बैग टैग">Tag my bag</button>
+        <button class="wa-chip" onclick="triggerMyData()" data-hi="मेरी जानकारी">My details</button>
         <button id="nextStopChip" class="wa-chip" onclick="toggleAutoStopInfo()">Stop updates: off</button>
-        <button class="wa-chip" onclick="triggerUnderratedPlaces()">Places to visit</button>
+        <button class="wa-chip" onclick="triggerUnderratedPlaces()" data-hi="घूमने की जगहें">Places to visit</button>
         <button class="wa-chip phase2-only" onclick="triggerPahadiHaat()">Pahadi Haat</button>
         <button class="wa-chip phase2-only" onclick="triggerFlowHalt()">Village stop</button>
         <button class="wa-chip" style="color:var(--bad);" onclick="triggerPassengerSOS()">SOS</button>
@@ -171,65 +171,65 @@
           <div class="wa-sheet-handle"></div>
           <div class="wa-sheet-head">
             <div>
-              <div class="wa-sheet-title">Book a seat</div>
-              <div class="muted" style="font-size:0.8125rem;">UK-08-PA-1234, sample payment</div>
+              <div class="wa-sheet-title" data-hi="सीट बुक करें">Book a seat</div>
+              <div class="muted" style="font-size:0.8125rem;"><span id="sheetBusNo">UK-08-PA-1234</span>, <span data-hi="सैंपल भुगतान">sample payment</span></div>
             </div>
-            <button class="wa-sheet-close" onclick="closeSheets()">Close</button>
+            <button class="wa-sheet-close" onclick="closeSheets()" data-hi="बंद करें">Close</button>
           </div>
           <div class="wa-sheet-body">
             <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
-              <span class="muted" style="font-size:0.8125rem;">Fill for me:</span>
+              <span class="muted" style="font-size:0.8125rem;" data-hi="भर दें:">Fill for me:</span>
               <button type="button" class="wa-chip" style="padding:3px 8px;font-size:0.8125rem;" onclick="quickFillDemo('Anjali Rawat','Female')">Anjali</button>
               <button type="button" class="wa-chip" style="padding:3px 8px;font-size:0.8125rem;" onclick="quickFillDemo('Rohan Bisht','Male')">Rohan</button>
             </div>
             <div class="grid-2">
               <div class="field">
-                <label>Name</label>
+                <label for="pName" data-hi="नाम">Name</label>
                 <input id="pName" type="text" value="" placeholder="e.g. Anjali / Manav" />
               </div>
               <div class="field">
-                <label>Category</label>
+                <label for="pGender" data-hi="श्रेणी">Category</label>
                 <select id="pGender" onchange="renderSeatGrid()">
-                  <option value="Female">Woman</option>
-                  <option value="Divyang">Divyang</option>
-                  <option value="Male">Man</option>
+                  <option value="Female" data-hi="महिला">Woman</option>
+                  <option value="Divyang" data-hi="दिव्यांग">Divyang</option>
+                  <option value="Male" data-hi="पुरुष">Man</option>
                 </select>
               </div>
             </div>
 
             <div class="grid-2">
               <div class="field">
-                <label>From</label>
-                <select id="pFrom" onchange="updateFarePreview()"></select>
+                <label for="pFrom" data-hi="कहाँ से">From</label>
+                <select id="pFrom" onchange="fillToStops()"></select>
               </div>
               <div class="field">
-                <label>To</label>
+                <label for="pTo" data-hi="कहाँ तक">To</label>
                 <select id="pTo" onchange="updateFarePreview()"></select>
               </div>
             </div>
 
             <div class="field phase2-only">
-              <label>Char Dham registration number</label>
+              <label for="pYatraReg">Char Dham registration number</label>
               <input id="pYatraReg" type="text" value="" placeholder="Optional" />
             </div>
 
             <div class="row-between mb-1">
-              <span class="muted">Choose a seat. It is held for 5 minutes.</span>
+              <span class="muted" data-hi="सीट चुनें। 5 मिनट तक आपकी रहेगी।">Choose a seat. It is held for 5 minutes.</span>
               <div style="display:flex;gap:5px;flex-wrap:wrap;font-size:0.8125rem;font-weight:500;">
-                <span class="pill pill-pink">Pink: 1 to 4</span>
+                <span class="pill pill-pink" data-hi="पिंक: महिला, दिव्यांग">Pink: women, divyang</span>
                 <span id="holdTimerPill" class="pill pill-green" style="display:none;">Hold: 05:00</span>
               </div>
             </div>
             <div class="cabin-ends">
-                <span>Door</span>
-                <span>Driver</span>
+                <span data-hi="दरवाज़ा">Door</span>
+                <span data-hi="ड्राइवर">Driver</span>
             </div>
             <div id="seatGrid" class="seat-grid cabin-2x2"></div>
             <div id="seatMsg" class="muted mt-1" style="font-weight:500;min-height:16px;"></div>
           </div>
           <div class="wa-sheet-foot">
             <button class="wa-cta-btn" onclick="confirmBookingFromFlow()">
-              Pay <span id="farePreview">₹50</span> (sample payment)
+              <span data-hi="">Pay</span> <span id="farePreview">₹50</span> <span data-hi="दें (सैंपल भुगतान)">(sample payment)</span>
             </button>
           </div>
         </div>
@@ -244,24 +244,24 @@
               <div class="wa-sheet-title">Ask for a village stop</div>
               <div class="muted" style="font-size:0.8125rem;">Phase 2 idea</div>
             </div>
-            <button class="wa-sheet-close" onclick="closeSheets()">Close</button>
+            <button class="wa-sheet-close" onclick="closeSheets()" data-hi="बंद करें">Close</button>
           </div>
           <div class="wa-sheet-body">
             <div class="field">
-              <label>Village</label>
+              <label for="hVillage">Village</label>
               <input id="hVillage" type="text" value="" placeholder="e.g. Byasi Gram Panchayat" />
             </div>
             <div class="field">
-              <label>Sarpanch</label>
+              <label for="hSarpanch">Sarpanch</label>
               <input id="hSarpanch" type="text" value="" placeholder="e.g. Pradhan Mohan Singh" />
             </div>
             <div class="grid-2">
               <div class="field">
-                <label>People waiting</label>
+                <label for="hCount">People waiting</label>
                 <input id="hCount" type="number" min="1" max="40" value="" placeholder="e.g. 9" />
               </div>
               <div class="field">
-                <label>Nearest Stop</label>
+                <label for="hStop">Nearest Stop</label>
                 <select id="hStop"></select>
               </div>
             </div>
@@ -277,39 +277,39 @@
           <div class="wa-sheet-handle"></div>
           <div class="wa-sheet-head">
             <div>
-              <div class="wa-sheet-title">My details</div>
+              <div class="wa-sheet-title" data-hi="मेरी जानकारी">My details</div>
               <div class="muted" style="font-size:0.8125rem;">Change or delete any time</div>
             </div>
-            <button class="wa-sheet-close" onclick="closeSheets()">Close</button>
+            <button class="wa-sheet-close" onclick="closeSheets()" data-hi="बंद करें">Close</button>
           </div>
           <div class="wa-sheet-body">
             <div class="field">
-              <label>Full name</label>
+              <label for="profName" data-hi="पूरा नाम">Full name</label>
               <input id="profName" type="text" value="" placeholder="Enter your full name (e.g. Manav)" />
             </div>
             <div class="grid-2">
               <div class="field">
-                <label>Category</label>
+                <label for="profGender" data-hi="श्रेणी">Category</label>
                 <select id="profGender">
-                  <option value="Female">Woman</option>
-                  <option value="Divyang">Divyang</option>
-                  <option value="Male">Man</option>
+                  <option value="Female" data-hi="महिला">Woman</option>
+                  <option value="Divyang" data-hi="दिव्यांग">Divyang</option>
+                  <option value="Male" data-hi="पुरुष">Man</option>
                 </select>
               </div>
               <div class="field">
-                <label>Mobile</label>
+                <label for="profPhone" data-hi="मोबाइल">Mobile</label>
                 <input id="profPhone" type="text" value="" placeholder="Optional" />
               </div>
             </div>
             <div class="field phase2-only">
-              <label>Char Dham registration number</label>
+              <label for="profYatra">Char Dham registration number</label>
               <input id="profYatra" type="text" value="" placeholder="Optional" />
             </div>
-            <div class="muted" style="font-size:0.8125rem;">Booking mein yahi details use hongi.</div>
+            <div class="muted" style="font-size:0.8125rem;" data-hi="बुकिंग में यही जानकारी इस्तेमाल होगी।">Booking mein yahi details use hongi.</div>
           </div>
           <div class="wa-sheet-foot" style="display:flex;gap:8px;">
-            <button class="btn btn-red btn-sm" style="padding:10px 12px;" onclick="clearMyProfileData()">Delete</button>
-            <button class="wa-cta-btn" style="flex:1;" onclick="saveMyProfileData()">Save</button>
+            <button class="btn btn-red btn-sm" style="padding:10px 12px;" onclick="clearMyProfileData()" data-hi="हटाएँ">Delete</button>
+            <button class="wa-cta-btn" style="flex:1;" onclick="saveMyProfileData()" data-hi="सेव करें">Save</button>
           </div>
         </div>
       </div>
@@ -321,6 +321,7 @@
     if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embedded");
 
     let selectedSeat = null;
+    let bookingHere = false;
     let botLang = "en"; // "en" (Hinglish) | "hi" (Pure Hindi)
     let autoStopInfoEnabled = false; // Strictly optional: ON only when passenger enables it
     let lastNotifiedStopIdx = null;
@@ -395,41 +396,96 @@
       }, delay);
     }
 
+    // Pick the text for the chosen language
+    function L(hinglish, hindi) {
+      return botLang === "hi" ? hindi : hinglish;
+    }
+
+    // Seat and booking messages from engine.js, in Hindi
+    const ENGINE_HINDI = {
+      "Ye seat pehle se booked hai.": "यह सीट पहले से बुक है।",
+      "Seat available nahi hai.": "यह सीट खाली नहीं है।",
+      "Seat 1 se 4 mahilao aur divyang yatriyon ke liye reserve hain. Koi aur seat chunein.": "सीट 1 से 4 महिलाओं और दिव्यांग यात्रियों के लिए हैं। कोई और सीट चुनें।",
+      "To stop, From stop ke baad ka hona chahiye.": "आगे का स्टॉप चुनें।",
+      "Bus is stop se nikal chuki hai. Aage ka stop chunein.": "बस इस स्टॉप से निकल चुकी है। आगे का स्टॉप चुनें।"
+    };
+    function engineText(msg) {
+      return L(msg, ENGINE_HINDI[msg] || msg.replace(/^Seat (\d+) aapke liye 5 minute hold hai\.$/, "सीट $1 आपके लिए 5 मिनट रखी है।"));
+    }
+
+    function categoryText(c) {
+      return { Female: L("Woman", "महिला"), Male: L("Man", "पुरुष"), Divyang: L("Divyang", "दिव्यांग") }[c] || c;
+    }
+
+    // Tickets booked in this chat for the trip that is running
+    function myTickets() {
+      return ApniBus.loadState().tickets.filter(t => t.fromChat && !t.voided && !t.tripOver);
+    }
+
+    const BTN = {
+      book: () => ({ label: L("Book a seat", "सीट बुक करें"), onclick: "triggerFlowBook()" }),
+      choose: () => ({ label: L("Choose a seat", "सीट चुनें"), onclick: "triggerFlowBook()" }),
+      where: () => ({ label: L("Where is the bus?", "बस कहाँ है?"), onclick: "triggerLiveETA()" }),
+      places: () => ({ label: L("Places to visit on the way", "रास्ते में घूमने की जगहें"), onclick: "triggerUnderratedPlaces()" }),
+      details: () => ({ label: L("Change my details", "जानकारी बदलें"), onclick: "openEditProfileFlow()" }),
+      updates: () => ({ label: `<span data-autostop-lbl="1">${updatesLabel()}</span>`, onclick: "toggleAutoStopInfo()" })
+    };
+
+    function updatesLabel() {
+      return autoStopInfoEnabled ? L("Turn off stop updates", "स्टॉप अपडेट बंद करें") : L("Turn on stop updates", "स्टॉप अपडेट चालू करें");
+    }
+
+    // Fixed text on the page carries its Hindi in data-hi
+    function applyLang() {
+      document.querySelectorAll("[data-hi]").forEach(el => {
+        if (el.dataset.en === undefined) el.dataset.en = el.textContent;
+        el.textContent = botLang === "hi" ? el.dataset.hi : el.dataset.en;
+      });
+      document.getElementById("chatInput").placeholder = L('Type "Book", "ETA", "Hold", "Menu"...', "लिखें: सीट, बस कहाँ, टिकट, मेनू...");
+      syncNextStopToggleUI();
+    }
+
     function toggleBotLang() {
       botLang = botLang === "en" ? "hi" : "en";
       document.getElementById("langToggleBtn").textContent = botLang === "hi" ? "EN" : "हिंदी";
-      document.getElementById("chatInput").placeholder = botLang === "hi"
-        ? "लिखें: टिकट, ETA, हाट, SOS..."
-        : "Type \"Book\", \"ETA\", \"Haat\", \"SOS\"...";
+      applyLang();
       appendUserMsg(botLang === "hi" ? "भाषा: हिंदी" : "Language: Hinglish / EN");
       botReplyWithTyping(() => showMainMenu(true), 200);
     }
 
     
+    // Only someone with a ticket can ask the bus to wait
     function triggerHoldDoor() {
-      const name = ApniBus.clean((document.getElementById("pName") && document.getElementById("pName").value.trim()) || "Yatri (Paid Ticket)", 60);
-      ApniBus.requestHoldDoor(name);
-      appendUserMsg("Hold last bus for 2 minutes");
+      const ticket = myTickets()[0];
+      appendUserMsg(L("Hold the door for 2 minutes", "2 मिनट बस रोकें"));
+      if (ticket) ApniBus.requestHoldDoor(ticket.passenger);
       botReplyWithTyping(() => {
+        if (!ticket) {
+          appendBotMsg({
+            head: `<span>${L("Pehle ticket chahiye", "पहले टिकट चाहिए")}</span>`,
+            html: L("Bus sirf ticket wale yatri ke liye rukti hai. Pehle seat book karein.", "बस सिर्फ़ टिकट वाले यात्री के लिए रुकती है। पहले सीट बुक करें।"),
+            buttons: [BTN.book()]
+          });
+          return;
+        }
+        const name = `<strong>${escapeHtml(ticket.passenger)}</strong>`;
         appendBotMsg({
-          head: `<span>Driver ko bata diya</span><span class="pill pill-amber">2 minutes</span>`,
-          html: `Bus <strong>${escapeHtml(name)}</strong> ke liye 2 minute rukegi. Driver aur conductor ko message mil gaya hai.`,
-          buttons: [
-            { label: "Where is the bus?", onclick: "triggerLiveETA()" }
-          ]
+          head: `<span>${L("Driver ko bata diya", "ड्राइवर को बता दिया")}</span><span class="pill pill-amber">${L("2 minutes", "2 मिनट")}</span>`,
+          html: L(`Bus ${name} ke liye 2 minute rukegi. Driver aur conductor ko message mil gaya hai.`, `बस ${name} के लिए 2 मिनट रुकेगी। ड्राइवर और कंडक्टर को संदेश मिल गया है।`),
+          buttons: [BTN.where()]
         });
       }, 220);
     }
 
     function triggerQueueToken() {
       const cnt = ApniBus.joinEveningQueue("HDW");
-      appendUserMsg("I am in the evening queue at Haridwar");
+      appendUserMsg(L("I am in the evening queue at Haridwar", "मैं हरिद्वार की शाम की लाइन में हूँ"));
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>Queue mein naam jud gaya</span><span class="pill pill-green">${cnt} people</span>`,
-          html: `Haridwar ISBT par ab <strong>${cnt} log</strong> queue mein hain. Depot ko yeh ginti dikhti hai.`,
+          head: `<span>${L("Queue mein naam jud gaya", "लाइन में नाम जुड़ गया")}</span><span class="pill pill-green">${cnt} ${L("people", "लोग")}</span>`,
+          html: L(`Haridwar ISBT par ab <strong>${cnt} log</strong> queue mein hain. Depot ko yeh ginti dikhti hai.`, `हरिद्वार ISBT पर अब <strong>${cnt} लोग</strong> लाइन में हैं। डिपो को यह गिनती दिखती है।`),
           buttons: [
-            { label: "Book a seat", onclick: "triggerFlowBook()" }
+            BTN.book()
           ]
         });
       }, 220);
@@ -437,11 +493,11 @@
 
     function triggerRoofBag() {
       const bag = ApniBus.registerRoofBag("Roof Suitcase");
-      appendUserMsg("Tag my roof bag");
+      appendUserMsg(L("Tag my roof bag", "मेरे बैग का टैग बनाओ"));
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>Bag tag</span><span class="pill pill-blue">${bag.id}</span>`,
-          html: `Aapke bag ka tag <strong>${bag.id}</strong> hai. Utarte waqt conductor ko dikhayein.`
+          head: `<span>${L("Bag tag", "बैग टैग")}</span><span class="pill pill-blue">${bag.id}</span>`,
+          html: L(`Aapke bag ka tag <strong>${bag.id}</strong> hai. Utarte waqt conductor ko dikhayein.`, `आपके बैग का टैग <strong>${bag.id}</strong> है। उतरते समय कंडक्टर को दिखाएँ।`)
         });
       }, 220);
     }
@@ -466,13 +522,13 @@
       appendUserMsg(botLang === "hi" ? "आपातकाल मदद" : "SOS");
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>${botLang === "hi" ? "डिपो कंट्रोल को अलर्ट भेज दिया गया" : "SOS sent to the depot (demo)"}</span><span class="pill pill-red">${sosId}</span>`,
+          head: `<span>${botLang === "hi" ? "SOS डिपो को भेजा गया (डेमो)" : "SOS sent to the depot (demo)"}</span><span class="pill pill-red">${sosId}</span>`,
           headClass: "alert-head",
           html: botLang === "hi"
-            ? `बस <strong>${bus.busNo}</strong> (${stop.name}, ${bus.currentKm} km) की लाइव लोकेशन <strong>Haridwar Depot Control Room</strong> को भेज दी गई है।<br/><br/>तुरंत पुलिस सहायता के लिए <strong>112</strong> पर कॉल करें।`
+            ? `हरिद्वार डिपो को दिख रहा है कि <strong>${bus.busNo}</strong>, <strong>${stop.name}</strong> के पास है (${bus.currentKm} km)।<br/><br/>यह सिर्फ़ डेमो है। असली आपातकाल में <strong>112</strong> पर कॉल करें।`
             : `Haridwar depot can see that <strong>${bus.busNo}</strong> is near <strong>${stop.name}</strong>, ${bus.currentKm} km.<br/><br/>This is a demo. In a real emergency, call <strong>112</strong>.`,
           buttons: [
-            { label: botLang === "hi" ? "लाइव बस लोकेशन देखें" : "Where is the bus?", onclick: "triggerLiveETA()" }
+            BTN.where()
           ]
         });
       }, 220);
@@ -526,16 +582,31 @@
        FLOW 1: SEAT BOOKING & WHATSAPP UPI QR TICKET
        ========================================================= */
     function populateStops() {
-      const fromEl = document.getElementById("pFrom");
-      const toEl = document.getElementById("pTo");
-      const hStop = document.getElementById("hStop");
-      ApniBus.ROUTE_STOPS.forEach((s, idx) => {
-        fromEl.innerHTML += `<option value="${s.id}" ${idx === 0 ? "selected" : ""}>${s.name}</option>`;
-        toEl.innerHTML += `<option value="${s.id}" ${idx === 4 ? "selected" : ""}>${s.name}</option>`;
-        hStop.innerHTML += `<option value="${s.id}" ${idx === 3 ? "selected" : ""}>${s.name}</option>`;
-      });
-      toEl.innerHTML += `<option value="INT_VARANASI">Varanasi / Banaras (UP, Interstate)</option>`;
-      toEl.innerHTML += `<option value="INT_DELHI">Delhi ISBT (DL, Interstate)</option>`;
+      document.getElementById("hStop").innerHTML = ApniBus.ROUTE_STOPS.map((s, idx) => `<option value="${s.id}" ${idx === 3 ? "selected" : ""}>${s.name}</option>`).join("");
+      fillStops();
+    }
+
+    // "From" lists the stops where the bus can still pick someone up
+    let filledFor = null;
+    function fillStops() {
+      const bus = ApniBus.getActiveBus(ApniBus.loadState());
+      const stops = ApniBus.boardingStops(bus);
+      if (filledFor === bus.busNo + stops[0].id) return;
+      filledFor = bus.busNo + stops[0].id;
+      const from = document.getElementById("pFrom");
+      const old = from.value;
+      from.innerHTML = stops.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      from.value = stops.some(s => s.id === old) ? old : stops[0].id;
+      fillToStops();
+    }
+
+    function fillToStops() {
+      const to = document.getElementById("pTo");
+      const old = to.value || "RSK";
+      const from = ApniBus.ROUTE_STOPS.find(s => s.id === document.getElementById("pFrom").value);
+      to.innerHTML = ApniBus.ROUTE_STOPS.filter(s => s.km > from.km).map(s => `<option value="${s.id}">${s.name}</option>`).join("")
+        + `<option value="INT_VARANASI">Varanasi / Banaras (UP, Interstate)</option><option value="INT_DELHI">Delhi ISBT (DL, Interstate)</option>`;
+      to.value = [...to.options].some(o => o.value === old) ? old : "RSK";
       updateFarePreview();
     }
 
@@ -546,7 +617,7 @@
         document.getElementById("farePreview").textContent = "Interstate";
         if (msgEl) {
           msgEl.style.color = "var(--warn)";
-          msgEl.textContent = "Yeh jagah Uttarakhand ke bahar hai. Aage badhein to bus bay ki jaankari milegi.";
+          msgEl.textContent = L("Yeh jagah Uttarakhand ke bahar hai. Aage badhein to bus bay ki jaankari milegi.", "यह जगह उत्तराखंड के बाहर है। आगे बढ़ें तो बस बे की जानकारी मिलेगी।");
         }
         return;
       }
@@ -564,6 +635,16 @@
       document.getElementById("sheetProfile").classList.add("open");
     }
 
+    function detailRows(name, category, phone, yatraReg) {
+      const empty = L("Not set", "नहीं भरा");
+      return [
+        [L("Name", "नाम"), name || empty],
+        [L("Category", "श्रेणी"), categoryText(category)],
+        [L("Mobile", "मोबाइल"), phone || empty],
+        ...(yatraReg ? [[L("Char Dham number", "चार धाम नंबर"), yatraReg]] : [])
+      ].map(([k, v]) => `<strong>${k}:</strong> ${escapeHtml(v)}`).join("<br/>");
+    }
+
     function triggerMyData() {
       const curName = document.getElementById("pName").value.trim() || passengerProfile.name;
       const curGender = document.getElementById("pGender").value || passengerProfile.gender;
@@ -572,19 +653,14 @@
       appendUserMsg(botLang === "hi" ? "मेरी जानकारी दिखाओ" : "Show my details");
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>${botLang === "hi" ? "मेरा यात्री डेटा" : "My details"}</span>`,
+          head: `<span>${botLang === "hi" ? "मेरी जानकारी" : "My details"}</span>`,
           html: curName
-            ? `<div class="wa-prod-card" style="display:block;">
-                <strong>Name:</strong> ${escapeHtml(curName)}<br/>
-                <strong>Category:</strong> ${escapeHtml(curGender)}<br/>
-                <strong>Mobile:</strong> ${curPhone ? escapeHtml(curPhone) : '<span class="muted">Not set</span>'}<br/>
-                <strong>Yatra Reg:</strong> ${curYatra ? escapeHtml(curYatra) : '<span class="muted">Not set</span>'}
-              </div>
-              <div class="muted mt-1">Galat ho to neeche se badal lein.</div>`
-            : `${botLang === "hi" ? "अभी आपकी यात्री जानकारी सेव नहीं है। नीचे बटन दबाकर अपना नाम व श्रेणी भरें:" : "Abhi koi detail save nahi hai."}`,
+            ? `<div class="wa-prod-card" style="display:block;">${detailRows(curName, curGender, curPhone, curYatra)}</div>
+              <div class="muted mt-1">${L("Galat ho to neeche se badal lein.", "गलत हो तो नीचे से बदल लें।")}</div>`
+            : L("Abhi koi detail save nahi hai.", "अभी आपकी जानकारी सेव नहीं है।"),
           buttons: [
-            { label: botLang === "hi" ? "जानकारी बदलें" : "Change my details", onclick: "openEditProfileFlow()" },
-            { label: "Book a seat", onclick: "triggerFlowBook()" }
+            BTN.details(),
+            BTN.book()
           ]
         });
       }, 200);
@@ -600,18 +676,14 @@
       document.getElementById("pGender").value = gender;
       document.getElementById("pYatraReg").value = yatraReg;
       closeSheets();
-      appendUserMsg(botLang === "hi" ? `विवरण अपडेट किया: ${name || "खाता"}` : `Updated details: ${name || "Profile"} (${gender})`);
+      appendUserMsg(botLang === "hi" ? `विवरण अपडेट किया: ${name || "खाता"}` : `Updated details: ${name || "Profile"}`);
       botReplyWithTyping(() => {
         appendBotMsg({
           head: `<span>${botLang === "hi" ? "यात्री विवरण सेव हो गया" : "Details saved"}</span>`,
-          html: `<strong>Name:</strong> ${escapeHtml(name || "Not set")}<br/>
-            <strong>Category:</strong> ${escapeHtml(gender)}<br/>
-            ${phone ? `<strong>Mobile:</strong> ${escapeHtml(phone)}<br/>` : ""}
-            ${yatraReg ? `<strong>Yatra Reg:</strong> ${escapeHtml(yatraReg)}<br/>` : ""}
-            <span class="muted">Booking mein yahi details use hongi.</span>`,
+          html: `${detailRows(name, gender, phone, yatraReg)}<br/><span class="muted">${L("Booking mein yahi details use hongi.", "बुकिंग में यही जानकारी इस्तेमाल होगी।")}</span>`,
           buttons: [
-            { label: "Change again", onclick: "openEditProfileFlow()" },
-            { label: "Book a seat", onclick: "triggerFlowBook()" }
+            BTN.details(),
+            BTN.book()
           ]
         });
       }, 200);
@@ -622,20 +694,22 @@
       document.getElementById("pName").value = "";
       document.getElementById("pYatraReg").value = "";
       closeSheets();
-      appendUserMsg("Delete my details");
+      appendUserMsg(L("Delete my details", "मेरी जानकारी हटाओ"));
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>Details deleted</span>`,
-          html: `Aapka naam, mobile aur yatra number hata diya gaya hai.`,
+          head: `<span>${L("Details deleted", "जानकारी हटा दी गई")}</span>`,
+          html: L("Aapki details hata di gayi hain.", "आपकी जानकारी हटा दी गई है।"),
           buttons: [
-            { label: "Add details", onclick: "openEditProfileFlow()" }
+            { label: L("Add details", "जानकारी भरें"), onclick: "openEditProfileFlow()" }
           ]
         });
       }, 200);
     }
 
     function triggerFlowBook() {
+      fillStops();
       renderSeatGrid();
+      document.getElementById("sheetBusNo").textContent = ApniBus.getActiveBus().busNo;
       document.getElementById("sheetBook").classList.add("open");
     }
 
@@ -649,6 +723,7 @@
     function renderSeatGrid() {
       const state = ApniBus.loadState();
       const grid = document.getElementById("seatGrid");
+      const focused = document.activeElement && document.activeElement.dataset.seat;
       grid.innerHTML = "";
       state.seats.forEach((s, idx) => {
         if (idx % 4 === 2) {
@@ -657,14 +732,19 @@
           
           grid.appendChild(aisle);
         }
-        const div = document.createElement("div");
-        div.className = "seat" +
-          (s.isPink ? " pink" : "") +
-          (s.status === "booked" ? " booked" : (s.num === selectedSeat || s.status === "held") ? " held" : "") +
-          (s.violation ? " violation" : "");
-        div.innerHTML = `${s.num}<div style="font-size:0.8125rem;font-weight:400;">${s.status === "booked" ? "Taken" : (s.num === selectedSeat || s.status === "held") ? "Held" : s.isPink ? "Pink" : "Open"}</div>`;
-        if (s.status !== "booked") div.onclick = () => onSeatClick(s.num);
-        grid.appendChild(div);
+        const taken = s.status === "booked";
+        const held = !taken && (s.num === selectedSeat || s.status === "held");
+        const label = taken ? L("Taken", "भरी") : held ? L("Held", "आपकी") : s.isPink ? L("Pink", "पिंक") : L("Open", "खाली");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.seat = s.num;
+        btn.className = "seat" + (s.isPink ? " pink" : "") + (taken ? " booked" : held ? " held" : "") + (s.violation ? " violation" : "");
+        btn.disabled = taken;
+        btn.setAttribute("aria-label", `Seat ${s.num}, ${label}${s.isPink ? ", for women and divyang" : ""}`);
+        btn.innerHTML = `${s.num}<span>${label}</span>`;
+        btn.onclick = () => onSeatClick(s.num);
+        grid.appendChild(btn);
+        if (focused === String(s.num)) btn.focus({ preventScroll: true });
       });
       const heldSeat = state.seats.find(s => s.status === "held" && s.holdUntil && s.holdUntil > Date.now());
       const hp = document.getElementById("holdTimerPill");
@@ -674,7 +754,7 @@
           const mm = String(Math.floor(sec / 60)).padStart(2, "0");
           const ss = String(sec % 60).padStart(2, "0");
           hp.style.display = "inline-flex";
-          hp.textContent = `Seat ${heldSeat.num}, ${mm}:${ss}`;
+          hp.textContent = `${L("Seat", "सीट")} ${heldSeat.num}, ${mm}:${ss}`;
         } else {
           hp.style.display = "none";
         }
@@ -692,7 +772,7 @@
       const res = ApniBus.holdSeat(num, gender);
       const msgEl = document.getElementById("seatMsg");
       msgEl.style.color = res.ok ? "var(--good)" : "var(--bad)";
-      msgEl.textContent = res.msg;
+      msgEl.textContent = engineText(res.msg);
       if (res.ok) {
         selectedSeat = num;
       }
@@ -700,17 +780,18 @@
     }
 
     function triggerVoiceBooking() {
-      appendUserMsg("Voice note: \"Haridwar se Rishikesh 1 seat book karo\"");
-      ApniBus.speakHindi("हरिद्वार से ऋषिकेश की सीट चुनने के लिए मैप खोल दिया है।");
+      appendUserMsg(L("Voice note: \"Rishikesh ki 1 seat book karo\"", "वॉइस नोट: \"ऋषिकेश की 1 सीट बुक करो\""));
+      ApniBus.speakHindi("ऋषिकेश की सीट चुनने के लिए मैप खोल दिया है।");
       botReplyWithTyping(() => {
-        document.getElementById("pFrom").value = "HDW";
+        fillStops();
         document.getElementById("pTo").value = "RSK";
         updateFarePreview();
+        const from = ApniBus.ROUTE_STOPS.find(s => s.id === document.getElementById("pFrom").value);
         appendBotMsg({
-          head: `<span>Voice booking (simulated)</span><span class="pill pill-green">HDW to RSK</span>`,
-          html: `Aapne kaha: <strong>Haridwar ISBT to Rishikesh</strong> (₹${ApniBus.calculateFare("HDW", "RSK")}). Ab seat chunein.`,
+          head: `<span>${L("Voice booking (simulated)", "आवाज़ से बुकिंग (सिर्फ़ डेमो)")}</span><span class="pill pill-green">${from.id} to RSK</span>`,
+          html: L(`Aapne kaha: <strong>Rishikesh</strong>. ${from.name} se kiraya ₹${ApniBus.calculateFare(from.id, "RSK")}. Ab seat chunein.`, `आपने कहा: <strong>ऋषिकेश</strong>। ${from.name} से किराया ₹${ApniBus.calculateFare(from.id, "RSK")}। अब सीट चुनें।`),
           buttons: [
-            { label: "Choose a seat", onclick: "triggerFlowBook()" }
+            BTN.choose()
           ]
         });
       }, 240);
@@ -727,7 +808,7 @@
       if (!selectedSeat) {
         const msgEl = document.getElementById("seatMsg");
         msgEl.style.color = "var(--warn)";
-        msgEl.textContent = "Pehle ek khaali seat chunein.";
+        msgEl.textContent = L("Pehle ek khaali seat chunein.", "पहले एक खाली सीट चुनें।");
         return;
       }
       const nameEl = document.getElementById("pName");
@@ -735,7 +816,7 @@
       if (!name) {
         const msgEl = document.getElementById("seatMsg");
         msgEl.style.color = "var(--warn)";
-        msgEl.textContent = "Upar apna naam likhein.";
+        msgEl.textContent = L("Upar apna naam likhein.", "ऊपर अपना नाम लिखें।");
         nameEl.focus();
         return;
       }
@@ -744,6 +825,7 @@
       const to = document.getElementById("pTo").value;
       const yatraReg = document.getElementById("pYatraReg").value;
 
+      bookingHere = true; // the ticket card below replaces the "Trip update" message
       const res = ApniBus.bookPassengerTicket({
         passenger: name,
         gender,
@@ -753,15 +835,12 @@
         yatraReg,
         mode: "UPI"
       });
+      bookingHere = false;
       if (!res.ok) {
         document.getElementById("seatMsg").style.color = "var(--bad)";
-        document.getElementById("seatMsg").textContent = res.msg;
+        document.getElementById("seatMsg").textContent = engineText(res.msg);
         return;
       }
-
-      // Mark the auto-pushed whatsappAlert from this booking as already handled so we don't duplicate
-      const latestState = ApniBus.loadState();
-      if (latestState.whatsappAlerts[0]) seenAlertIds.add(latestState.whatsappAlerts[0].id);
 
       selectedSeat = null;
       document.getElementById("seatMsg").textContent = "";
@@ -769,22 +848,22 @@
       ApniBus.playTone("chime");
 
       const t = res.ticket;
-      appendUserMsg(`Seat ${t.seat}, ${t.from} to ${t.to}, ₹${t.fare}`);
+      appendUserMsg(`${L("Seat", "सीट")} ${t.seat}, ${t.from} to ${t.to}, ₹${t.fare}`);
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>Your ticket</span><span class="pill pill-green" data-ticket-status="${t.id}">Booked</span>`,
+          head: `<span>${L("Your ticket", "आपका टिकट")}</span><span class="pill pill-green" data-ticket-status="${t.id}" data-waiting="${L("Booked", "बुक हो गया")}">${L("Booked", "बुक हो गया")}</span>`,
           html: `
-            <strong>${t.passenger}</strong> (${t.gender}), Bus <strong>${t.busNo}</strong>
+            <strong>${t.passenger}</strong> (${categoryText(t.gender)}), ${L("Bus", "बस")} <strong>${t.busNo}</strong>
             <div class="wa-pass-route">
               <span>${t.from}</span>
-              <span class="wa-pass-line">Seat ${t.seat}</span>
+              <span class="wa-pass-line">${L("Seat", "सीट")} ${t.seat}</span>
               <span>${t.to}</span>
             </div>
-            Paid <strong>₹${t.fare}</strong> by ${t.mode} (sample payment)
+            ${L(`Paid <strong>₹${t.fare}</strong> by ${t.mode} (sample payment)`, `${t.mode} से <strong>₹${t.fare}</strong> दिए (सैंपल भुगतान)`)}
             <div class="wa-ticket-box">
               <div>
                 <div style="font-weight:600;color:var(--good);font-size:0.875rem;">${t.id}, PIN: ${t.backupPin}</div>
-                <div class="muted" style="font-size:0.8125rem;">Conductor ko yeh PIN ya QR dikhayein</div>
+                <div class="muted" style="font-size:0.8125rem;">${L("Conductor ko yeh PIN ya QR dikhayein", "कंडक्टर को यह PIN या QR दिखाएँ")}</div>
                 ${t.yatraVerified ? `<div class="mt-1"><span class="pill pill-green">Char Dham number added</span></div>` : ""}
               </div>
               <div class="wa-qr-mini">
@@ -794,10 +873,10 @@
             </div>
           `,
           buttons: [
-            { label: "Share trip with family", onclick: `shareFamilyTrip('${t.id}', ${t.seat})` },
-            { label: `<span data-autostop-lbl="1">${autoStopInfoEnabled ? "Turn off stop updates" : "Turn on stop updates"}</span>`, onclick: "toggleAutoStopInfo()" },
-            { label: "Where is the bus?", onclick: "triggerLiveETA()" },
-            { label: "Order from Pahadi Haat to seat " + t.seat, onclick: "triggerPahadiHaat(" + t.seat + ")" }
+            { label: L("Share trip with family", "परिवार को यात्रा भेजें"), onclick: `shareFamilyTrip('${t.id}', ${t.seat})` },
+            BTN.updates(),
+            BTN.where(),
+            ...(ApniBus.loadState().phase2Mode ? [{ label: "Order from Pahadi Haat to seat " + t.seat, onclick: "triggerPahadiHaat(" + t.seat + ")" }] : [])
           ]
         });
       });
@@ -811,19 +890,19 @@
       const bus = ApniBus.getActiveBus(state);
       const rows = ApniBus.ROUTE_STOPS.map((st, idx) => {
         const eta = ApniBus.calculateDynamicETA(bus.currentKm, st.km, bus.speedKmh, st.slowZone || st.elevation > 400);
-        const hasHalt = state.haltRequests.some(h => h.stopId === st.id && h.status === "ACTIVE");
+        const hasHalt = state.phase2Mode && state.haltRequests.some(h => h.stopId === st.id && h.status === "ACTIVE");
         const cls = "wa-eta-row" + (st.km < bus.currentKm ? " passed" : idx === bus.currentStopIndex ? " current" : hasHalt ? " halt" : "");
         return `
           <div class="${cls}">
             <div>
               <strong>${st.name}</strong>
-              ${!st.network ? '<span class="pill pill-red">No network</span>' : ""}
-              ${hasHalt ? '<span class="pill pill-pink">Stop asked</span>' : ""}
-              <div class="muted" style="font-size:0.8125rem;">${st.km} km, ${st.elevation}m</div>
+              ${!st.network ? `<span class="pill pill-red">${L("No network", "नेटवर्क नहीं")}</span>` : ""}
+              ${hasHalt ? `<span class="pill pill-pink">${L("Stop asked", "रुकने का अनुरोध")}</span>` : ""}
+              <div class="muted" style="font-size:0.8125rem;">${st.km} km</div>
             </div>
             <div style="display:flex;flex-shrink:0;align-items:center;gap:8px;">
-              <strong>${st.km <= bus.currentKm ? "Passed" : eta.etaMin + "&nbsp;min"}</strong>
-              <button class="btn btn-ghost btn-sm" style="white-space:nowrap;" onclick="tellMoreStop('${st.id}')">About</button>
+              <strong>${st.km <= bus.currentKm ? L("Passed", "निकल गई") : eta.etaMin + "&nbsp;" + L("min", "मिनट")}</strong>
+              <button class="btn btn-ghost btn-sm" style="white-space:nowrap;" onclick="tellMoreStop('${st.id}')">${L("About", "जानें")}</button>
             </div>
           </div>
         `;
@@ -833,8 +912,8 @@
       const crowdBadge = crowd === "EMPTY" ? "pill-green" : crowd === "PACKED" ? "pill-red" : "pill-amber";
       return `
         <div class="row-between">
-          <div>Bus <strong>${bus.busNo}</strong>, <strong>${bus.speedKmh} km/h</strong></div>
-          <span class="pill ${crowdBadge}">${{ EMPTY: "Empty", HALF: "Half full", STANDING: "Standing only", PACKED: "Full" }[crowd] || crowd}</span>
+          <div>${L("Bus", "बस")} <strong>${bus.busNo}</strong>, <strong>${bus.speedKmh} km/h</strong></div>
+          <span class="pill ${crowdBadge}">${{ EMPTY: L("Empty", "खाली"), HALF: L("Half full", "आधी भरी"), STANDING: L("Standing only", "खड़े होने की जगह"), PACKED: L("Full", "पूरी भरी") }[crowd] || crowd}</span>
         </div>
         <div class="wa-eta-list">${rows}</div>
       `;
@@ -845,14 +924,14 @@
       appendUserMsg(userRawText || `Haridwar to ${info.city}`);
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>Outside Uttarakhand</span>`,
+          head: `<span>${L("Outside Uttarakhand", "उत्तराखंड के बाहर")}</span>`,
           html: botLang === "hi"
             ? `<strong>${info.city}</strong> उत्तराखंड के बाहर (<strong>${info.state}</strong>) है। यह डेमो सिर्फ़ हरिद्वार–ऋषिकेश के लिए है।<br/><br/>
               <div class="wa-prod-card" style="display:block;">
                 <strong style="color:var(--warn);">आप क्या कर सकते हैं</strong>
                 <div class="muted" style="color:var(--text-soft);margin-top:3px;">
-                  1. <strong>सीधी अंतरराज्यीय बस:</strong> ${info.bay} (UTC आधिकारिक पोर्टल / काउंटर)<br/>
-                  2. <strong>2-लेग कनेक्शन:</strong> ${info.hub} के माध्यम से (Phase-2 ONDC / UPSRTC सिंक)
+                  <strong>बस यहाँ से मिलेगी:</strong> ${info.bay}<br/>
+                  <strong>रास्ता:</strong> ${info.note}
                 </div>
               </div>`
             : `<strong>${info.city}</strong> is outside Uttarakhand. This demo covers only Haridwar to Rishikesh.<br/><br/>
@@ -864,8 +943,8 @@
                 </div>
               </div>`,
           buttons: [
-            { label: "Book Haridwar to Rishikesh", onclick: "triggerFlowBook()" },
-            { label: "Where is the bus?", onclick: "triggerLiveETA()" }
+            BTN.book(),
+            BTN.where()
           ]
         });
       }, 240);
@@ -873,19 +952,19 @@
 
     function shareFamilyTrip(tId, seatNum) {
       const state = ApniBus.loadState();
-      const bus = state.fleet[0];
+      const bus = ApniBus.getActiveBus(state);
       const stop = ApniBus.ROUTE_STOPS[bus.currentStopIndex] || ApniBus.ROUTE_STOPS[0];
-      appendUserMsg(botLang === "hi" ? "परिवार के साथ लाइव बस लोकेशन शेयर करें" : "Share live trip link with family");
+      appendUserMsg(botLang === "hi" ? "परिवार को यात्रा भेजें" : "Share live trip link with family");
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>Link for your family</span>`,
-          html: `In a real version this link would show the bus to your family:<br/><br/>
+          head: `<span>${L("Link for your family", "परिवार के लिए लिंक")}</span>`,
+          html: `${L("In a real version this link would show the bus to your family:", "असली ऐप में इस लिंक से परिवार को बस दिखती:")}<br/><br/>
             <div class="wa-prod-card" style="display:block;">
               <strong style="color:var(--primary);">apnibus.uk/live/${bus.busNo.replace(/-/g,"")}/${tId}</strong>
-              <div class="muted" style="color:var(--text-soft);margin-top:3px;">Bus <strong>${bus.busNo}</strong>, Seat ${seatNum}, near <strong>${stop.name}</strong> (${bus.speedKmh} km/h).<br/>Sample link, it does not open.</div>
+              <div class="muted" style="color:var(--text-soft);margin-top:3px;">${L(`Bus <strong>${bus.busNo}</strong>, Seat ${seatNum}, near <strong>${stop.name}</strong>.<br/>Sample link, it does not open.`, `बस <strong>${bus.busNo}</strong>, सीट ${seatNum}, <strong>${stop.name}</strong> के पास।<br/>यह सैंपल लिंक है, खुलेगा नहीं।`)}</div>
             </div>`,
           buttons: [
-            { label: "Send SOS", onclick: "triggerPassengerSOS()" }
+            { label: L("Send SOS", "SOS भेजें"), onclick: "triggerPassengerSOS()" }
           ]
         });
       }, 200);
@@ -898,7 +977,7 @@
       appendUserMsg(botLang === "hi" ? `${st.name} के बारे में और बताएं` : `Tell me more about ${st.name}`);
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>${info.title}</span><span class="pill pill-blue">${st.elevation}m</span>`,
+          head: `<span>${info.title}</span>`,
           html: `
             <div style="margin-bottom:6px;"><strong>${botLang === "hi" ? "इस जगह के बारे में" : "About this place"}</strong><br/>${botLang === "hi" ? info.historyHi : info.history}</div>
             <div class="wa-prod-card" style="display:block;">
@@ -907,8 +986,8 @@
             </div>
           `,
           buttons: [
-            { label: "Places to visit", onclick: "triggerUnderratedPlaces()" },
-            { label: "Where is the bus?", onclick: "triggerLiveETA()" }
+            BTN.places(),
+            BTN.where()
           ]
         });
       }, 220);
@@ -917,19 +996,17 @@
     function syncNextStopToggleUI() {
       const chip = document.getElementById("nextStopChip");
       if (chip) {
-        chip.innerHTML = autoStopInfoEnabled ? "Stop updates: on" : "Stop updates: off";
+        chip.textContent = autoStopInfoEnabled ? L("Stop updates: on", "स्टॉप अपडेट: चालू") : L("Stop updates: off", "स्टॉप अपडेट: बंद");
         chip.style.borderColor = autoStopInfoEnabled ? "var(--good)" : "";
         chip.style.color = autoStopInfoEnabled ? "var(--good)" : "";
       }
       document.querySelectorAll(`[data-autostop-lbl="1"]`).forEach(el => {
-        el.innerHTML = autoStopInfoEnabled
-          ? "Turn off stop updates"
-          : "Turn on stop updates";
+        el.textContent = updatesLabel();
       });
     }
 
     function sendNextStopUpdateCard(state, isInitialOptIn = false) {
-      const bus = state.fleet[0];
+      const bus = ApniBus.getActiveBus(state);
       const nextIdx = Math.min(bus.currentStopIndex + 1, ApniBus.ROUTE_STOPS.length - 1);
       const nextSt = ApniBus.ROUTE_STOPS[nextIdx];
       const info = ApniBus.STOP_GUIDE[nextSt.id];
@@ -941,8 +1018,8 @@
             : "You will get a message before each stop.<br/><br/>")
         : "";
       appendBotMsg({
-        head: `<span>${botLang === "hi" ? "अगला स्टॉप:" : "Next stop:"} ${nextSt.name}</span><span class="pill pill-green">${eta.etaMin} min, ${eta.remKm} km</span>`,
-        html: `${intro}<strong>${info.title}</strong> (${nextSt.elevation}m)<br/>
+        head: `<span>${botLang === "hi" ? "अगला स्टॉप:" : "Next stop:"} ${nextSt.name}</span><span class="pill pill-green">${eta.etaMin} ${L("min", "मिनट")}, ${eta.remKm} km</span>`,
+        html: `${intro}<strong>${info.title}</strong><br/>
           ${botLang === "hi" ? info.historyHi : info.history}
           <div class="wa-prod-card" style="display:block;margin-top:6px;">
             <strong style="color:var(--good);">${botLang === "hi" ? "सुझाव" : "Tip"}</strong>
@@ -950,8 +1027,8 @@
           </div>`,
         buttons: [
           { label: `${botLang === "hi" ? "जानकारी:" : "About"} ${nextSt.name}`, onclick: `tellMoreStop('${nextSt.id}')` },
-          { label: "Places to visit", onclick: "triggerUnderratedPlaces()" },
-          { label: "Turn off stop updates", onclick: "toggleAutoStopInfo()" }
+          BTN.places(),
+          BTN.updates()
         ]
       });
     }
@@ -959,7 +1036,7 @@
     function toggleAutoStopInfo() {
       autoStopInfoEnabled = !autoStopInfoEnabled;
       const state = ApniBus.loadState();
-      lastNotifiedStopIdx = state.fleet[0].currentStopIndex;
+      lastNotifiedStopIdx = ApniBus.getActiveBus(state).currentStopIndex;
       syncNextStopToggleUI();
       appendUserMsg(autoStopInfoEnabled
         ? (botLang === "hi" ? "अगले स्टॉप के अपडेट: चालू करें" : "Turn on stop updates")
@@ -987,31 +1064,31 @@
               <strong style="color:var(--warn);">${pl.name}</strong>
               <span class="pill pill-green">${pl.dist}</span>
             </div>
-            <div class="muted" style="font-size:0.8125rem;margin-top:2px;">Nearest stop: <strong>${pl.nearStop}</strong></div>
+            <div class="muted" style="font-size:0.8125rem;margin-top:2px;">${L("Nearest stop:", "पास का स्टॉप:")} <strong>${pl.nearStop}</strong></div>
             <div style="font-size:0.8125rem;color:var(--text-soft);margin-top:3px;">${pl.vibe}</div>
           </div>
         `).join("");
         appendBotMsg({
-          head: `<span>Places to visit</span>`,
-          html: `Is route ke paas yeh jagahein hain:${cards}`,
+          head: `<span>${L("Places to visit", "घूमने की जगहें")}</span>`,
+          html: `${L("Is route ke paas yeh jagahein hain:", "इस रास्ते के पास ये जगहें हैं:")}${cards}`,
           buttons: [
-            { label: "Book a seat", onclick: "triggerFlowBook()" },
-            { label: "Where is the bus?", onclick: "triggerLiveETA()" }
+            BTN.book(),
+            BTN.where()
           ]
         });
       }, 240);
     }
 
     function triggerLiveETA() {
-      appendUserMsg("Where is the bus?");
+      appendUserMsg(L("Where is the bus?", "बस कहाँ है?"));
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>Where is the bus?</span><span class="pill pill-blue">Simulated</span>`,
+          head: `<span>${L("Where is the bus?", "बस कहाँ है?")}</span><span class="pill pill-blue">${L("Simulated", "सिर्फ़ डेमो")}</span>`,
           html: `<div data-live-eta-card="1">${buildLiveETAHtml()}</div>`,
           buttons: [
-            { label: `<span data-autostop-lbl="1">${autoStopInfoEnabled ? "Turn off stop updates" : "Turn on stop updates"}</span>`, onclick: "toggleAutoStopInfo()" },
-            { label: "Places to visit on the way", onclick: "triggerUnderratedPlaces()" },
-            { label: "Book a seat", onclick: "triggerFlowBook()" }
+            BTN.updates(),
+            BTN.places(),
+            BTN.book()
           ]
         });
       });
@@ -1057,7 +1134,7 @@
             Banane wale: <strong>${o.shg}</strong><br/>
             Bus <strong>${o.stopName}</strong> par rukegi tab seat ${o.seat} par milega.`,
           buttons: [
-            { label: "Where is the bus?", onclick: "triggerLiveETA()" }
+            BTN.where()
           ]
         });
       });
@@ -1090,9 +1167,9 @@
     }
 
     function submitHaltFromFlow() {
-      const village = document.getElementById("hVillage").value.trim() || "Byasi Gram Panchayat";
-      const sarpanch = document.getElementById("hSarpanch").value.trim() || "Pradhan";
-      const count = document.getElementById("hCount").value || 5;
+      const village = ApniBus.clean(document.getElementById("hVillage").value, 60) || "Byasi Gram Panchayat";
+      const sarpanch = ApniBus.clean(document.getElementById("hSarpanch").value, 60) || "Pradhan";
+      const count = Number(document.getElementById("hCount").value) || 5;
       const stopId = document.getElementById("hStop").value;
       const stopObj = ApniBus.ROUTE_STOPS.find(s => s.id === stopId);
 
@@ -1103,10 +1180,10 @@
       botReplyWithTyping(() => {
         appendBotMsg({
           head: `<span>Sent to the driver</span>`,
-          html: `<strong>${village}</strong> se <strong>${count} yatriyo</strong> ka message <strong>UK-08-PA-1234</strong> ke driver ko mil gaya hai.<br/>
+          html: `<strong>${village}</strong> se <strong>${count} yatriyo</strong> ka message <strong>${ApniBus.getActiveBus().busNo}</strong> ke driver ko mil gaya hai.<br/>
             Sarpanch: <strong>${sarpanch}</strong>`,
           buttons: [
-            { label: "Where is the bus?", onclick: "triggerLiveETA()" }
+            BTN.where()
           ]
         });
       });
@@ -1118,41 +1195,40 @@
     function cancelTicketChat(tId) {
       const res = ApniBus.cancelPassengerTicket(tId);
       if (!res.ok) return;
-      appendUserMsg(`Cancel Ticket ${tId}`);
+      appendUserMsg(L(`Cancel ticket ${tId}`, `टिकट ${tId} रद्द करो`));
       botReplyWithTyping(() => {
         appendBotMsg({
-          head: `<span>Ticket cancelled</span><span class="pill pill-green">${res.refundId}</span>`,
-          html: `Seat ${res.ticket.seat} ab khaali hai. Refund <strong>₹${res.ticket.fare}</strong> (simulated).`
+          head: `<span>${L("Ticket cancelled", "टिकट रद्द हो गया")}</span><span class="pill pill-green">${res.refundId}</span>`,
+          html: L(`Seat ${res.ticket.seat} ab khaali hai. Refund <strong>₹${res.ticket.fare}</strong> (simulated).`, `सीट ${res.ticket.seat} अब खाली है। रिफ़ंड <strong>₹${res.ticket.fare}</strong> (सिर्फ़ डेमो)।`)
         });
       }, 220);
     }
 
     function triggerMyTickets() {
-      const state = ApniBus.loadState();
-      appendUserMsg("Mere tickets dikhao");
+      appendUserMsg(L("Mere tickets dikhao", "मेरे टिकट दिखाओ"));
       botReplyWithTyping(() => {
-        const active = (state.tickets || []).filter(t => !t.voided).slice(0, 4);
+        const active = myTickets().slice(0, 4);
         const html = active.map(t => `
           <div class="wa-prod-card">
             <div>
-              <strong>${t.id}</strong>, ${t.passenger} (seat ${t.seat})
+              <strong>${t.id}</strong>, ${t.passenger} (${L("seat", "सीट")} ${t.seat})
               <div class="muted" style="font-size:0.8125rem;">${t.from} to ${t.to}, ₹${t.fare}</div>
             </div>
             <div style="display:flex;align-items:center;gap:5px;">
-              <span class="pill ${t.verifiedByConductor ? "pill-green" : "pill-amber"}" data-ticket-status="${t.id}">
-                ${t.verifiedByConductor ? "Boarded" : "PIN " + t.backupPin}
+              <span class="pill ${t.verifiedByConductor ? "pill-green" : "pill-amber"}" data-ticket-status="${t.id}" data-waiting="PIN ${t.backupPin}">
+                ${t.verifiedByConductor ? L("Boarded", "चढ़ गए") : "PIN " + t.backupPin}
               </span>
-              ${!t.verifiedByConductor ? `<button class="btn btn-red btn-sm" style="" onclick="cancelTicketChat('${t.id}')">Cancel</button>` : ""}
+              ${!t.verifiedByConductor ? `<button class="btn btn-red btn-sm" onclick="cancelTicketChat('${t.id}')">${L("Cancel", "रद्द करें")}</button>` : ""}
             </div>
           </div>
         `).join("");
         appendBotMsg({
-          head: `<span>My tickets</span>`,
-          html: html || "Abhi koi ticket nahi hai.",
-          buttons: [
-            { label: "Hold the door for 2 minutes", onclick: "triggerHoldDoor()" },
-            { label: "Tag my bag", onclick: "triggerRoofBag()" },
-            { label: "Book a seat", onclick: "triggerFlowBook()" }
+          head: `<span>${L("My tickets", "मेरे टिकट")}</span>`,
+          html: html || L("Abhi aapka koi ticket nahi hai. Pehle seat book karein.", "अभी आपका कोई टिकट नहीं है। पहले सीट बुक करें।"),
+          buttons: !active.length ? [BTN.book()] : [
+            { label: L("Hold the door for 2 minutes", "2 मिनट बस रोकें"), onclick: "triggerHoldDoor()" },
+            { label: L("Tag my bag", "बैग का टैग बनाएँ"), onclick: "triggerRoofBag()" },
+            BTN.book()
           ]
         });
       });
@@ -1168,31 +1244,33 @@
       if (!raw) return;
       input.value = "";
       const txt = raw.toLowerCase();
+      const has = (...words) => words.some(w => txt.includes(w));
+      const phase2 = ApniBus.loadState().phase2Mode;
 
       const intMatch = Object.keys(ApniBus.INTERSTATE_DESTINATIONS).find(k => txt.includes(k))
         || ((txt.includes("बनारस") || txt.includes("वाराणसी")) ? "varanasi" : txt.includes("दिल्ली") ? "delhi" : txt.includes("interstate") ? "varanasi" : null);
       if (intMatch) {
         triggerInterstateHandoff(intMatch, raw);
-      } else if (txt.includes("my data") || txt === "data" || txt.includes("profile") || txt.includes("edit") || txt.includes("मेरा डेटा")) {
+      } else if (txt === "data" || has("my data", "details", "profile", "edit", "जानकारी")) {
         triggerMyData();
-      } else if (txt.includes("book") || txt.includes("seat") || txt.includes("upi")) {
+      } else if (has("book", "seat", "upi", "सीट", "बुक")) {
         appendUserMsg(raw);
         botReplyWithTyping(() => {
           appendBotMsg({
-            head: `<span>Book a seat</span>`,
-            html: `Seat chunne ke liye neeche dabayein. Seat 1 se 4 reserve hain.`,
-            buttons: [{ label: "Choose a seat", onclick: "triggerFlowBook()" }]
+            head: `<span>${L("Book a seat", "सीट बुक करें")}</span>`,
+            html: L("Seat chunne ke liye neeche dabayein. Seat 1 se 4 mahilao aur divyang yatriyon ke liye hain.", "सीट चुनने के लिए नीचे दबाएँ। सीट 1 से 4 महिलाओं और दिव्यांग यात्रियों के लिए हैं।"),
+            buttons: [BTN.choose()]
           });
         });
-      } else if (txt.includes("next stop") || txt.includes("next-stop") || txt.includes("stop update") || txt.includes("agla stop")) {
+      } else if (has("next stop", "next-stop", "stop update", "agla stop", "अगला स्टॉप")) {
         toggleAutoStopInfo();
-      } else if (txt.includes("eta") || txt.includes("live") || txt.includes("kahan") || txt.includes("track") || txt.includes("location")) {
+      } else if (has("eta", "live", "kahan", "where", "track", "location", "कहाँ", "कहां")) {
         triggerLiveETA();
-      } else if (txt.includes("explore") || txt.includes("underrated") || txt.includes("ghum") || txt.includes("visit") || txt.includes("place") || txt.includes("history")) {
+      } else if (has("explore", "ghum", "visit", "place", "history", "घूम")) {
         triggerUnderratedPlaces();
-      } else if (txt.includes("haat") || txt.includes("rajma") || txt.includes("juice") || txt.includes("order") || txt.includes("shop")) {
+      } else if (phase2 && has("haat", "rajma", "juice", "order", "shop", "हाट")) {
         triggerPahadiHaat();
-      } else if (txt.includes("halt") || txt.includes("gaon") || txt.includes("sarpanch") || txt.includes("village")) {
+      } else if (phase2 && has("halt", "gaon", "sarpanch", "village", "गाँव", "गांव")) {
         appendUserMsg(raw);
         botReplyWithTyping(() => {
           appendBotMsg({
@@ -1201,17 +1279,17 @@
             buttons: [{ label: "Ask for a village stop", onclick: "triggerFlowHalt()" }]
           });
         });
-      } else if (txt.includes("hold") || txt.includes("door") || txt.includes("ruko")) {
+      } else if (has("hold", "door", "ruko", "रोक")) {
         triggerHoldDoor();
-      } else if (txt.includes("queue") || txt.includes("line") || txt.includes("rush")) {
+      } else if (has("queue", "line", "rush", "लाइन")) {
         triggerQueueToken();
-      } else if (txt.includes("bag") || txt.includes("roof") || txt.includes("luggage")) {
+      } else if (has("bag", "roof", "luggage", "बैग")) {
         triggerRoofBag();
-      } else if (txt.includes("sos") || txt.includes("help") || txt.includes("bachao") || txt.includes("emergency")) {
+      } else if (has("sos", "bachao", "emergency", "बचाओ", "आपातकाल")) {
         triggerPassengerSOS();
-      } else if (txt.includes("hindi") || txt.includes("हिंदी")) {
+      } else if (has("hindi", "हिंदी")) {
         if (botLang !== "hi") toggleBotLang(); else showMainMenu();
-      } else if (txt.includes("ticket") || txt.includes("qr") || txt.includes("टिकट")) {
+      } else if (has("ticket", "qr", "टिकट")) {
         triggerMyTickets();
       } else if (/^(my name is|mera naam|i am|naam)\s+/i.test(raw)) {
         const cleanName = raw.replace(/^(my name is|mera naam|i am|naam)\s+/i, "").trim();
@@ -1220,11 +1298,11 @@
           appendUserMsg(raw);
           botReplyWithTyping(() => {
             appendBotMsg({
-              head: `<span>Namaste ${escapeHtml(cleanName)}</span>`,
-              html: `Aapka naam <strong>${escapeHtml(cleanName)}</strong> save ho gaya hai.`,
+              head: `<span>${L("Namaste", "नमस्ते")} ${escapeHtml(cleanName)}</span>`,
+              html: L(`Aapka naam <strong>${escapeHtml(cleanName)}</strong> save ho gaya hai.`, `आपका नाम <strong>${escapeHtml(cleanName)}</strong> सेव हो गया है।`),
               buttons: [
-                { label: "Change my details", onclick: "openEditProfileFlow()" },
-                { label: "Book a seat", onclick: "triggerFlowBook()" }
+                BTN.details(),
+                BTN.book()
               ]
             });
           }, 200);
@@ -1275,6 +1353,7 @@
       const newAlerts = state.whatsappAlerts.filter(w => !seenAlertIds.has(w.id)).reverse();
       newAlerts.forEach(w => {
         seenAlertIds.add(w.id);
+        if (bookingHere) return;
         const isEmergency = w.text.includes("SDMA") || w.text.includes("DM/SSP");
         appendBotMsg({
           head: `<span>${isEmergency ? "Emergency (demo)" : "Trip update"}</span><span class="pill ${isEmergency ? "pill-red" : "pill-green"}">${w.time}</span>`,
@@ -1286,7 +1365,7 @@
       // Live-update any rendered QR Ticket boarding badges when Conductor scans
       state.tickets.forEach(t => {
         document.querySelectorAll(`[data-ticket-status="${t.id}"]`).forEach(el => {
-          el.textContent = t.verifiedByConductor ? "Boarded" : "Booked";
+          el.textContent = t.verifiedByConductor ? L("Boarded", "चढ़ गए") : el.dataset.waiting;
           el.className = "pill " + (t.verifiedByConductor ? "pill-green" : "pill-amber");
         });
       });
@@ -1304,6 +1383,7 @@
 
       // Keep seat grid fresh if booking flow sheet is open
       if (document.getElementById("sheetBook").classList.contains("open")) {
+        fillStops();
         renderSeatGrid();
       }
     }
