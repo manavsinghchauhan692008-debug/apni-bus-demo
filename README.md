@@ -14,6 +14,11 @@ A browser prototype for booking, ticketing and tracking buses on the Haridwar–
 
 It runs on sample data. The WhatsApp chat, voice note, GPS movement and UPI payments are simulated, and the demo is not connected to WhatsApp or UTC.
 
+## Try this first
+1. Press **Play the demo**. It books a seat, issues a ticket with no network and hands the cash to the depot, in about 23 seconds.
+2. Press **Reset**, then **Move bus 4 km** once. The bus is at 12 km, where there is no network. Give a ticket on the conductor screen and it shows *Waiting*.
+3. Press **Move bus 4 km** twice. The bus is out of the forest and the ticket shows *Synced*.
+
 ## The four screens
 | # | Screen | File | What you can do |
 |---|---|---|---|
@@ -29,3 +34,6 @@ It runs on sample data. The WhatsApp chat, voice note, GPS movement and UPI paym
 - A trip can start only after the cleaning check passes. Ending the trip empties the seats.
 - When the network is off, new tickets go into a queue saved in the browser. They are marked as synced when it is switched back on, or when the bus leaves the forest.
 - The depot map uses [Leaflet](https://leafletjs.com/) with OpenStreetMap tiles. A copy of Leaflet is in `vendor/leaflet` with its licence.
+
+## How I made it
+This is my own project, with no other team members. I used AI coding tools to write, test and fix the code.

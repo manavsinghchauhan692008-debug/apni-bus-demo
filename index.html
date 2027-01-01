@@ -422,6 +422,12 @@
     const initView = new URLSearchParams(location.search).get("view");
     if (initView && ["4up", "all", "phones", "depot"].includes(initView)) setStageView(initView);
 
+    // A link with ?play=1 starts the demo once all four screens have loaded. A refresh does not play it again.
+    if (new URLSearchParams(location.search).get("play") === "1") {
+      history.replaceState(null, "", location.pathname);
+      window.addEventListener("load", () => setTimeout(runAutoSyncDemo, 700));
+    }
+
     syncStageHUD();
     syncCloudButton();
     window.addEventListener("apnibus:cloud", syncCloudButton);
