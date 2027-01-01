@@ -1,7 +1,7 @@
 /**
- * Apni Bus Uttarakhand — Shared Core Engine & Algorithms
- * Cross-interface real-time state sync via localStorage + BroadcastChannel
- * Implements all algorithms from the Apni Bus Uttarakhand specification.
+ * Apni Bus Uttarakhand: the shared data and rules for all four screens.
+ * The data is saved in localStorage. BroadcastChannel tells the other screens to update.
+ * Nothing is sent to a server.
  */
 
 (function (global) {
@@ -104,16 +104,6 @@
     return Math.max(25, Math.round(dist * 2.1));
   }
 
-  // Haversine distance in km
-  function haversineKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const toRad = d => (d * Math.PI) / 180;
-    const dLat = toRad(lat2 - lat1);
-    const dLon = toRad(lon2 - lon1);
-    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  }
-
   // ETA from the distance left and the speed, with extra time on slow stretches
   function calculateDynamicETA(currentKm, targetKm, currentSpeedKmh, isHillZone) {
     const remKm = Math.max(0, targetKm - currentKm);
@@ -124,7 +114,7 @@
     return { remKm: Number(remKm.toFixed(1)), etaMin };
   }
 
-  // Carbon Credit Treasury Algorithm
+  // CO2 saved by taking the bus instead of a car (rough numbers)
   // Private car ~ 0.192 kg CO2/p-km; Public bus ~ 0.027 kg CO2/p-km -> Net saved = 0.165 kg/p-km
   function computeCarbonMetrics(totalPassengerKm) {
     const co2SavedKg = totalPassengerKm * 0.165;
@@ -438,7 +428,7 @@
       whatsappAlerts: [
         { id: "WA-1", time: minutesAgo(11), text: "Apni Bus UK-08-PA-1234 Haridwar ISBT se Rishikesh ke liye nikal chuki hai. Agla stop Bhupatwala." }
       ],
-      totalPassengerKm: 48200 // Across Haridwar depot today for Carbon Credit Treasury
+      totalPassengerKm: 48200 // sample number, used for the CO2 figure
     };
   }
 
@@ -484,11 +474,6 @@
       channel.postMessage({ type: "STATE_UPDATED", reason, updatedAt: state.updatedAt });
     }
     window.dispatchEvent(new CustomEvent("apnibus:update", { detail: { state, reason } }));
-    if (reason !== "cloud_pull") {
-      const activeBus = getActiveBus(state);
-      const deferOffline = (reason === "conductor_ticket" || reason === "mesh_sos") && activeBus && !activeBus.networkOnline;
-      if (!deferOffline) scheduleCloudPush(reason);
-    }
   }
 
   function togglePhase2Mode(forceVal) {
@@ -591,21 +576,9 @@
     }, 450);
   }
 
-  // =========================================================================
-  // DOMAIN ALGORITHMS & ACTIONS
-  // =========================================================================
+  // What each screen can do
 
-  function releaseLocalSeatHold(seatNum) {
-    const state = loadState();
-    const seat = state.seats.find(s => s.num === Number(seatNum));
-    if (seat && seat.status === "held") {
-      seat.status = "available";
-      seat.holdUntil = null;
-      saveState(state, "seat_hold_released");
-    }
-  }
-
-  // 1. Pink-Seat Auto-Lock + 5-Minute Seat Hold
+  // 1. Hold a seat for 5 minutes. Seats 1 to 4 are reserved for women and disabled passengers.
   function holdSeat(seatNum, gender) {
     const state = loadState();
     const seat = state.seats.find(s => s.num === seatNum);
@@ -630,7 +603,7 @@
     return { ok: true, msg: `Seat ${seatNum} aapke liye 5 minute hold hai.` };
   }
 
-  // 2. Book Ticket + Char Dham Yatra e-Pass Sync + UPI Split + Carbon Update
+  // 2. Book a ticket from the passenger screen
   function bookPassengerTicket({ passenger, gender, seatNum, from, to, yatraReg, mode }) {
     passenger = clean(passenger, 60) || "Yatri";
     yatraReg = clean(yatraReg, 30);
@@ -717,7 +690,7 @@
     return { ok: true, ticket: t, refundId, utr };
   }
 
-  // 3. Vocal for Local — Pahadi Utpaad Order
+  // 3. Order a local product
   function orderPahadiProduct(productId, passenger, seat) {
     const state = loadState();
     const p = PAHADI_PRODUCTS.find(x => x.id === productId);
@@ -737,7 +710,7 @@
     return { ok: true, order };
   }
 
-  // 4. Gram Panchayat Sarpanch 1-Tap Halt Request
+  // 4. A village asks for an extra stop
   function addGramPanchayatHalt(village, sarpanch, passengers, stopId) {
     const state = loadState();
     state.haltRequests.unshift({
@@ -764,7 +737,7 @@
     return { ok: bus.safaiVerified, score };
   }
 
-  // 6. SDRF Crash & Drop Sensor ("Zero-Hour Rescue") Algorithm
+  // 6. Crash alert (simulated: the values come from the demo buttons)
   function evaluateSDRFSensor({ speedBefore, speedAfter, gForce, tiltDeg, deadZoneMinutes }) {
     const state = loadState();
     const bus = getActiveBus(state);
@@ -799,7 +772,7 @@
     return { triggered: false };
   }
 
-  // 7. Conductor Issue Ticket + Ayushman / Kanya Vidya DBT Sync + Offline Queue
+  // 7. Conductor ticket. Without network it also goes into the waiting list.
   function issueConductorTicket({ passenger, gender, from, to, paymentMode, dbtScheme, cardId }) {
     if (from === to) return { ok: false, msg: "From aur To stop alag-alag select karein." };
     passenger = clean(passenger, 60);
@@ -866,7 +839,7 @@
 
   // Send everything that waited while the bus had no network
   function syncWaiting(state, bus) {
-    const sent = state.offlineMeshQueue.filter(q => !q.synced).map(q => ({ ...q }));
+    const count = state.offlineMeshQueue.filter(q => !q.synced).length;
     state.offlineMeshQueue.forEach(item => {
       if (item.synced) return;
       item.synced = true;
@@ -886,7 +859,7 @@
       if (d.status === "QUEUED_OFFLINE") d.status = "TRANSFERRED";
     });
     state.tickets.forEach(t => { t.synced = true; });
-    return sent;
+    return count;
   }
 
   // Put the bus at a distance: sets the last stop and the network, and tells passengers before the forest
@@ -904,7 +877,7 @@
         text: "Motichur ka jungle aane wala hai, kareeb 10 minute network nahi rahega. Aapka QR ticket aur 4-digit PIN bina network ke bhi chalega."
       });
     }
-    return bus.networkOnline ? syncWaiting(state, bus) : [];
+    if (bus.networkOnline) syncWaiting(state, bus);
   }
 
   function beginTrip(state, bus) {
@@ -953,7 +926,6 @@
   function moveBus(autoStart) {
     const state = loadState();
     const bus = getActiveBus(state);
-    let sent = [];
     if (bus.tripStarted && bus.currentKm >= 24) {
       closeTrip(state, bus);
     } else if (!bus.tripStarted && !autoStart) {
@@ -968,25 +940,20 @@
         bus.status = "ON_ROUTE";
         state.breakdownActive = false;
       }
-      sent = placeBus(state, bus, Math.min(24, bus.currentKm + 4));
+      placeBus(state, bus, Math.min(24, bus.currentKm + 4));
       bus.speedKmh = bus.currentKm >= 24 ? 0 : bus.speedKmh || 44;
     }
     saveState(state, bus.tripStarted ? "bus_moved" : "trip_ended");
-    if (sent.length) flushCloudOutbox(sent).catch(() => {});
     return { ok: true, bus };
   }
 
-  // 8. Offline Mesh Sync (Pahadi Data-Dak-Ghar)
+  // 8. Switch the network on or off
   function toggleNetworkMode(isOnline) {
     const state = loadState();
     const bus = getActiveBus(state);
     bus.networkOnline = isOnline;
-    const toFlush = isOnline ? syncWaiting(state, bus) : [];
-    const syncedCount = toFlush.length;
+    const syncedCount = isOnline ? syncWaiting(state, bus) : 0;
     saveState(state, "network_toggle");
-    if (isOnline && toFlush.length) {
-      flushCloudOutbox(toFlush).catch(() => {});
-    }
     return { isOnline, syncedCount };
   }
 
@@ -1144,7 +1111,7 @@
   }
 
 
-  // --- Phase-1 UTC Ground-Proof Helpers ---
+  // --- Passes, luggage and daily totals ---
   function shiftBusStop(delta) {
     const state = loadState();
     const bus = getActiveBus(state);
@@ -1205,7 +1172,7 @@
   }
 
 
-  // --- Full Parity Helpers (Synced from gemini final) ---
+  // --- Crowd level, ticket search, cancelling, breakdown ---
   function setCrowdLevel(level) {
     const state = loadState();
     state.crowdLevel = level;
@@ -1340,51 +1307,6 @@
     return rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
   }
 
-  const CLOUD_CFG_KEY = "apnibus_cloud_cfg_v1";
-  const YATRI_KEY_STORAGE = "apnibus_yatri_client_id_v1";
-  let cloudHealthCache = { checked: false, ok: false, region: "local", storageMode: "local" };
-  let cloudPushTimer = null;
-  let cloudPollTimer = null;
-  let lastCloudSyncedAt = 0;
-
-  function isHttpOrigin() {
-    return typeof window !== "undefined" && /^https?:$/.test(window.location.protocol);
-  }
-
-  function getYatriClientKey() {
-    try {
-      let id = localStorage.getItem(YATRI_KEY_STORAGE);
-      if (!id) {
-        id = "yatri-" + Math.random().toString(36).slice(2, 10);
-        localStorage.setItem(YATRI_KEY_STORAGE, id);
-      }
-      return id;
-    } catch (e) {
-      return "yatri-session";
-    }
-  }
-
-  // GitHub Pages only serves files. There is no /api there, so cloud sync must stay off.
-  function hasNoServer(endpoint) {
-    return typeof window !== "undefined" &&
-      /\.github\.io$/.test(window.location.hostname) &&
-      !/^https?:/.test(endpoint || "/api");
-  }
-
-  function getCloudConfig() {
-    try {
-      const cfg = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || "null");
-      return cfg && hasNoServer(cfg.endpoint) ? null : cfg;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function emitCloudStatus() {
-    if (typeof window === "undefined") return;
-    window.dispatchEvent(new CustomEvent("apnibus:cloud", { detail: getCloudStatus() }));
-  }
-
   function recordOverspeedViolation(kmh) {
     const state = loadState();
     const bus = getActiveBus(state);
@@ -1408,305 +1330,7 @@
     return bus.speedKmh;
   }
 
-  /** Configure an optional serverless endpoint (e.g. Vercel /api) for real multi-device sync. */
-  function configureCloudSync(cfg) {
-    if (!cfg || !cfg.endpoint || cfg.enabled === false || hasNoServer(cfg.endpoint)) {
-      try { localStorage.removeItem(CLOUD_CFG_KEY); } catch (e) {}
-      stopCloudSyncLoop();
-      emitCloudStatus();
-      return { enabled: false };
-    }
-    const normalized = {
-      enabled: true,
-      endpoint: String(cfg.endpoint).replace(/\/+$/, ""),
-      apiKey: cfg.apiKey || "",
-      room: String(cfg.room || "haridwar-pilot").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48) || "haridwar-pilot"
-    };
-    try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(normalized)); } catch (e) {}
-    startCloudSyncLoop();
-    emitCloudStatus();
-    return normalized;
-  }
-
-  function setCloudSyncEnabled(enabled, opts = {}) {
-    if (!enabled) return configureCloudSync({ enabled: false });
-    const prev = getCloudConfig() || {};
-    return configureCloudSync({
-      enabled: true,
-      endpoint: opts.endpoint || prev.endpoint || "/api",
-      apiKey: opts.apiKey != null ? opts.apiKey : (prev.apiKey || ""),
-      room: opts.room || prev.room || "haridwar-pilot"
-    });
-  }
-
-  function updateNavCloudButton() {
-    if (typeof document === "undefined") return;
-    const btn = document.getElementById("btnNavCloud");
-    if (!btn) return;
-    const cs = getCloudStatus();
-    if (cs.enabled) {
-      btn.textContent = cs.storageMode === "cloud_connected" ? "☁ Sync: ON (DB)" : "☁ Sync: ON";
-      btn.classList.add("active");
-    } else if (cs.apiReachable) {
-      btn.textContent = `☁ Cloud (${cs.region || "bom1"})`;
-      btn.classList.remove("active");
-    } else {
-      btn.textContent = "☁ Local";
-      btn.classList.remove("active");
-    }
-  }
-
-  function toggleCloudPill() {
-    const cs = getCloudStatus();
-    setCloudSyncEnabled(!cs.enabled, { endpoint: "/api" });
-    updateNavCloudButton();
-  }
-
-  if (typeof window !== "undefined") {
-    window.addEventListener("apnibus:cloud", updateNavCloudButton);
-    window.addEventListener("DOMContentLoaded", updateNavCloudButton);
-    window.addEventListener("DOMContentLoaded", () => {
-      // The pages start with this button hidden, so nothing moves while loading
-      if (hasNoServer()) return;
-      ["btnNavCloud", "btnCloudToggle", "btnDepotCloud"].forEach((id) => {
-        const btn = document.getElementById(id);
-        if (btn) btn.style.display = "";
-      });
-    });
-  }
-
-  function getCloudStatus() {
-    const cfg = getCloudConfig();
-    return {
-      enabled: Boolean(cfg && cfg.enabled && cfg.endpoint),
-      endpoint: (cfg && cfg.endpoint) || "/api",
-      room: (cfg && cfg.room) || "haridwar-pilot",
-      apiReachable: cloudHealthCache.ok,
-      region: cloudHealthCache.region || "local",
-      storageMode: cloudHealthCache.storageMode || "local",
-      lastCloudSyncedAt
-    };
-  }
-
-  function cloudHeaders(cfg) {
-    const headers = { "Content-Type": "application/json" };
-    if (cfg && cfg.apiKey) headers["Authorization"] = `Bearer ${cfg.apiKey}`;
-    return headers;
-  }
-
-  async function syncSeatHoldRemote(seatNum, gender, release = false) {
-    const cfg = getCloudConfig();
-    if (!cfg || !cfg.enabled || !cfg.endpoint || !isHttpOrigin() || typeof fetch !== "function") {
-      return { ok: true, mode: "local" };
-    }
-    const state = loadState();
-    const bus = getActiveBus(state);
-    try {
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
-      const res = await fetch(`${cfg.endpoint}/seat-hold`, {
-        method: "POST",
-        headers: cloudHeaders(cfg),
-        signal: ctrl ? ctrl.signal : undefined,
-        body: JSON.stringify({
-          action: release ? "release" : "hold",
-          busNo: bus.busNo,
-          seatNum: Number(seatNum),
-          gender,
-          userKey: getYatriClientKey()
-        })
-      });
-      if (timer) clearTimeout(timer);
-      const data = await res.json().catch(() => ({}));
-      return { ...data, httpStatus: res.status, mode: "cloud" };
-    } catch (e) {
-      return { ok: true, mode: "offline_fallback" };
-    }
-  }
-
-  async function pushCloudState(reason = "sync") {
-    const cfg = getCloudConfig();
-    if (!cfg || !cfg.enabled || !cfg.endpoint || !isHttpOrigin() || typeof fetch !== "function") {
-      return { ok: false, mode: "local" };
-    }
-    const state = loadState();
-    try {
-      const res = await fetch(`${cfg.endpoint}/state`, {
-        method: "POST",
-        headers: cloudHeaders(cfg),
-        body: JSON.stringify({ room: cfg.room || "haridwar-pilot", reason, state })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        if (data.accepted === false && data.state && data.updatedAt > (state.updatedAt || 0)) {
-          lastKnownUpdatedAt = data.updatedAt;
-          lastCloudSyncedAt = data.updatedAt;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.state));
-          window.dispatchEvent(new CustomEvent("apnibus:update", { detail: { state: data.state, reason: "cloud_pull" } }));
-        } else {
-          lastCloudSyncedAt = data.updatedAt || state.updatedAt || Date.now();
-        }
-        emitCloudStatus();
-      }
-      if (res.ok && (reason === "ticket_booked" || reason === "cash_settled" || reason === "sdrf_crash")) {
-        const bus = getActiveBus(state);
-        const outboxItem =
-          reason === "ticket_booked" && state.tickets[0]
-            ? { clientTxId: `PAX-${state.tickets[0].id}`, type: "PASSENGER_TICKET", detail: `${state.tickets[0].id} Seat #${state.tickets[0].seat}`, ticket: state.tickets[0] }
-            : reason === "cash_settled"
-              ? { clientTxId: `CASH-${state.cashHandover.receiptId}`, type: "CASH_SETTLED", detail: `${state.cashHandover.receiptId} ₹${state.cashHandover.cashCollected}`, cashHandover: state.cashHandover }
-              : state.sdrfAlerts[0]
-                ? { clientTxId: `SDRF-${state.sdrfAlerts[0].id}`, id: state.sdrfAlerts[0].id, type: "SDRF_ALERT", detail: state.sdrfAlerts[0].smsPayload, reason: state.sdrfAlerts[0].reason, dispatchedTo: state.sdrfAlerts[0].dispatchedTo }
-                : null;
-        if (outboxItem) {
-          fetch(`${cfg.endpoint}/sync-outbox`, {
-            method: "POST",
-            headers: cloudHeaders(cfg),
-            body: JSON.stringify({ busNo: bus.busNo, items: [outboxItem] })
-          }).catch(() => {});
-        }
-      }
-      return data;
-    } catch (e) {
-      return { ok: false, mode: "offline" };
-    }
-  }
-
-  async function pullCloudState() {
-    const cfg = getCloudConfig();
-    if (!cfg || !cfg.enabled || !cfg.endpoint || !isHttpOrigin() || typeof fetch !== "function") return null;
-    const local = loadState();
-    const since = Math.max(lastCloudSyncedAt || 0, local.updatedAt || 0);
-    try {
-      const res = await fetch(`${cfg.endpoint}/state?room=${encodeURIComponent(cfg.room || "haridwar-pilot")}&since=${since}`);
-      if (!res.ok) return null;
-      const data = await res.json().catch(() => null);
-      if (!data || !data.ok) return null;
-      if (data.state === null) {
-        return pushCloudState("seed");
-      }
-      if (!data.unchanged && data.state && (data.updatedAt || 0) > (local.updatedAt || 0)) {
-        lastKnownUpdatedAt = data.updatedAt;
-        lastCloudSyncedAt = data.updatedAt;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data.state));
-        if (channel) {
-          channel.postMessage({ type: "STATE_UPDATED", reason: "cloud_pull", updatedAt: data.updatedAt });
-        }
-        window.dispatchEvent(new CustomEvent("apnibus:update", { detail: { state: data.state, reason: "cloud_pull" } }));
-        emitCloudStatus();
-      }
-      return data;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function scheduleCloudPush(reason) {
-    const cfg = getCloudConfig();
-    if (!cfg || !cfg.enabled || !isHttpOrigin()) return;
-    if (cloudPushTimer) clearTimeout(cloudPushTimer);
-    cloudPushTimer = setTimeout(() => {
-      pushCloudState(reason).catch(() => {});
-    }, 280);
-  }
-
-  function stopCloudSyncLoop() {
-    if (cloudPollTimer) {
-      clearInterval(cloudPollTimer);
-      cloudPollTimer = null;
-    }
-  }
-
-  function startCloudSyncLoop() {
-    stopCloudSyncLoop();
-    const cfg = getCloudConfig();
-    if (!cfg || !cfg.enabled || !isHttpOrigin()) return;
-    pullCloudState().catch(() => {});
-    cloudPollTimer = setInterval(() => {
-      if (typeof document === "undefined" || document.visibilityState !== "hidden") {
-        pullCloudState().catch(() => {});
-      }
-    }, 3500);
-  }
-
-  /** Flush unsynced offline outbox records idempotently (by clientTxId) to a configured serverless endpoint. */
-  async function flushCloudOutbox(overrideItems) {
-    const cfg = getCloudConfig();
-    const state = loadState();
-    const pending = Array.isArray(overrideItems) && overrideItems.length
-      ? overrideItems
-      : (state.offlineMeshQueue || []).filter(q => !q.synced);
-    if (!cfg || !cfg.endpoint || !pending.length || typeof fetch !== "function" || !isHttpOrigin()) {
-      return { ok: true, mode: "local", flushed: 0 };
-    }
-    const bus = getActiveBus(state);
-    const enriched = pending.map(item => {
-      if (item.type === "OFFLINE_TICKET" && !item.ticket) {
-        const matched = (state.tickets || []).find(t => t.clientTxId && t.clientTxId === item.clientTxId);
-        return matched ? { ...item, ticket: matched } : item;
-      }
-      return item;
-    });
-    const res = await fetch(`${cfg.endpoint}/sync-outbox`, {
-      method: "POST",
-      headers: cloudHeaders(cfg),
-      body: JSON.stringify({ busNo: bus.busNo, items: enriched })
-    });
-    if (!res.ok) return { ok: false, status: res.status };
-    const st = loadState();
-    st.offlineMeshQueue.forEach(item => { item.synced = true; });
-    saveState(st, "cloud_outbox_sync");
-    return { ok: true, mode: "cloud", flushed: pending.length };
-  }
-
-  async function checkCloudHealth(endpoint) {
-    let target = endpoint;
-    if (!target) {
-      const cfg = getCloudConfig();
-      target = (cfg && cfg.endpoint) || "/api";
-    }
-    if (!isHttpOrigin()) {
-      cloudHealthCache = { checked: true, ok: false, region: "file", storageMode: "local" };
-      emitCloudStatus();
-      return { ok: false, storageMode: "local" };
-    }
-    try {
-      const res = await fetch(`${String(target).replace(/\/+$/, "")}/health`);
-      const data = await res.json();
-      cloudHealthCache = {
-        checked: true,
-        ok: Boolean(data && data.ok),
-        region: (data && data.region) || "local",
-        storageMode: (data && data.storageMode) || "memory_fallback"
-      };
-      emitCloudStatus();
-      return data;
-    } catch (e) {
-      cloudHealthCache = { checked: true, ok: false, region: "offline", storageMode: "local" };
-      emitCloudStatus();
-      return { ok: false, storageMode: "local" };
-    }
-  }
-
-  try {
-    if (typeof window !== "undefined" && window.location && window.location.search) {
-      const sp = new URLSearchParams(window.location.search);
-      const cq = sp.get("cloud");
-      const rq = sp.get("room");
-      if (cq === "0") {
-        configureCloudSync({ enabled: false });
-      } else if (cq) {
-        configureCloudSync({ enabled: true, endpoint: cq === "1" || cq === "auto" ? "/api" : cq, room: rq || "haridwar-pilot" });
-      }
-    }
-    if (isHttpOrigin()) {
-      if (!hasNoServer()) checkCloudHealth().catch(() => {});
-      const existingCfg = getCloudConfig();
-      if (existingCfg && existingCfg.enabled) startCloudSyncLoop();
-    }
-  } catch (e) {}
-
-  /** Register offline Service Worker on HTTP/HTTPS origins (safely skipped on file://). */
+  // Save the files for offline use. Does not work when the page is opened as a file.
   function registerPWA() {
     try {
       if (typeof navigator !== "undefined" && "serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
@@ -1732,12 +1356,10 @@
     clean,
     statusText,
     calculateFare,
-    haversineKm,
     calculateDynamicETA,
     computeCarbonMetrics,
     renderQRSVG,
     holdSeat,
-    releaseLocalSeatHold,
     bookPassengerTicket,
     cancelPassengerTicket,
     orderPahadiProduct,
@@ -1772,15 +1394,6 @@
     speakHindi,
     buildDailyReportCSV,
     recordOverspeedViolation,
-    configureCloudSync,
-    setCloudSyncEnabled,
-    toggleCloudPill,
-    getCloudStatus,
-    syncSeatHoldRemote,
-    pushCloudState,
-    pullCloudState,
-    flushCloudOutbox,
-    checkCloudHealth,
     registerPWA
   };
 })(window);

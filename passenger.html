@@ -89,7 +89,6 @@
       <a class="stage-pill" href="driver.html">Driver</a>
       <a class="stage-pill" href="conductor.html">Conductor</a>
       <a class="stage-pill" href="depot.html">Depot</a>
-      <button id="btnNavCloud" style="display:none" class="stage-pill" type="button" onclick="ApniBus.toggleCloudPill()">Local</button>
     </nav>
   </header>
 
@@ -696,17 +695,6 @@
       msgEl.textContent = res.msg;
       if (res.ok) {
         selectedSeat = num;
-        if (ApniBus.syncSeatHoldRemote) {
-          ApniBus.syncSeatHoldRemote(num, gender).then((remote) => {
-            if (remote && remote.mode === "cloud" && remote.ok === false) {
-              if (ApniBus.releaseLocalSeatHold) ApniBus.releaseLocalSeatHold(num);
-              if (selectedSeat === num) selectedSeat = null;
-              msgEl.style.color = "var(--bad)";
-              msgEl.textContent = remote.msg || "Seat hold rejected by server.";
-              renderSeatGrid();
-            }
-          }).catch(() => {});
-        }
       }
       renderSeatGrid();
     }

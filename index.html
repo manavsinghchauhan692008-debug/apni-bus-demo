@@ -79,7 +79,6 @@
         <button id="vw-4up" class="view-btn" onclick="setStageView('4up')">Side by side</button>
       </div>
       <button id="btnPhaseToggle" class="btn btn-ghost btn-sm" onclick="onPhaseToggle()">Show Phase 2 ideas</button>
-      <button id="btnCloudToggle" style="display:none" class="btn btn-ghost btn-sm" onclick="onCloudToggle()">Cloud: Local</button>
     </div>
   </section>
 
@@ -259,30 +258,6 @@
       syncStageHUD();
     }
 
-    function syncCloudButton() {
-      const btn = document.getElementById("btnCloudToggle");
-      if (!btn || !ApniBus.getCloudStatus) return;
-      const cs = ApniBus.getCloudStatus();
-      if (cs.enabled) {
-        const modeLbl = cs.storageMode === "cloud_connected" ? "Cloud DB" : cs.apiReachable ? "API Live" : "Pending";
-        btn.textContent = `Sync: ON (${modeLbl})`;
-        btn.className = "btn btn-sm btn-emerald";
-      } else if (cs.apiReachable) {
-        btn.textContent = `Cloud (${cs.region || "bom1"} Ready)`;
-        btn.className = "btn btn-sm btn-ghost";
-      } else {
-        btn.textContent = "Cloud: Local";
-        btn.className = "btn btn-sm btn-ghost";
-      }
-    }
-
-    function onCloudToggle() {
-      if (!ApniBus.getCloudStatus || !ApniBus.setCloudSyncEnabled) return;
-      const cs = ApniBus.getCloudStatus();
-      ApniBus.setCloudSyncEnabled(!cs.enabled, { endpoint: "/api" });
-      syncCloudButton();
-    }
-
     function demoStepMove() {
       ApniBus.moveBus(true);
     }
@@ -429,8 +404,6 @@
     }
 
     syncStageHUD();
-    syncCloudButton();
-    window.addEventListener("apnibus:cloud", syncCloudButton);
     const scEl = document.getElementById("syncClock");
     if (scEl) scEl.textContent = ApniBus.nowTime();
     document.addEventListener("keydown", (e) => {

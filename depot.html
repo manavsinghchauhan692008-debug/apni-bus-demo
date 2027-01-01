@@ -89,7 +89,6 @@
         </div>
         <div class="depot-right-controls">
           <span id="modePill" class="pill pill-green">Phase 1</span>
-          <button id="btnDepotCloud" style="display:none" class="btn btn-ghost btn-sm" onclick="toggleDepotCloud()" title="Toggle Multi-Device Cloud Sync">Local</button>
           <span id="liveStatusPill" class="pill pill-blue"><span class="status-dot dot-green"></span>All normal</span>
           <button id="btnDisaster" class="btn btn-red btn-sm phase2-only" onclick="toggleDisaster()">Start disaster mode (demo)</button>
         </div>
@@ -869,34 +868,8 @@
       if (statusEl) statusEl.textContent = "Bus positions are simulated. Press a bus to see its details.";
     }
 
-    function syncDepotCloudBtn() {
-      const btn = document.getElementById("btnDepotCloud");
-      if (!btn || !ApniBus.getCloudStatus) return;
-      const cs = ApniBus.getCloudStatus();
-      if (cs.enabled) {
-        btn.textContent = cs.storageMode === "cloud_connected" ? "Cloud DB" : "Sync ON";
-        btn.className = "btn btn-sm btn-emerald";
-      } else if (cs.apiReachable) {
-        btn.textContent = `${cs.region || "bom1"}`;
-        btn.className = "btn btn-sm btn-ghost";
-      } else {
-        btn.textContent = "Local";
-        btn.className = "btn btn-sm btn-ghost";
-      }
-    }
-
-    function toggleDepotCloud() {
-      if (!ApniBus.getCloudStatus || !ApniBus.setCloudSyncEnabled) return;
-      const cs = ApniBus.getCloudStatus();
-      ApniBus.setCloudSyncEnabled(!cs.enabled, { endpoint: "/api" });
-      syncDepotCloudBtn();
-      showToast(!cs.enabled ? "Multi-Device Cloud Sync enabled (/api/state)" : "Switched to local browser sync");
-    }
-
     ApniBus.registerPWA();
     renderAll();
-    syncDepotCloudBtn();
-    window.addEventListener("apnibus:cloud", syncDepotCloudBtn);
     const initDepotTab = new URLSearchParams(location.search).get("tab");
     if (initDepotTab && document.getElementById("pane-" + initDepotTab)) {
       const btn = [...document.querySelectorAll(".dtab")].find(b => (b.getAttribute("onclick") || "").includes(`'${initDepotTab}'`));

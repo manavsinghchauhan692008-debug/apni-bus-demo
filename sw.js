@@ -1,4 +1,4 @@
-const CACHE_NAME = "apni-bus-uk-v11";
+const CACHE_NAME = "apni-bus-uk-v12";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -34,7 +34,6 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
-  if (reqUrl.pathname.startsWith("/api/")) return;
 
   event.respondWith(
     fetch(event.request)
