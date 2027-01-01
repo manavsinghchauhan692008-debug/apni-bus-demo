@@ -25,5 +25,7 @@ It runs on sample data. The WhatsApp chat, voice note, GPS movement and UPI paym
 ## How it works
 - Plain HTML, CSS and JavaScript. The demo does not need a backend.
 - All four screens share the same data, saved in `localStorage`. When one screen changes it, `BroadcastChannel` tells the others to update.
-- When the network is switched off, new tickets go into a queue saved in the browser. When it is switched back on, the queued tickets are marked as synced.
+- Each bus has its own seats, tickets and cash. Choosing another bus changes all four screens.
+- A trip can start only after the cleaning check passes. Ending the trip empties the seats.
+- When the network is off, new tickets go into a queue saved in the browser. They are marked as synced when it is switched back on, or when the bus leaves the forest.
 - The depot map uses [Leaflet](https://leafletjs.com/) with OpenStreetMap tiles. A copy of Leaflet is in `vendor/leaflet` with its licence.

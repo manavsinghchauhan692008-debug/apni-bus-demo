@@ -55,6 +55,8 @@
           <option value="UK-08-PA-1234">UK-08-PA-1234</option>
           <option value="UK-07-PA-4590">UK-07-PA-4590</option>
           <option value="UK-08-PA-9102">UK-08-PA-9102</option>
+          <option value="UK-08-PA-7781">UK-08-PA-7781 (at depot)</option>
+          <option value="UK-08-PA-8820">UK-08-PA-8820 (at depot)</option>
         </select>
       </dd></div>
       <div><dt>Last stop</dt><dd id="hudStop">Bhupatwala (8 km)</dd></div>
@@ -141,11 +143,12 @@
       network_toggle: (bus) => bus.networkOnline ? "Network is back." : "The network is off.",
       demo_deadzone: () => "The bus is in the forest with no network.",
       deadzone_enter: () => "The bus is in the forest with no network.",
-      demo_move: (bus) => `The bus is at ${bus.currentKm} km.`,
       bus_moved: (bus) => `The bus is at ${bus.currentKm} km.`,
       stop_override: (bus) => `The bus is at ${bus.currentKm} km.`,
       speed_change: (bus) => `The bus speed is ${bus.speedKmh} km/h.`,
       trip_started: () => "The driver started the trip.",
+      trip_ended: () => "The trip is over. The bus is back at Haridwar with empty seats.",
+      ai_safai: (bus) => bus.safaiVerified ? "The cleaning check passed." : "The cleaning check failed.",
       traffic_delay: () => "The driver reported traffic.",
       breakdown_shift: () => "A breakdown is reported.",
       passenger_sos: () => "A passenger sent an SOS (demo).",
@@ -281,25 +284,11 @@
     }
 
     function demoStepMove() {
-      const state = ApniBus.loadState();
-      const b = ApniBus.getActiveBus(state);
-      const wasOnline = b.networkOnline;
-      b.currentKm = b.currentKm + 4 > 24 ? 0 : b.currentKm + 4;
-      b.networkOnline = !(b.currentKm >= 12 && b.currentKm <= 16);
-      for (let i = ApniBus.ROUTE_STOPS.length - 1; i >= 0; i--) {
-        if (b.currentKm >= ApniBus.ROUTE_STOPS[i].km) { b.currentStopIndex = i; break; }
-      }
-      if (wasOnline && !b.networkOnline) {
-        state.whatsappAlerts.unshift({
-          id: "WA-DEADZONE-" + Date.now(),
-          time: ApniBus.nowTime(),
-          text: "Motichur ka jungle aane wala hai, kareeb 10 minute network nahi rahega. Aapka QR ticket aur 4-digit PIN bina network ke bhi chalega."
-        });
-      }
-      ApniBus.saveState(state, "demo_move");
+      ApniBus.moveBus(true);
     }
 
     function demoStepDeadZone() {
+      if (!ApniBus.getActiveBus().tripStarted) ApniBus.moveBus(true);
       const state = ApniBus.loadState();
       const b = ApniBus.getActiveBus(state);
       b.currentKm = 14;
@@ -391,7 +380,6 @@
       const steps = [
         [0, () => {
           ApniBus.resetState();
-          ApniBus.runAISafaiCheck(true);
           ApniBus.bookPassengerTicket({ passenger: "Anjali Rawat", gender: "Female", seatNum: 1, from: "HDW", to: "RSK", mode: "UPI" });
           step("pax", "1 of 6. Anjali books seat 1 for ₹50 in the chat.");
         }],

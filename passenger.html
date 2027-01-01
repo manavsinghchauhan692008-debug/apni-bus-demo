@@ -795,7 +795,7 @@
             Paid <strong>₹${t.fare}</strong> by ${t.mode} (sample payment)
             <div class="wa-ticket-box">
               <div>
-                <div style="font-weight:600;color:var(--good);font-size:0.875rem;">${t.id}, PIN: ${t.backupPin || "4821"}</div>
+                <div style="font-weight:600;color:var(--good);font-size:0.875rem;">${t.id}, PIN: ${t.backupPin}</div>
                 <div class="muted" style="font-size:0.8125rem;">Conductor ko yeh PIN ya QR dikhayein</div>
                 ${t.yatraVerified ? `<div class="mt-1"><span class="pill pill-green">Char Dham number added</span></div>` : ""}
               </div>
@@ -1152,7 +1152,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:5px;">
               <span class="pill ${t.verifiedByConductor ? "pill-green" : "pill-amber"}" data-ticket-status="${t.id}">
-                ${t.verifiedByConductor ? "Boarded" : "PIN " + (t.backupPin || "4821")}
+                ${t.verifiedByConductor ? "Boarded" : "PIN " + t.backupPin}
               </span>
               ${!t.verifiedByConductor ? `<button class="btn btn-red btn-sm" style="" onclick="cancelTicketChat('${t.id}')">Cancel</button>` : ""}
             </div>

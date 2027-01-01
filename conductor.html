@@ -75,7 +75,7 @@
           <!-- Manual Stop / Stage Override (Phase-1 UTC GPS Drift Fix) -->
           <div id="stageOverrideBar" class="m-card surface-emerald" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div style="min-width:0;">
-              <div class="muted" style="font-size:0.8125rem;color:var(--emerald);font-weight:600;">Current stop</div>
+              <div class="muted" style="font-size:0.8125rem;color:var(--emerald);font-weight:600;">Last stop</div>
               <strong id="activeStopLbl" style="font-size:0.875rem;color:var(--text);">Bhupatwala (6 km)</strong>
             </div>
             <div style="display:flex;gap:5px;flex-shrink:0;">
@@ -215,8 +215,8 @@
               <div id="wbCash" class="val">₹5,430</div>
             </div>
             <div class="kpi-tile">
-              <div class="lbl">UPI and free passes</div>
-              <div id="wbDigital" class="val">₹3,570</div>
+              <div class="lbl">UPI</div>
+              <div id="wbDigital" class="val">₹3,120</div>
             </div>
           </div>
 
@@ -547,11 +547,12 @@
     function triggerBreakdown() {
       ApniBus.triggerBreakdownShift("Engine / Tyre halt");
       ApniBus.speakHindi("बस ख़राब दर्ज हुई। बैकअप बस भेजी जा रही है।");
-      showToast("Breakdown reported. Passengers move to UK-07-PA-4590.", "error");
+      showToast(`Breakdown reported. Passengers move to ${ApniBus.spareBusFor(ApniBus.getActiveBus().busNo)}.`, "error");
       renderAll();
     }
 
     function nudgeStop(delta) {
+      if (!ApniBus.getActiveBus().tripStarted) { showToast("The trip has not started yet.", "error"); return; }
       const st = ApniBus.shiftBusStop(delta);
       showToast("Stop changed to " + st.name + " (" + st.km + " km)");
       renderAll();
@@ -653,7 +654,7 @@
         <div class="list-item row-between">
           <div>
             <strong>${t.id}</strong>, ${t.passenger}
-            <div class="muted">${t.from} to ${t.to}, ₹${t.fare} (${t.mode}), <strong>PIN: ${t.backupPin || "4821"}</strong></div>
+            <div class="muted">${t.from} to ${t.to}, ₹${t.fare} (${t.mode}), <strong>PIN: ${t.backupPin}</strong></div>
             ${t.yatraVerified ? `<span class="pill pill-green mt-1">Char Dham number added</span>` : ""}
           </div>
           ${t.verifiedByConductor ? `<span class="pill pill-green">Checked</span>` : `<button class="btn btn-sm" onclick="verifyTicket('${t.id}')">Scan</button>`}
@@ -679,7 +680,7 @@
       `).join("");
 
       document.getElementById("wbCash").textContent = "₹" + (ch.cashCollected || 0).toLocaleString("en-IN");
-      document.getElementById("wbDigital").textContent = "₹" + ((ch.upiCollected || 0) + (ch.dbtSubsidyTotal || 0)).toLocaleString("en-IN");
+      document.getElementById("wbDigital").textContent = "₹" + (ch.upiCollected || 0).toLocaleString("en-IN");
       document.getElementById("cashStatusBadge").textContent = ch.settled ? "Settled" : ch.qrGenerated ? "QR ready" : "Not handed over";
       document.getElementById("cashStatusBadge").className = "pill " + (ch.settled ? "pill-green" : "pill-amber");
 

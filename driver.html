@@ -137,10 +137,10 @@
               <span class="pill pill-amber">Pending</span>
             </div>
             <div class="grid-2 mb-2">
-              <button class="btn btn-emerald btn-sm" onclick="runSafai(true)">Use a clean photo</button>
-              <button class="btn btn-red btn-sm" onclick="runSafai(false)">Use a dirty photo</button>
+              <button class="btn btn-emerald btn-sm" data-safai onclick="runSafai(true)">Use a clean photo</button>
+              <button class="btn btn-red btn-sm" data-safai onclick="runSafai(false)">Use a dirty photo</button>
             </div>
-            <button id="btnStartTrip" class="btn btn-block" disabled onclick="startTrip()">Start Trip</button>
+            <button id="btnStartTrip" class="btn btn-block" disabled onclick="toggleTrip()">Start Trip</button>
             <div class="grid-2 mt-2">
               <button class="btn btn-ghost btn-sm" onclick="advanceBusKm()">Move 4 km</button>
               <button class="btn btn-amber btn-sm" onclick="triggerDhabaHalt()">15-minute tea stop</button>
@@ -267,6 +267,8 @@
       btn.classList.add("active");
     }
 
+    const SAFAI_START = document.getElementById("safaiFeedback").innerHTML;
+
     function runSafai(isClean) {
       const res = ApniBus.runAISafaiCheck(isClean);
       ApniBus.playTone(res.ok ? "chime" : "alert");
@@ -277,41 +279,31 @@
       renderAll();
     }
 
-    function startTrip() {
-      const state = ApniBus.loadState();
-      const b = ApniBus.getActiveBus(state);
-      b.tripStarted = true;
-      b.status = "ON_ROUTE";
-      b.speedKmh = 42;
-      ApniBus.saveState(state, "trip_started");
-      ApniBus.playTone("chime");
-      showToast("Trip started. Passenger chat and depot updated.");
+    function toggleTrip() {
+      if (ApniBus.getActiveBus().tripStarted) {
+        ApniBus.endTrip();
+        ApniBus.playTone("beep");
+        document.getElementById("safaiFeedback").innerHTML = SAFAI_START;
+        showToast("Trip ended. Do the cleaning check before the next one.");
+      } else {
+        const res = ApniBus.startTrip();
+        ApniBus.playTone(res.ok ? "chime" : "alert");
+        showToast(res.ok ? "Trip started. Passenger chat and depot updated." : res.msg, res.ok ? "" : "error");
+      }
       renderAll();
     }
 
     function advanceBusKm() {
-      const state = ApniBus.loadState();
-      const b = ApniBus.getActiveBus(state);
-      const wasOnline = b.networkOnline;
-      b.currentKm = b.currentKm + 4 > 24 ? 0 : b.currentKm + 4;
-      b.networkOnline = !(b.currentKm >= 12 && b.currentKm <= 16);
-      for (let i = ApniBus.ROUTE_STOPS.length - 1; i >= 0; i--) {
-        if (b.currentKm >= ApniBus.ROUTE_STOPS[i].km) { b.currentStopIndex = i; break; }
-      }
-      if (wasOnline && !b.networkOnline) {
-        state.whatsappAlerts.unshift({
-          id: "WA-DEADZONE-" + Date.now(),
-          time: ApniBus.nowTime(),
-          text: `Motichur ka jungle aane wala hai, kareeb 10 minute network nahi rahega. Aapka QR ticket aur 4-digit PIN bina network ke bhi chalega.`
-        });
-      }
-      ApniBus.saveState(state, "bus_moved");
+      const res = ApniBus.moveBus(false);
+      if (!res.ok) { showToast(res.msg, "error"); return; }
+      const b = res.bus;
       const stop = ApniBus.ROUTE_STOPS[b.currentStopIndex] || ApniBus.ROUTE_STOPS[0];
-      showToast(`Bus at ${b.currentKm} km (${stop.name})`, b.networkOnline ? "" : "amber");
+      showToast(b.tripStarted ? `Bus at ${b.currentKm} km (${stop.name})` : "Trip ended. The bus is back at Haridwar.", b.networkOnline ? "" : "amber");
       renderAll();
     }
 
     function triggerDhabaHalt() {
+      if (!ApniBus.getActiveBus().tripStarted) { showToast("Start the trip first.", "error"); return; }
       const state = ApniBus.loadState();
       const b = ApniBus.getActiveBus(state);
       const stop = ApniBus.ROUTE_STOPS[b.currentStopIndex] || ApniBus.ROUTE_STOPS[0];
@@ -327,6 +319,7 @@
     }
 
     function setBusSpeed(kmh) {
+      if (!ApniBus.getActiveBus().tripStarted) { showToast("Start the trip first.", "error"); return; }
       ApniBus.recordOverspeedViolation(kmh);
       if (kmh > 50) {
         ApniBus.playTone("alert");
@@ -393,7 +386,7 @@
         ApniBus.playTone("alert");
         ApniBus.triggerBreakdownShift("Driver reported breakdown");
         ApniBus.speakHindi("बस ख़राब दर्ज हुई। बैकअप बस भेजी जा रही है।");
-        showToast("Breakdown sent. Backup bus UK-07-PA-4590 is coming.", "error");
+        showToast(`Breakdown sent. Backup bus ${ApniBus.spareBusFor(ApniBus.getActiveBus().busNo)} is coming.`, "error");
         renderAll();
       } else if (kind === "SOS") {
         ApniBus.playTone("alert");
@@ -441,7 +434,7 @@
       if (state.disasterMode.active) banners += `<div class="banner banner-red"><span>[DEMO] Rescue duty. Report to the SDRF team.</span></div>`;
       if (bus.status === "ELECTION_DUTY") banners += `<div class="banner banner-amber"><span>[DEMO] Election duty. Report to ${state.electionMode.destination}.</span></div>`;
       if (bus.status === "CRASH_ALERT") banners += `<div class="banner banner-red"><span>[DEMO] Crash alert sent to 108 and SDRF.</span></div>`;
-      if (bus.status === "BREAKDOWN_SHIFT") banners += `<div class="banner banner-amber"><span>Breakdown. Backup bus UK-07-PA-4590 is coming.</span></div>`;
+      if (bus.status === "BREAKDOWN_SHIFT") banners += `<div class="banner banner-amber"><span>Breakdown. Backup bus ${ApniBus.spareBusFor(bus.busNo)} is coming.</span></div>`;
       document.getElementById("driverBanners").innerHTML = banners;
 
       // Route progress fill & mini stops
@@ -476,8 +469,14 @@
       document.getElementById("tripBadge").className = "pill " + (bus.tripStarted ? "pill-green" : "pill-amber");
       document.getElementById("safaiBadge").textContent = bus.safaiVerified ? "Passed" : "Not done";
       document.getElementById("safaiBadge").className = "pill " + (bus.safaiVerified ? "pill-green" : "pill-amber");
-      document.getElementById("btnStartTrip").disabled = !bus.safaiVerified;
-      document.getElementById("btnStartTrip").textContent = bus.tripStarted ? "Trip is running" : "Start Trip";
+      const tripBtn = document.getElementById("btnStartTrip");
+      tripBtn.disabled = !bus.tripStarted && !bus.safaiVerified;
+      tripBtn.textContent = bus.tripStarted ? "End trip" : "Start trip";
+      tripBtn.classList.toggle("btn-ghost", bus.tripStarted);
+      document.querySelectorAll("[data-safai]").forEach(b => { b.disabled = bus.tripStarted; });
+      if (bus.tripStarted) {
+        document.getElementById("safaiFeedback").innerHTML = `<span>Passed before this trip. End the trip to try the check.</span><span class="pill pill-green">${bus.safaiScore}%</span>`;
+      }
       document.getElementById("busKmLabel").textContent = `${bus.currentKm} km (${ApniBus.ROUTE_STOPS[bus.currentStopIndex].id})`;
 
       document.getElementById("sdrfLog").innerHTML = state.sdrfAlerts.length
@@ -485,12 +484,17 @@
         : `<div class="muted">No alerts.</div>`;
 
       const d = bus.rtoDocs;
+      const paperRow = (name, till) => {
+        const end = new Date(till + "T23:59:59");
+        const ok = end > new Date();
+        return `<div class="list-item row-between"><span><strong>${name}</strong> (Till ${end.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })})</span><span class="pill ${ok ? "pill-green" : "pill-red"}">${ok ? "Valid" : "Expired"}</span></div>`;
+      };
       document.getElementById("rtoQRBox").innerHTML = ApniBus.renderQRSVG(`DIGILOCKER|${bus.busNo}|OK`, 108) + `<div style="font-size:0.8125rem;font-weight:600;margin-top:4px;">Demo QR, ${bus.busNo}</div>`;
       document.getElementById("rtoDocsList").innerHTML = `
-        <div class="list-item row-between"><span><strong>RC</strong> (Till ${d.rc.expiry})</span><span class="pill pill-green">Valid</span></div>
-        <div class="list-item row-between"><span><strong>Fitness</strong> (Till ${d.fitness.expiry})</span><span class="pill pill-green">Valid</span></div>
-        <div class="list-item row-between"><span><strong>PUC</strong> (Till ${d.puc.expiry})</span><span class="pill pill-green">Valid</span></div>
-        <div class="list-item row-between"><span><strong>Insurance</strong> (Till ${d.insurance.expiry})</span><span class="pill pill-green">Valid</span></div>
+        ${paperRow("RC", d.rc.expiry)}
+        ${paperRow("Fitness", d.fitness.expiry)}
+        ${paperRow("PUC", d.puc.expiry)}
+        ${paperRow("Insurance", d.insurance.expiry)}
       `;
 
       document.getElementById("driverHalts").innerHTML = state.haltRequests.map(h => `

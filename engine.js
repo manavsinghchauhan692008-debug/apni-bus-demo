@@ -5,7 +5,7 @@
  */
 
 (function (global) {
-  const STORAGE_KEY = "apni_bus_uttarakhand_state_v1";
+  const STORAGE_KEY = "apni_bus_uttarakhand_state_v2";
   const CHANNEL_NAME = "apni_bus_uttarakhand_sync";
   const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
 
@@ -168,34 +168,125 @@
     return `<svg width="${cellSize * cells}" height="${cellSize * cells}" viewBox="0 0 ${cellSize * cells} ${cellSize * cells}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#ffffff"/>${rects}</svg>`;
   }
 
-  function createInitialState() {
+  // Sample times and dates are counted from now, so the demo never looks out of date
+  function minutesAgo(min) {
+    return new Date(Date.now() - min * 60000).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  }
+  function daysAhead(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+  }
+
+  // Each bus has its own seats, tickets and cash. These are the parts that change with the bus.
+  const BOOK_KEYS = ["seats", "tickets", "cashHandover", "crowdLevel", "physicalPasses", "luggageTickets", "voidAudit",
+    "bagTags", "offlineMeshQueue", "holdDoorUntil", "holdDoorName", "breakdownActive"];
+
+  // rows: [seat, passenger, F or M, from, to, mode, PIN]
+  function makeBook(busNo, conductor, firstId, cash, upi, rows) {
     const seats = [];
     for (let i = 1; i <= 20; i++) {
+      const row = rows.find(x => x[0] === i);
       seats.push({
         num: i,
         isPink: i <= 4, // Seats 1-4 reserved for Mahila & Divyang
-        status: i === 2 || i === 7 || i === 11 ? "booked" : "available",
-        passengerName: i === 2 ? "Sunita Devi" : i === 7 ? "Ramesh Rawat" : i === 11 ? "Amit Bisht" : null,
-        gender: i === 2 ? "Female" : i === 7 || i === 11 ? "Male" : null,
+        status: row ? "booked" : "available",
+        passengerName: row ? row[1] : null,
+        gender: row ? (row[2] === "F" ? "Female" : "Male") : null,
         holdUntil: null,
         violation: false
       });
     }
+    return {
+      seats,
+      tickets: rows.map(([seat, passenger, g, from, to, mode, pin], i) => ({
+        id: "TKT-" + (firstId + rows.length - 1 - i),
+        busNo,
+        passenger,
+        gender: g === "F" ? "Female" : "Male",
+        seat,
+        from,
+        to,
+        fare: calculateFare(from, to),
+        mode,
+        yatraReg: pin === "4821" ? "UK-CD-4412" : "",
+        yatraVerified: pin === "4821",
+        dbtScheme: null,
+        backupPin: pin,
+        verifiedByConductor: true,
+        createdAt: minutesAgo(16 + i * 2)
+      })),
+      cashHandover: {
+        busNo,
+        conductor,
+        cashCollected: cash,
+        upiCollected: upi,
+        dbtSubsidyTotal: 195,
+        qrGenerated: false,
+        qrToken: null,
+        settled: false,
+        receiptId: null,
+        settledAt: null
+      },
+      crowdLevel: rows.length ? "HALF" : "EMPTY",
+      physicalPasses: [],
+      luggageTickets: [],
+      voidAudit: [],
+      bagTags: [],
+      offlineMeshQueue: [],
+      holdDoorUntil: null,
+      holdDoorName: "",
+      breakdownActive: false
+    };
+  }
+
+  function createInitialState() {
+    const book = makeBook("UK-08-PA-1234", "Mahesh Joshi", 9011, 5430, 3120, [
+      [2, "Sunita Devi", "F", "HDW", "RSK", "UPI", "4821"],
+      [7, "Ramesh Rawat", "M", "BHP", "RSK", "CASH", "7394"],
+      [11, "Amit Bisht", "M", "HDW", "RSK", "UPI", "2650"],
+      [5, "Pooja Semwal", "F", "HDW", "NEP", "CASH", "9073"],
+      [6, "Kiran Semwal", "F", "HDW", "NEP", "CASH", "3318"],
+      [9, "Deepak Rana", "M", "HDW", "RSK", "UPI", "6142"],
+      [12, "Manoj Thapa", "M", "HDW", "RSK", "CASH", "5587"],
+      [14, "Geeta Pant", "F", "HDW", "RSK", "UPI", "8206"],
+      [15, "Harsh Pant", "M", "HDW", "RSK", "UPI", "1479"],
+      [18, "Mohan Bhatt", "M", "BHP", "RSK", "CASH", "7025"]
+    ]);
+    const books = {
+      "UK-07-PA-4590": makeBook("UK-07-PA-4590", "Deepak Nautiyal", 9111, 4860, 3940, [
+        [3, "Rekha Joshi", "F", "HDW", "RSK", "UPI", "3904"],
+        [5, "Sanjay Kothari", "M", "HDW", "RSK", "CASH", "8261"],
+        [6, "Nisha Kothari", "F", "HDW", "RSK", "CASH", "4417"],
+        [8, "Vivek Dobhal", "M", "BHP", "RSK", "UPI", "5039"],
+        [10, "Asha Uniyal", "F", "HDW", "RSK", "UPI", "2786"],
+        [13, "Rohit Saini", "M", "RAI", "RSK", "CASH", "9350"],
+        [16, "Lata Gusain", "F", "BHP", "RSK", "UPI", "6612"],
+        [17, "Naveen Gusain", "M", "BHP", "RSK", "UPI", "1845"],
+        [20, "Bharat Panwar", "M", "NEP", "RSK", "CASH", "7793"]
+      ]),
+      "UK-08-PA-9102": makeBook("UK-08-PA-9102", "Ramesh Dobhal", 9211, 3720, 2980, [
+        [4, "Usha Rawat", "F", "HDW", "RSK", "CASH", "2094"],
+        [7, "Prakash Mehra", "M", "HDW", "NEP", "UPI", "6358"],
+        [9, "Kavya Mehra", "F", "HDW", "NEP", "UPI", "8841"],
+        [11, "Sunil Tamta", "M", "BHP", "RSK", "CASH", "3127"],
+        [12, "Anil Chamoli", "M", "HDW", "RSK", "UPI", "5570"],
+        [15, "Meena Bora", "F", "HDW", "RSK", "CASH", "4906"],
+        [16, "Tarun Bora", "M", "HDW", "RSK", "CASH", "7263"],
+        [19, "Gopal Nautiyal", "M", "BHP", "RSK", "UPI", "9418"]
+      ]),
+      "UK-08-PA-7781": makeBook("UK-08-PA-7781", "Vikas Gusain", 9311, 0, 0, []),
+      "UK-08-PA-8820": makeBook("UK-08-PA-8820", "Nitin Semwal", 9411, 0, 0, [])
+    };
 
     return {
       updatedAt: Date.now(),
       phase2Mode: false,
       activeBusIndex: 0,
-      physicalPasses: [],
-      luggageTickets: [],
-      crowdLevel: "HALF",
       eveningQueue: { HDW: 14, BHP: 8 },
-      holdDoorUntil: null,
-      holdDoorName: "",
-      voidAudit: [],
-      bagTags: [],
       dpdpStats: { optouts: 1, deleteReqs: 0, retentionDays: 90 },
-      breakdownActive: false,
+      ...book,
+      books,
       fleet: [
         {
           busNo: "UK-08-PA-1234",
@@ -206,18 +297,18 @@
           currentKm: 8,
           speedKmh: 44,
           status: "ON_ROUTE", // ON_ROUTE | DEPOT_IDLE | ELECTION_DUTY | RESCUE_MODE | CRASH_ALERT
-          safaiVerified: false,
-          safaiScore: 0,
-          tripStarted: false,
+          safaiVerified: true,
+          safaiScore: 92,
+          tripStarted: true,
           networkOnline: true,
           deadZoneMinutes: 0,
           gForce: 1.0,
           tiltDeg: 2,
           rtoDocs: {
-            rc: { valid: true, expiry: "2031-05-12" },
-            fitness: { valid: true, expiry: "2027-04-18" },
-            puc: { valid: true, expiry: "2027-01-30" },
-            insurance: { valid: true, expiry: "2027-06-22" }
+            rc: { valid: true, expiry: daysAhead(1637) },
+            fitness: { valid: true, expiry: daysAhead(152) },
+            puc: { valid: true, expiry: daysAhead(74) },
+            insurance: { valid: true, expiry: daysAhead(217) }
           }
         },
         {
@@ -237,10 +328,10 @@
           gForce: 1.0,
           tiltDeg: 1,
           rtoDocs: {
-            rc: { valid: true, expiry: "2030-11-05" },
-            fitness: { valid: true, expiry: "2027-03-10" },
-            puc: { valid: true, expiry: "2027-02-14" },
-            insurance: { valid: true, expiry: "2027-08-19" }
+            rc: { valid: true, expiry: daysAhead(1449) },
+            fitness: { valid: true, expiry: daysAhead(113) },
+            puc: { valid: true, expiry: daysAhead(89) },
+            insurance: { valid: true, expiry: daysAhead(275) }
           }
         },
         {
@@ -260,10 +351,10 @@
           gForce: 1.0,
           tiltDeg: 0,
           rtoDocs: {
-            rc: { valid: true, expiry: "2031-01-20" },
-            fitness: { valid: true, expiry: "2027-05-11" },
-            puc: { valid: true, expiry: "2027-04-02" },
-            insurance: { valid: true, expiry: "2027-09-09" }
+            rc: { valid: true, expiry: daysAhead(1525) },
+            fitness: { valid: true, expiry: daysAhead(175) },
+            puc: { valid: true, expiry: daysAhead(136) },
+            insurance: { valid: true, expiry: daysAhead(296) }
           }
         },
         {
@@ -283,10 +374,10 @@
           gForce: 1.0,
           tiltDeg: 0,
           rtoDocs: {
-            rc: { valid: true, expiry: "2030-07-15" },
-            fitness: { valid: true, expiry: "2027-06-30" },
-            puc: { valid: true, expiry: "2027-03-22" },
-            insurance: { valid: true, expiry: "2027-07-18" }
+            rc: { valid: true, expiry: daysAhead(1336) },
+            fitness: { valid: true, expiry: daysAhead(225) },
+            puc: { valid: true, expiry: daysAhead(125) },
+            insurance: { valid: true, expiry: daysAhead(243) }
           }
         },
         {
@@ -306,65 +397,16 @@
           gForce: 1.0,
           tiltDeg: 3,
           rtoDocs: {
-            rc: { valid: true, expiry: "2031-08-09" },
-            fitness: { valid: true, expiry: "2027-02-25" },
-            puc: { valid: true, expiry: "2027-05-16" },
-            insurance: { valid: true, expiry: "2027-10-01" }
+            rc: { valid: true, expiry: daysAhead(1726) },
+            fitness: { valid: true, expiry: daysAhead(100) },
+            puc: { valid: true, expiry: daysAhead(180) },
+            insurance: { valid: true, expiry: daysAhead(318) }
           }
         }
       ],
-      seats,
-      tickets: [
-        {
-          id: "TKT-9011",
-          busNo: "UK-08-PA-1234",
-          passenger: "Sunita Devi",
-          gender: "Female",
-          seat: 2,
-          from: "HDW",
-          to: "RSK",
-          fare: 50,
-          mode: "UPI",
-          yatraReg: "UK-CD-2026-4412",
-          yatraVerified: true,
-          dbtScheme: null,
-          backupPin: "4821",
-          verifiedByConductor: true,
-          createdAt: "06:15 AM"
-        },
-        {
-          id: "TKT-9012",
-          busNo: "UK-08-PA-1234",
-          passenger: "Ramesh Rawat",
-          gender: "Male",
-          seat: 7,
-          from: "BHP",
-          to: "RSK",
-          fare: 38,
-          mode: "CASH",
-          yatraReg: "",
-          yatraVerified: false,
-          dbtScheme: null,
-          backupPin: "7394",
-          verifiedByConductor: true,
-          createdAt: "06:22 AM"
-        }
-      ],
-      cashHandover: {
-        busNo: "UK-08-PA-1234",
-        conductor: "Mahesh Joshi",
-        cashCollected: 5430,
-        upiCollected: 3120,
-        dbtSubsidyTotal: 450,
-        qrGenerated: false,
-        qrToken: null,
-        settled: false,
-        receiptId: null,
-        settledAt: null
-      },
       dbtLedger: [
-        { id: "DBT-101", passenger: "Kavita Chauhan", scheme: "Kanya Vidya Yojana", ministry: "Education Dept UK", amount: 75, cardId: "KV-UK-8821", time: "06:10 AM", status: "TRANSFERRED" },
-        { id: "DBT-102", passenger: "Mohan Lal (AIIMS Rishikesh)", scheme: "Ayushman Bharat", ministry: "Health Ministry UK", amount: 120, cardId: "AB-PMJAY-4490", time: "06:25 AM", status: "TRANSFERRED" }
+        { id: "DBT-101", passenger: "Kavita Chauhan", scheme: "Kanya Vidya Yojana", ministry: "Education Dept UK", amount: 75, cardId: "KV-UK-8821", time: minutesAgo(31), status: "TRANSFERRED" },
+        { id: "DBT-102", passenger: "Mohan Lal (AIIMS Rishikesh)", scheme: "Ayushman Bharat", ministry: "Health Ministry UK", amount: 120, cardId: "AB-PMJAY-4490", time: minutesAgo(16), status: "TRANSFERRED" }
       ],
       pahadiOrders: [
         { id: "ORD-301", item: "Buransh Juice 500ml", shg: "Ganga Mahila Mangal Dal", stopName: "Rishikesh Haat", seat: 2, passenger: "Sunita Devi", price: 180, status: "PENDING_DELIVERY" }
@@ -373,9 +415,8 @@
       daggamarReports: [],
       amberAlerts: [],
       haltRequests: [
-        { id: "HLT-01", village: "Raiwala Gram Panchayat", sarpanch: "Pradhan Balbir Singh", passengers: 12, stopId: "RAI", status: "ACTIVE", time: "06:30 AM" }
+        { id: "HLT-01", village: "Raiwala Gram Panchayat", sarpanch: "Pradhan Balbir Singh", passengers: 12, stopId: "RAI", status: "ACTIVE", time: minutesAgo(20) }
       ],
-      offlineMeshQueue: [],
       dutyRoster: [
         { crew: "Rajendra Negi (Driver)", tomorrowBus: "UK-08-PA-1234", route: "Haridwar to Rishikesh", shift: "06:00 AM", status: "ASSIGNED" },
         { crew: "Mahesh Joshi (Conductor)", tomorrowBus: "UK-08-PA-1234", route: "Haridwar to Rishikesh", shift: "06:00 AM", status: "ASSIGNED" }
@@ -395,11 +436,18 @@
         activatedAt: null
       },
       whatsappAlerts: [
-        { id: "WA-1", time: "06:30 AM", text: "Apni Bus UK-08-PA-1234 Haridwar ISBT se Rishikesh ke liye nikal chuki hai. Agla stop 12 minute mein." }
+        { id: "WA-1", time: minutesAgo(11), text: "Apni Bus UK-08-PA-1234 Haridwar ISBT se Rishikesh ke liye nikal chuki hai. Agla stop Bhupatwala." }
       ],
       totalPassengerKm: 48200 // Across Haridwar depot today for Carbon Credit Treasury
     };
   }
+
+  // Sample data from an earlier day is dropped, so a visitor who returns starts fresh
+  try {
+    localStorage.removeItem("apni_bus_uttarakhand_state_v1");
+    const old = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (old && Date.now() - old.updatedAt > 12 * 3600000) localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
 
   let lastKnownUpdatedAt = 0;
 
@@ -460,6 +508,15 @@
     const state = loadState();
     const idx = (state.fleet || []).findIndex(b => b.busNo === busNo);
     if (idx >= 0) {
+      const from = getActiveBus(state).busNo;
+      if (from !== busNo && state.books && state.books[busNo]) {
+        // Put away this bus's seats, tickets and cash, and bring out the other bus's
+        const mine = {};
+        BOOK_KEYS.forEach(k => { mine[k] = state[k]; });
+        Object.assign(state, state.books[busNo]);
+        delete state.books[busNo];
+        state.books[from] = mine;
+      }
       state.activeBusIndex = idx;
       saveState(state, "bus_switched");
       return state.fleet[idx];
@@ -768,6 +825,7 @@
       yatraReg: "",
       yatraVerified: false,
       dbtScheme: isDBT ? dbtScheme : null,
+      backupPin: String(Math.floor(1000 + Math.random() * 9000)),
       verifiedByConductor: true,
       synced: bus.networkOnline,
       createdAt: nowTime()
@@ -806,36 +864,125 @@
     return { ok: true, ticket };
   }
 
+  // Send everything that waited while the bus had no network
+  function syncWaiting(state, bus) {
+    const sent = state.offlineMeshQueue.filter(q => !q.synced).map(q => ({ ...q }));
+    state.offlineMeshQueue.forEach(item => {
+      if (item.synced) return;
+      item.synced = true;
+      if (item.type === "SOS_MESH") {
+        state.sdrfAlerts.unshift({
+          id: "MESH-" + Math.floor(100 + Math.random() * 900),
+          busNo: bus.busNo,
+          time: nowTime(),
+          reason: "Village SOS, sent after network came back",
+          smsPayload: item.detail,
+          dispatchedTo: "SDRF Control Room (Auto-Uploaded at Network Zone)",
+          resolved: false
+        });
+      }
+    });
+    state.dbtLedger.forEach(d => {
+      if (d.status === "QUEUED_OFFLINE") d.status = "TRANSFERRED";
+    });
+    state.tickets.forEach(t => { t.synced = true; });
+    return sent;
+  }
+
+  // Put the bus at a distance: sets the last stop and the network, and tells passengers before the forest
+  function placeBus(state, bus, km) {
+    const wasOnline = bus.networkOnline;
+    bus.currentKm = km;
+    for (let i = ROUTE_STOPS.length - 1; i >= 0; i--) {
+      if (km >= ROUTE_STOPS[i].km) { bus.currentStopIndex = i; break; }
+    }
+    bus.networkOnline = !(km >= 12 && km <= 16);
+    if (wasOnline && !bus.networkOnline) {
+      state.whatsappAlerts.unshift({
+        id: "WA-DEADZONE-" + Date.now(),
+        time: nowTime(),
+        text: "Motichur ka jungle aane wala hai, kareeb 10 minute network nahi rahega. Aapka QR ticket aur 4-digit PIN bina network ke bhi chalega."
+      });
+    }
+    return bus.networkOnline ? syncWaiting(state, bus) : [];
+  }
+
+  function beginTrip(state, bus) {
+    bus.tripStarted = true;
+    bus.status = "ON_ROUTE";
+    bus.speedKmh = 42;
+    state.whatsappAlerts.unshift({
+      id: "WA-START-" + Date.now(),
+      time: nowTime(),
+      text: `Apni Bus ${bus.busNo} Haridwar ISBT se Rishikesh ke liye nikal chuki hai. Agla stop Bhupatwala.`
+    });
+  }
+
+  // The bus is back at Haridwar with empty seats, and needs a new cleaning check
+  function closeTrip(state, bus) {
+    placeBus(state, bus, 0);
+    bus.tripStarted = false;
+    bus.status = "DEPOT_IDLE";
+    bus.speedKmh = 0;
+    bus.safaiVerified = false;
+    bus.safaiScore = 0;
+    state.crowdLevel = "EMPTY";
+    state.holdDoorUntil = null;
+    state.seats.forEach(s => Object.assign(s, { status: "available", passengerName: null, gender: null, holdUntil: null, violation: false }));
+  }
+
+  function startTrip() {
+    const state = loadState();
+    const bus = getActiveBus(state);
+    if (bus.tripStarted) return { ok: false, msg: "The trip is already running." };
+    if (!bus.safaiVerified) return { ok: false, msg: "Do the cleaning check first." };
+    beginTrip(state, bus);
+    saveState(state, "trip_started");
+    return { ok: true, bus };
+  }
+
+  function endTrip() {
+    const state = loadState();
+    const bus = getActiveBus(state);
+    closeTrip(state, bus);
+    saveState(state, "trip_ended");
+    return bus;
+  }
+
+  // Move the bus 4 km. With autoStart, a bus that is standing at Haridwar starts its trip by itself.
+  function moveBus(autoStart) {
+    const state = loadState();
+    const bus = getActiveBus(state);
+    let sent = [];
+    if (bus.tripStarted && bus.currentKm >= 24) {
+      closeTrip(state, bus);
+    } else if (!bus.tripStarted && !autoStart) {
+      return { ok: false, msg: "Do the cleaning check and start the trip first." };
+    } else {
+      if (!bus.tripStarted) {
+        bus.safaiVerified = true;
+        bus.safaiScore = bus.safaiScore || 92;
+        beginTrip(state, bus);
+      }
+      if (bus.status === "BREAKDOWN_SHIFT") {
+        bus.status = "ON_ROUTE";
+        state.breakdownActive = false;
+      }
+      sent = placeBus(state, bus, Math.min(24, bus.currentKm + 4));
+      bus.speedKmh = bus.currentKm >= 24 ? 0 : bus.speedKmh || 44;
+    }
+    saveState(state, bus.tripStarted ? "bus_moved" : "trip_ended");
+    if (sent.length) flushCloudOutbox(sent).catch(() => {});
+    return { ok: true, bus };
+  }
+
   // 8. Offline Mesh Sync (Pahadi Data-Dak-Ghar)
   function toggleNetworkMode(isOnline) {
     const state = loadState();
     const bus = getActiveBus(state);
     bus.networkOnline = isOnline;
-    let syncedCount = 0;
-    const toFlush = isOnline ? state.offlineMeshQueue.filter(q => !q.synced).map(q => ({ ...q })) : [];
-    if (isOnline) {
-      state.offlineMeshQueue.forEach(item => {
-        if (!item.synced) {
-          item.synced = true;
-          syncedCount++;
-          if (item.type === "SOS_MESH") {
-            state.sdrfAlerts.unshift({
-              id: "MESH-" + Math.floor(100 + Math.random() * 900),
-              busNo: bus.busNo,
-              time: nowTime(),
-              reason: "Village SOS, sent after network came back",
-              smsPayload: item.detail,
-              dispatchedTo: "SDRF Control Room (Auto-Uploaded at Network Zone)",
-              resolved: false
-            });
-          }
-        }
-      });
-      state.dbtLedger.forEach(d => {
-        if (d.status === "QUEUED_OFFLINE") d.status = "TRANSFERRED";
-      });
-      state.tickets.forEach(t => { t.synced = true; });
-    }
+    const toFlush = isOnline ? syncWaiting(state, bus) : [];
+    const syncedCount = toFlush.length;
     saveState(state, "network_toggle");
     if (isOnline && toFlush.length) {
       flushCloudOutbox(toFlush).catch(() => {});
@@ -1002,8 +1149,7 @@
     const state = loadState();
     const bus = getActiveBus(state);
     const nextIdx = Math.max(0, Math.min(ROUTE_STOPS.length - 1, (bus.currentStopIndex || 0) + delta));
-    bus.currentStopIndex = nextIdx;
-    bus.currentKm = ROUTE_STOPS[nextIdx].km;
+    placeBus(state, bus, ROUTE_STOPS[nextIdx].km);
     saveState(state, "stop_override");
     return ROUTE_STOPS[nextIdx];
   }
@@ -1086,6 +1232,8 @@
     const tk = (state.tickets || []).find(t => t.id === ticketId && !t.voided);
     if (!tk) return null;
     tk.voided = true;
+    const seat = state.seats.find(s => s.num === Number(tk.seat));
+    if (seat) Object.assign(seat, { status: "available", passengerName: null, gender: null, violation: false });
     if (state.cashHandover) {
       if (tk.mode === "CASH") {
         state.cashHandover.cashCollected = Math.max(0, (state.cashHandover.cashCollected || 0) - (tk.fare || 0));
@@ -1099,11 +1247,17 @@
     return entry;
   }
 
+  // The backup is a bus that is standing at the depot
+  function spareBusFor(busNo) {
+    return busNo === "UK-08-PA-7781" ? "UK-08-PA-8820" : "UK-08-PA-7781";
+  }
+
   function triggerBreakdownShift(reason) {
     const state = loadState();
     state.breakdownActive = true;
     const bus = getActiveBus(state);
     bus.status = "BREAKDOWN_SHIFT";
+    const spare = spareBusFor(bus.busNo);
     bus.speedKmh = 0;
     const stop = ROUTE_STOPS[bus.currentStopIndex || 0] || ROUTE_STOPS[0];
     const cleanReason = clean(reason || "Engine / Tyre halt");
@@ -1113,8 +1267,8 @@
       busNo: bus.busNo,
       type: "BREAKDOWN",
       reason: `Breakdown (${cleanReason}) near ${stop.name}`,
-      smsPayload: `Breakdown: ${bus.busNo} at ${bus.currentKm} km, ${stop.name}. Backup bus UK-07-PA-4590 sent. Tickets stay valid.`,
-      dispatchedTo: "Haridwar Depot Control + Backup Bus UK-07-PA-4590",
+      smsPayload: `Breakdown: ${bus.busNo} at ${bus.currentKm} km, ${stop.name}. Backup bus ${spare} sent. Tickets stay valid.`,
+      dispatchedTo: `Haridwar Depot Control + Backup Bus ${spare}`,
       time: nowTime(),
       resolved: false
     });
@@ -1122,7 +1276,7 @@
     state.whatsappAlerts.unshift({
       id: "WA-" + Date.now(),
       time: nowTime(),
-      text: "Bus " + bus.busNo + " kharab ho gayi hai. Doosri bus UK-07-PA-4590 aa rahi hai. Aapka ticket usmein bhi chalega."
+      text: "Bus " + bus.busNo + " kharab ho gayi hai. Doosri bus " + spare + " aa rahi hai. Aapka ticket usmein bhi chalega."
     });
     saveState(state, "breakdown_shift");
     return true;
@@ -1592,6 +1746,10 @@
     evaluateSDRFSensor,
     issueConductorTicket,
     toggleNetworkMode,
+    startTrip,
+    endTrip,
+    moveBus,
+    spareBusFor,
     addOfflineMeshSOS,
     reportDaggamar,
     generateCashQR,
